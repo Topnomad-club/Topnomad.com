@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Sitemap: https://www.topnomads.club/sitemap.xml
+Sitemap: https://topnomad.com/sitemap.xml

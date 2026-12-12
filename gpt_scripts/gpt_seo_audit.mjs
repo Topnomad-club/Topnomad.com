@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { get as httpGet } from "node:http";
 import { get as httpsGet } from "node:https";
 
-const canonicalOrigin = "https://www.topnomads.club";
+const canonicalOrigin = "https://topnomad.com";
 const base = new URL(process.env.GPT_SEO_URL ?? canonicalOrigin);
 const preview = process.env.GPT_SEO_MODE === "preview";
 const headers = { "user-agent": "Twitterbot/1.0", "cache-control": "no-cache" };
@@ -80,7 +80,7 @@ await check("robots file and crawler access", async () => {
   assert.match(robots.body, /^user-agent:\s*\*/im);
   assert.doesNotMatch(robots.body, /^disallow:[ \t]*\/(?:campaigns(?:\/|[ \t]*$)|plan[ \t]*$|[ \t]*$)/im);
   if (preview) assert.doesNotMatch(robots.body, /^sitemap:/im);
-  else assert.match(robots.body, /^sitemap:\s*https:\/\/www\.topnomads\.club\/sitemap\.xml\s*$/im);
+  else assert.match(robots.body, /^sitemap:\s*https:\/\/topnomad\.com\/sitemap\.xml\s*$/im);
 });
 await check("sitemap serves only canonical public pages", async () => {
   const sitemap = await read("/sitemap.xml");
@@ -199,8 +199,8 @@ await check("unknown campaign and gallery return real 404 responses", async () =
   assert.equal((await read("/campaigns/gpt-seo-audit-no-such-trip/gallery")).status, 404);
 });
 if (base.origin === canonicalOrigin) {
-  await check("apex redirects directly to the canonical host", async () => {
-    const response = await fetch("https://topnomads.club/campaigns", { headers, redirect: "manual", signal: AbortSignal.timeout(20_000) });
+  await check("www redirects directly to the canonical host", async () => {
+    const response = await fetch("https://www.topnomad.com/campaigns", { headers, redirect: "manual", signal: AbortSignal.timeout(20_000) });
     assert.ok([301, 308].includes(response.status));
     assert.equal(response.headers.get("location"), canonicalOrigin + "/campaigns");
   });
