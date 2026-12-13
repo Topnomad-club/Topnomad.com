@@ -1,8 +1,8 @@
 # Topnomad.com repository separation
 
-The current website has been copied to the independent topnomad_com folder and the Topnomad-club/Topnomad.com repository. Its canonical origin is https://topnomad.com. The existing club project remains in ../topnomad_club with its original Git remote.
+The current website has been copied to the independent topnomad_com folder and the Topnomad-club/Topnomad.com repository. Its canonical origin is https://www.topnomads.com. The existing club project remains in ../topnomad_club with its original Git remote.
 
-The previous migration notes below are historical. Production deployment, DNS and Vercel project linking for topnomad.com still need verification. Existing info@topnomads.club email senders and recipients are retained until a new verified sender is supplied.
+The previous migration notes below are historical. Production deployment, DNS and Vercel project linking for topnomads.com still need verification. Existing info@topnomads.club email senders and recipients are retained until a new verified sender is supplied.
 
 # Top Nomads v2 migration readiness
 

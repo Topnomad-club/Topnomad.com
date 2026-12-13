@@ -542,3 +542,7 @@ The production build, TypeScript checks and eight HTTP regressions passed. [Chro
 ## Client corrections, 12 December 2026
 
 Departure now uses the full country list in a native dropdown. Previously saved departure text remains selectable for draft compatibility. China service offers are explicitly visa-only and their enquiries enter the visa path. The section links full-concierge enquiries to Plan My Trip with China prefilled. The horizontal logo and wordmark now read Top Nomads, using an appended Montserrat Bold S while retaining the supplied artwork.
+
+## .com service search expansion, 13 December 2026
+
+The canonical origin is https://www.topnomads.com after the client corrected the domain and the live apex redirected to www. A /services hub and nine service pages expose approved service scope and quote requirements in server HTML, with unique metadata, breadcrumbs and Service schema. The existing Services navigation opens the hub. The Google favorites link opens the official user preference tool. Research and external release dependencies are documented in gpt_SEO_RESEARCH.md and gpt_SEO_RELEASE.md. The club repository was not edited.

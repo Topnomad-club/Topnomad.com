@@ -1,4 +1,4 @@
-export const SITE_URL = "https://topnomad.com";
+export const SITE_URL = "https://www.topnomads.com";
 
 export function canIndexDeployment() {
   const environment = process.env.VERCEL_ENV;

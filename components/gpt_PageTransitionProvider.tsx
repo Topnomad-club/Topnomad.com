@@ -170,7 +170,7 @@ export default function PageTransitionProvider({ children }: { children: React.R
         if (catalogueSnapshot) clearTripsReturn();
         clearGalleryReturn();
         if (planSnapshot) clearPlanReturn();
-      } else document.querySelector<HTMLElement>("[data-gpt-gallery] a, #gpt-campaign-title, #gpt_plan_heading, #gpt-trips-heading")?.focus({ preventScroll: true });
+      } else document.querySelector<HTMLElement>("[data-gpt-gallery] a, #gpt-campaign-title, #gpt_plan_heading, #gpt-trips-heading, #gpt-service-title")?.focus({ preventScroll: true });
     };
     const reveal = () => {
       if (cancelled) return;

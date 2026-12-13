@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       { source: "/robots.txt", destination: "/gpt_robots_preview.txt" },
       { source: "/llms.txt", destination: "/gpt_llms.txt" },
       { source: "/enquire", destination: "/campaigns/gpt_plan/gallery?gpt_view=plan&gpt_legacy=enquire" },
+      { source: "/services", destination: "/campaigns/gpt_services/gallery?gpt_view=services" },
+      { source: "/services/:slug", destination: "/campaigns/:slug/gallery?gpt_view=service" },
       { source: "/plan", destination: "/campaigns/gpt_plan/gallery?gpt_view=plan" },
       { source: "/campaigns", destination: "/campaigns/gpt_trips/gallery?gpt_view=index" },
       { source: "/campaigns/:slug", destination: "/campaigns/:slug/gallery?gpt_view=trip" },

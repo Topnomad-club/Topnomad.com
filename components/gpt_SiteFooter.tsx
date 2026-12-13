@@ -66,6 +66,7 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
                 <li><a href="#campaign-spotlights">Campaigns</a></li>
                 <li><a href="#top-nomad-standard">Our standard</a></li>
               </> : <><li><TransitionLink id="gpt-campaign-footer-home" href="/">Home</TransitionLink></li><li><TransitionLink id="gpt-footer-current-trips" href="/campaigns">Trips</TransitionLink></li></>}
+              <li><TransitionLink id="gpt-footer-services" href="/services">Travel services</TransitionLink></li>
               <li><a href={`mailto:${SITE_CONTACT.email}`}>Contact</a></li>
               <li>{enquiryHref
                 ? <a href={enquiryHref} target="_blank" rel="noopener noreferrer" aria-label="Plan a trip (opens in a new tab)">Plan a trip</a>
@@ -77,6 +78,7 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
             <h2>Hear from us, without starting an enquiry.</h2>
             <p>Travel news and future departures. No commitment.</p>
             <NewsletterField />
+            <a className={styles.newsletterLink} href="https://www.google.com/preferences/favorites?q=topnomads.com" target="_blank" rel="noopener noreferrer">Add Top Nomads to favorites on Google</a>
           </div>
         <div className={styles.footerBottom}>
           <p data-footer-rise>RC 8835619 · 47 Danaturu Crescent, Garki Mall</p>

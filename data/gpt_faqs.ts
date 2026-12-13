@@ -4,15 +4,15 @@
 export const gptFaqs = [
   {
     question: "What actually happens after I get in touch?",
-    answer: "You tell us the dates, group size and the sort of thing you want to see: a conversation, not a form. From there we check every partner, drive every route and see every stay before it reaches your itinerary, then come back with a real, priced plan.",
+    answer: "Start with Plan My Trip and share your dates, group size and what you want us to arrange. We review your request, confirm the details with you and prepare a priced plan.",
   },
   {
     question: "Do you help with visas and paperwork?",
-    answer: "Yes. Documentation is guided from application through to approval, so the admin never lands on you.",
+    answer: "Yes. We guide documentation and visa application preparation. Decisions and processing timelines rest with the relevant authorities.",
   },
   {
     question: "Can I change my dates once something is booked?",
-    answer: "Yes. Easy date changes, and a cancellation policy written in plain language rather than buried in fine print.",
+    answer: "Ask the team to review the change. Date changes and cancellation options depend on the booking and supplier terms, which the team confirms for your arrangements.",
   },
   {
     question: "Are your tours a fixed price, or do I need to ask for a quote?",

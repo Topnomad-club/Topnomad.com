@@ -16,6 +16,9 @@ import type { PublicContext } from "@/components/gpt_plan/gpt_planConfig";
 import TripsIndex from "@/components/gpt_trips/gpt_TripsIndex";
 import { parseTripFilters, TRIP_GALLERIES } from "@/components/gpt_trips/gpt_tripCatalogue";
 
+import ServicePage from "@/components/gpt_ServicePage";
+import { travelServices } from "@/data/gpt_services";
+
 type CampaignRouteProps = {
   params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -24,6 +27,12 @@ type CampaignRouteProps = {
 export async function generateMetadata({ params, searchParams }: CampaignRouteProps): Promise<Metadata> {
   const { slug } = await params;
   const { gpt_view: view } = await searchParams;
+  if (slug === "gpt_services" && view === "services") return pageMetadata("/services", "Travel Services & Concierge | Top Nomads", "Explore visa assistance, flight and hotel booking, airport transfers, tours and group travel planning with Top Nomads. Request one service or a complete trip.", homeShareImage);
+  if (view === "service") {
+    const service = travelServices.find(item => item.slug === slug);
+    if (!service) notFound();
+    return pageMetadata(`/services/${slug}`, `${service.title} | Top Nomads`, service.description, { src: service.image, alt: service.title });
+  }
   if (slug === "china" && view === "trip") {
     return pageMetadata("/campaigns/china", "China Travel Services | Top Nomads",
       "Get support for Canton Fair travel, first and repeat visits, group trips and scholarship applications. Compare the China service options and prices.",
@@ -52,6 +61,13 @@ export async function generateMetadata({ params, searchParams }: CampaignRoutePr
 
 export default async function CampaignGalleryPage({ params, searchParams }: CampaignRouteProps) {
   const { slug } = await params;
+  const view = (await searchParams).gpt_view;
+  if (slug === "gpt_services" && view === "services") return <ServicePage />;
+  if (view === "service") {
+    const service = travelServices.find(item => item.slug === slug);
+    if (!service) notFound();
+    return <ServicePage service={service} />;
+  }
   if (slug === "gpt_trips" && (await searchParams).gpt_view === "index") {
     const query = await searchParams;
     const params = new URLSearchParams();

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { get as httpGet } from "node:http";
 import { get as httpsGet } from "node:https";
 
-const canonicalOrigin = "https://topnomad.com";
+const canonicalOrigin = "https://www.topnomads.com";
 const base = new URL(process.env.GPT_SEO_URL ?? canonicalOrigin);
 const preview = process.env.GPT_SEO_MODE === "preview";
 const headers = { "user-agent": "Twitterbot/1.0", "cache-control": "no-cache" };
@@ -71,7 +71,7 @@ function directives(page, parsed) {
 const noindex = /\b(?:noindex|none)\b/i;
 const catalogue = "/campaigns";
 const isTripLink = path => /^\/campaigns\/(?!gpt_)[a-z\d]+(?:-[a-z\d]+)*$/.test(path);
-const expected = new Set(["/", catalogue, "/campaigns/china"]);
+const expected = new Set(["/", catalogue, "/campaigns/china", "/services"]);
 const sitemapPaths = new Set();
 
 await check("robots file and crawler access", async () => {
@@ -80,7 +80,7 @@ await check("robots file and crawler access", async () => {
   assert.match(robots.body, /^user-agent:\s*\*/im);
   assert.doesNotMatch(robots.body, /^disallow:[ \t]*\/(?:campaigns(?:\/|[ \t]*$)|plan[ \t]*$|[ \t]*$)/im);
   if (preview) assert.doesNotMatch(robots.body, /^sitemap:/im);
-  else assert.match(robots.body, /^sitemap:\s*https:\/\/topnomad\.com\/sitemap\.xml\s*$/im);
+  else assert.match(robots.body, /^sitemap:\s*https:\/\/www\.topnomads\.com\/sitemap\.xml\s*$/im);
 });
 await check("sitemap serves only canonical public pages", async () => {
   const sitemap = await read("/sitemap.xml");
@@ -113,6 +113,14 @@ await check("raw catalogue links to campaign pages", async () => {
   for (const path of campaigns) expected.add(path);
   assert.ok(campaigns.includes("/campaigns/china"), "China service page is not linked in server HTML");
   assert.ok(new Set(campaigns).size >= 3, "fewer than three crawlable campaign links");
+});
+await check("services are discoverable in raw HTML", async () => {
+  const home = inspect((await read("/")).body);
+  assert.ok(home.links.includes("/services"));
+  const { links } = inspect((await read("/services")).body);
+  const services = [...new Set(links.filter(path => /^\/services\/[a-z-]+$/.test(path)))];
+  assert.ok(services.length >= 9);
+  for (const path of services) expected.add(path);
 });
 if (!preview) await check("sitemap matches the discoverable public page set", () => {
   assert.deepEqual([...sitemapPaths].sort(), [...expected].sort());
@@ -148,8 +156,16 @@ for (const path of expected) {
   await check(`server-rendered schema ${path}`, async () => {
     const { markup, structured } = inspect((await read(path)).body);
     const nodes = structured.flatMap(node => node["@graph"] ?? [node]);
-    const type = path === "/" ? "WebSite" : path === catalogue ? "ItemList" : path === "/campaigns/china" ? "Service" : "TouristTrip";
+    const type = path === "/" ? "WebSite" : path === catalogue ? "ItemList" : path === "/services" ? "CollectionPage" : path.startsWith("/services/") || path === "/campaigns/china" ? "Service" : "TouristTrip";
     assert.ok(nodes.some(node => node["@type"] === type), `missing ${type}`);
+    if (path.startsWith("/services/")) {
+      assert.ok(nodes.some(node => node["@type"] === "BreadcrumbList"), "missing service breadcrumbs");
+      const link = tags(markup, "a").find(tag => tag.id === "gpt-service-enquiry");
+      const enquiry = new URL(link?.href, canonicalOrigin);
+      assert.equal(enquiry.pathname, "/plan");
+      assert.ok(["trip", "visa", "service", "group"].includes(enquiry.searchParams.get("type")));
+      assert.ok(enquiry.searchParams.get("interest"));
+    }
     if (path === "/") assert.ok(nodes.some(node => node["@type"] === "TravelAgency"));
     const trip = nodes.find(node => node["@type"] === "TouristTrip");
     if (trip) {
@@ -183,7 +199,7 @@ for (const [path, target] of [["/trips", catalogue], ["/apply", "/plan"], ["/enq
   });
 }
 const privatePaths = ["/plan", "/plan?interest=Inspection", "/campaigns?country=Japan", "/campaigns/gpt_trips/gallery?gpt_view=index",
-  "/campaigns/gpt_plan/gallery?gpt_view=plan", ...Array.from(expected).filter(isTripLink).map(path => `${path}/gallery`)];
+  "/campaigns/gpt_plan/gallery?gpt_view=plan", "/campaigns/gpt_services/gallery?gpt_view=services", "/campaigns/visa-assistance/gallery?gpt_view=service", ...Array.from(expected).filter(isTripLink).map(path => `${path}/gallery`)];
 for (const path of privatePaths) {
   await check(`noindex ${path}`, async () => {
     const page = await read(path);
@@ -197,10 +213,11 @@ for (const path of privatePaths) {
 await check("unknown campaign and gallery return real 404 responses", async () => {
   assert.equal((await read("/campaigns/gpt-seo-audit-no-such-trip")).status, 404);
   assert.equal((await read("/campaigns/gpt-seo-audit-no-such-trip/gallery")).status, 404);
+  assert.equal((await read("/services/gpt-seo-no-such-service")).status, 404);
 });
 if (base.origin === canonicalOrigin) {
-  await check("www redirects directly to the canonical host", async () => {
-    const response = await fetch("https://www.topnomad.com/campaigns", { headers, redirect: "manual", signal: AbortSignal.timeout(20_000) });
+  await check("apex redirects directly to the canonical host", async () => {
+    const response = await fetch("https://topnomads.com/campaigns", { headers, redirect: "manual", signal: AbortSignal.timeout(20_000) });
     assert.ok([301, 308].includes(response.status));
     assert.equal(response.headers.get("location"), canonicalOrigin + "/campaigns");
   });

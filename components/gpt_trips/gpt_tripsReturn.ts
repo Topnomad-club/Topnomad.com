@@ -9,7 +9,7 @@ function read(key: string): TripReturn | null {
   let value: TripReturn | undefined;
   try { value = JSON.parse(window.sessionStorage.getItem(key) ?? "null") ?? undefined; } catch { /* Optional storage. */ }
   value ??= memory.get(key);
-  if (!value || !/^\/(?:campaigns(?:[/?#]|$)|plan(?:[?#]|$)|[?#]|$)/.test(value.href) || !Number.isFinite(value.y) || value.y < 0 || !Number.isFinite(value.width) || value.width <= 0 || !Number.isFinite(value.height) || value.height <= 0) return null;
+  if (!value || !/^\/(?:(?:campaigns|services)(?:[/?#]|$)|plan(?:[?#]|$)|[?#]|$)/.test(value.href) || !Number.isFinite(value.y) || value.y < 0 || !Number.isFinite(value.width) || value.width <= 0 || !Number.isFinite(value.height) || value.height <= 0) return null;
   if (value.selector && !/^#[a-zA-Z][\w-]*$/.test(value.selector)) return null;
   return value;
 }
