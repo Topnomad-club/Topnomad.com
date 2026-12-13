@@ -39,7 +39,7 @@ For local preview testing, build and serve with no production indexing variables
 - [x] Audit the current production HTTP responses and record the baseline.
 - [x] Implement canonical production indexing, preview exclusion, metadata, sitemap coverage and truthful server-rendered JSON-LD.
 - [x] Run the local production and preview audits. The production build passed 39/39 checks on the canonical host and 38/38 on a simulated preview alias. Five environment policy cases, 19 catalogue tests and nine HTTP route regressions also passed.
-- [ ] Push the approved SEO changes and rerun the audit on the live domain.
+- [x] Push the approved SEO expansion to the .com main branch. Commit 8dfa746 deployed at https://www.topnomads.com and the live HTTP audit passed 63/63 checks on 13 December 2026.
 - [ ] Check a Vercel preview URL, including a branch or custom preview alias. Requires access to the Top Nomads Vercel team or a preview URL from its owner.
 - [ ] Verify the canonical host in Search Console, submit `https://www.topnomads.com/sitemap.xml`, and inspect Home, Trips, China and a representative trip. Requires verified Search Console access.
 - [ ] Record live indexing coverage and Core Web Vitals. Check the deployed structured data using Google's tool for supported features and the Schema.org validator for the travel-specific types.
@@ -49,4 +49,4 @@ For local preview testing, build and serve with no production indexing variables
 
 The final production webpack build and TypeScript checks passed. The expanded HTTP audit passed 62/62 checks with the www.topnomads.com host and 61/61 on a simulated preview host. It covers all 19 public URLs, server-rendered content, unique metadata, social previews, service enquiry context, canonical sitemap coverage, honest schema prices, internal aliases and 404 behavior. The 19 catalogue and three mocked Resend tests passed.
 
-These changes are local and need commit, push and a live audit before the live-release dependency can be cleared. New service-page layouts were checked through source, server rendering and build output. A browser visual pass has not been performed for these pages. Search Console, Bing verification, ranking measurements and confirmation that Google lists the site in its favorites tool remain external dependencies.
+The changes were pushed in commit 8dfa746 and the live production audit passed 63/63 checks on 13 December 2026. New service-page layouts were checked through source, server rendering and build output. A browser visual pass has not been performed for these pages. Search Console, Bing verification, ranking measurements and confirmation that Google lists the site in its favorites tool remain external dependencies.
