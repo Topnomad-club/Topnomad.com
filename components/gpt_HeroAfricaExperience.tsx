@@ -26,6 +26,7 @@ export default function HeroAfricaExperience() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobileQuery = window.matchMedia("(max-width: 780px)");
     let isMobile = mobileQuery.matches;
+    let viewportWidth = window.innerWidth;
     video.poster = isMobile
       ? "/images/gpt_africa_poster_mobile.webp"
       : "/images/gpt_africa_poster_desktop.webp";
@@ -60,7 +61,7 @@ export default function HeroAfricaExperience() {
     let inView = true;
 
     const render = () => {
-      current += (target - current) * 0.075;
+      current = isMobile ? target : current + (target - current) * 0.075;
       const reveal = clamp((current - 0.03) / 0.37);
       const settle = clamp((current - 0.38) / 0.14);
       const creditProgress = clamp((current - 0.55) / 0.43);
@@ -77,7 +78,7 @@ export default function HeroAfricaExperience() {
       const copyOpacity = clamp(creditProgress / 0.08) * (1 - clamp((creditProgress - 0.9) / 0.1));
       const copyY = 72 - creditProgress * 164;
       copy.style.opacity = String(copyOpacity);
-      copy.style.transform = `translate3d(-50%, ${copyY}vh, 0)`;
+      copy.style.transform = `translate3d(-50%, ${copyY * heroLayer.clientHeight / 100}px, 0)`;
       copyLines.forEach((line, index) => {
         const lineProgress = clamp((creditProgress - (0.035 + index * 0.035)) / 0.12);
         line.style.opacity = String(lineProgress);
@@ -94,12 +95,14 @@ export default function HeroAfricaExperience() {
     const updateTarget = () => {
       if (document.hidden || !inView) return;
       const rect = track.getBoundingClientRect();
-      const range = Math.max(track.offsetHeight - window.innerHeight, 1);
+      const range = Math.max(track.offsetHeight - heroLayer.clientHeight, 1);
       target = clamp(-rect.top / range);
       if (!frame) frame = requestAnimationFrame(render);
     };
 
     const resize = () => {
+      if (isMobile && window.innerWidth === viewportWidth) return;
+      viewportWidth = window.innerWidth;
       destruction.resize();
       updateTarget();
     };
@@ -125,7 +128,7 @@ export default function HeroAfricaExperience() {
     observer.observe(track);
     // Deep reloads start at their real progress, not a replay from the hero.
     const initialRect = track.getBoundingClientRect();
-    target = current = clamp(-initialRect.top / Math.max(track.offsetHeight - window.innerHeight, 1));
+    target = current = clamp(-initialRect.top / Math.max(track.offsetHeight - heroLayer.clientHeight, 1));
     render();
     window.addEventListener("scroll", updateTarget, { passive: true });
     window.addEventListener("resize", resize);

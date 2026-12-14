@@ -1652,7 +1652,7 @@ button.gpt-nav-expanded-close span:last-child {
      is much shorter than the desktop pinned sequence. Forcing 100svh left a
      dead band under the picker. Size to content instead; nothing is pinned
      here (the pin is gated to min-width: 901px). */
-  html { overscroll-behavior-x: none; }
+  html { overscroll-behavior-x: none; scroll-behavior: auto; }
 }
 
 .gpt-hr-mobile {

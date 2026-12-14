@@ -26,7 +26,7 @@ export default function FAQSection() {
       height = nextHeight;
       window.clearTimeout(refreshTimer);
       refreshTimer = window.setTimeout(() => {
-        if (!disposed) ScrollTrigger.refresh();
+        if (!disposed) ScrollTrigger.refresh(true);
       }, 120);
     });
     observer.observe(inner);

@@ -1,0 +1,128 @@
+[
+  {
+    "selector": "#africa",
+    "direction": -1,
+    "events": 21,
+    "distance": 455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#africa",
+    "direction": 1,
+    "events": 7,
+    "distance": -455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#campaign-spotlights",
+    "direction": -1,
+    "events": 21,
+    "distance": 455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#campaign-spotlights",
+    "direction": 1,
+    "events": 7,
+    "distance": -455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": ".gpt-jt-track",
+    "direction": -1,
+    "events": 21,
+    "distance": 455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": ".gpt-jt-track",
+    "direction": 1,
+    "events": 7,
+    "distance": -455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": ".gpt-hr",
+    "direction": -1,
+    "events": 21,
+    "distance": 455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": ".gpt-hr",
+    "direction": 1,
+    "events": 7,
+    "distance": -455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": ".gpt-process",
+    "direction": -1,
+    "events": 21,
+    "distance": 455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": ".gpt-process",
+    "direction": 1,
+    "events": 7,
+    "distance": -455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#top-nomad-standard",
+    "direction": -1,
+    "events": 21,
+    "distance": 455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#top-nomad-standard",
+    "direction": 1,
+    "events": 44,
+    "distance": -1185,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#faq",
+    "direction": -1,
+    "events": 21,
+    "distance": 455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#faq",
+    "direction": 1,
+    "events": 44,
+    "distance": -1574,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#blog",
+    "direction": -1,
+    "events": 21,
+    "distance": 455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#blog",
+    "direction": 1,
+    "events": 7,
+    "distance": -455,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#where-next",
+    "direction": -1,
+    "events": 36,
+    "distance": 526,
+    "maximumReversal": 0
+  },
+  {
+    "selector": "#where-next",
+    "direction": 1,
+    "events": 46,
+    "distance": -1583,
+    "maximumReversal": 0
+  }
+]

@@ -536,13 +536,14 @@ export default function JourneyToursExperience() {
         let cancelled = false;
         let teardown: Teardown | null = null;
         let generation = 0;
+        let viewportWidth = window.innerWidth;
 
         const rebuild = () => {
           const currentGeneration = ++generation;
           teardown?.();
           teardown = null;
           void buildDesktop(root, stage, track, () => !cancelled && currentGeneration === generation).then((result) => {
-            if (cancelled) {
+            if (cancelled || currentGeneration !== generation) {
               result?.();
               return;
             }
@@ -553,6 +554,8 @@ export default function JourneyToursExperience() {
         rebuild();
 
         const onResize = () => {
+          if (window.matchMedia("(pointer: coarse)").matches && window.innerWidth === viewportWidth) return;
+          viewportWidth = window.innerWidth;
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(rebuild, 220);
         };
@@ -566,22 +569,29 @@ export default function JourneyToursExperience() {
         };
       });
 
-      mm.add("(max-width: 780px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)", () => {
+      mm.add("(max-width: 780px) and (prefers-reduced-motion: no-preference)", () => {
+        // Decide the short-screen fallback on entry. A collapsing URL bar must
+        // not switch the entire story between enhanced and document layouts.
+        if (window.innerHeight < 600) return;
         let cancelled = false;
         let teardown: Teardown | null = null;
         let generation = 0;
+        let viewportWidth = window.innerWidth;
         let mobileResizeTimer: ReturnType<typeof setTimeout> | undefined;
         const rebuild = () => {
           const currentGeneration = ++generation;
           teardown?.();
           teardown = null;
           void buildMobile(root, () => !cancelled && currentGeneration === generation).then(result => {
-            if (cancelled) { result?.(); return; }
+            if (cancelled || currentGeneration !== generation) { result?.(); return; }
             teardown = result;
           });
         };
         rebuild();
         const onResize = () => {
+          // svh stages stay stable as mobile browser chrome changes height.
+          if (window.innerWidth === viewportWidth) return;
+          viewportWidth = window.innerWidth;
           clearTimeout(mobileResizeTimer);
           mobileResizeTimer = setTimeout(rebuild, 220);
         };

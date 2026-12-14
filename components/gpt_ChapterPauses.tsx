@@ -17,7 +17,7 @@ export default function ChapterPauses() {
       .map(id => document.getElementById(id)).filter((node): node is HTMLElement => Boolean(node));
     const scheduleRefresh = () => {
       window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => { if (!disposed) ScrollTrigger.refresh(); }, 280);
+      refreshTimer = window.setTimeout(() => { if (!disposed) ScrollTrigger.refresh(true); }, 280);
     };
     const observer = new ResizeObserver(scheduleRefresh);
     const start = () => {
@@ -29,7 +29,10 @@ export default function ChapterPauses() {
       context = gsap.context(() => {
         const media = gsap.matchMedia();
         media.add({ mobile: "(max-width: 760px)", desktop: "(min-width: 761px)", compactTrust: "(max-width: 780px)", reduced: "(prefers-reduced-motion: reduce)" }, match => {
-          if (match.conditions?.reduced) return;
+          if (match.conditions?.reduced || match.conditions?.compactTrust) {
+            document.documentElement.dataset.chapterHolds = "ready";
+            return () => { delete document.documentElement.dataset.chapterHolds; };
+          }
           const mobile = Boolean(match.conditions?.mobile);
           roots.forEach((root, index) => {
             if (root.id === "top-nomad-standard" && match.conditions?.compactTrust) return;

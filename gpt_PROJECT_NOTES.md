@@ -546,3 +546,7 @@ Departure now uses the full country list in a native dropdown. Previously saved 
 ## .com service search expansion, 13 December 2026
 
 The canonical origin is https://www.topnomads.com after the client corrected the domain and the live apex redirected to www. A /services hub and nine service pages expose approved service scope and quote requirements in server HTML, with unique metadata, breadcrumbs and Service schema. The existing Services navigation opens the hub. The Google favorites link opens the official user preference tool. Research and external release dependencies are documented in gpt_SEO_RESEARCH.md and gpt_SEO_RELEASE.md. The club repository was not edited.
+
+## Mobile scroll stability, 14 December 2026
+
+A reproducible height-only resize failure rebuilt the Journey while reading downstream sections. The isolated baseline measured 56 rebuild mutations per phone run and closing jumps of 587/488/235 px at widths 360/390/430. Repairs now ignore phone toolbar height changes, stabilize story eligibility and stage measurements, remove short phone chapter pins, and defer observer refreshes until scroll ends. The repaired 360/390/430/375/1440 px regressions had zero rebuilds and zero final displacement. See gpt_mobile_verification/gpt_SCROLL_REPAIR.md for evidence and physical-device limits.

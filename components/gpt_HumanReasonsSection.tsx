@@ -185,7 +185,8 @@ export default function HumanReasonsSection() {
         };
       });
 
-      match.add("(max-width: 780px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)", () => {
+      match.add("(max-width: 780px) and (prefers-reduced-motion: no-preference)", () => {
+        if (window.innerHeight < 620) return;
         const story = root.querySelector<HTMLElement>(".gpt-hr-mobile-story");
         if (!story) return;
         root.dataset.mobileStory = "on";
@@ -198,7 +199,7 @@ export default function HumanReasonsSection() {
         const trigger = ScrollTrigger.create({
           id: "gpt-mobile-human-reasons",
           trigger: story, start: "top top",
-          end: () => `+=${window.innerHeight * 2.1}`,
+          end: () => `+=${story.offsetHeight * 2.1}`,
           pin: true, pinSpacing: true, anticipatePin: 1,
           onUpdate: self => setMobileActiveIndex(Math.min(HUMAN_REASONS.length - 1, Math.floor(self.progress * HUMAN_REASONS.length))),
           onRefresh: self => setMobileActiveIndex(Math.min(HUMAN_REASONS.length - 1, Math.floor(self.progress * HUMAN_REASONS.length))),
