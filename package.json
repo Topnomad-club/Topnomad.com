@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "seo:audit": "node gpt_scripts/gpt_seo_audit.mjs"
+    "seo:audit": "node gpt_scripts/gpt_seo_audit.mjs",
+    "test:forms": "node --test gpt_scripts/gpt_forms.test.mjs components/gpt_plan/gpt_resend.test.mjs components/gpt_campaign_sales/gpt_campaignRequests.test.mjs components/gpt_trips/gpt_trips.test.mjs"
   },
   "dependencies": {
     "gsap": "3.15.0",

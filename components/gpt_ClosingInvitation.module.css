@@ -1,9 +1,9 @@
 .closing { position: relative; z-index: 63; background: var(--gpt-ink); color: var(--gpt-cream); }
-.window { position: relative; width: 100%; min-height: 100svh; overflow: hidden; isolation: isolate; }
+.window { position: relative; width: 100%; min-height: calc(var(--gpt-mobile-vh, 1svh) * 100); overflow: hidden; isolation: isolate; }
 .photo, .photo img, .shade { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .photo img { object-fit: cover; object-position: center 55%; }
 .shade { background: linear-gradient(110deg, rgb(11 11 11 / .48) 0%, rgb(11 11 11 / .16) 45%, transparent 72%); pointer-events: none; }
-.copy { position: relative; z-index: 1; min-height: 100svh; padding: clamp(56px, 10svh, 110px) clamp(32px, 6.5vw, 112px); }
+.copy { position: relative; z-index: 1; min-height: calc(var(--gpt-mobile-vh, 1svh) * 100); padding: clamp(56px, calc(var(--gpt-mobile-vh, 1svh) * 10), 110px) clamp(32px, 6.5vw, 112px); }
 .mask { overflow: hidden; padding: 5px 4px 8px 0; margin-block: -5px -8px; }
 .copy h2 { margin: 0 0 18px; font-family: var(--font-raleway), Arial, sans-serif; font-style: italic; font-weight: 400; font-size: clamp(70px, 8vw, 118px); line-height: 1.03; letter-spacing: -.055em; }
 .copy > p { max-width: 33ch; margin: 0; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.45; font-weight: 450; text-wrap: pretty; }
@@ -16,7 +16,7 @@
 
 /* Restore the original site's social-led signature, not a three-column mini footer. */
 .footer { position: relative; z-index: 64; width: 100%; overflow: hidden; background: var(--gpt-ink); color: var(--gpt-cream); isolation: isolate; }
-.footerInner { position: relative; z-index: 1; max-width: 1180px; min-height: 75svh; margin: 0 auto; padding: clamp(28px, 4.5svh, 48px) clamp(24px, 4.4vw, 84px); display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: 20px clamp(40px, 6vw, 100px); align-items: start; align-content: space-between; }
+.footerInner { position: relative; z-index: 1; max-width: 1180px; min-height: calc(var(--gpt-mobile-vh, 1svh) * 75); margin: 0 auto; padding: clamp(28px, calc(var(--gpt-mobile-vh, 1svh) * 4.5), 48px) clamp(24px, 4.4vw, 84px); display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: 20px clamp(40px, 6vw, 100px); align-items: start; align-content: space-between; }
 .footerMark { position: absolute; z-index: 0; right: -12%; top: 50%; width: min(56vw, 860px); height: auto; transform: translateY(-50%); opacity: .24; pointer-events: none; }
 .socials { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; gap: clamp(6px, 1.4vh, 14px); padding: 0; margin: 0; list-style: none; }
 .socialRow { display: inline-flex; align-items: center; gap: clamp(16px, 2vw, 24px); padding: 10px 6px; width: fit-content; transition: transform 180ms var(--gpt-ease-out); }

@@ -9,6 +9,12 @@ const attempts = new Map<string, { count: number; expires: number }>();
 // Deliberately permissive but anchored: one @, a dot in the domain, no spaces.
 const EMAIL = /^[^\s@]{1,64}@[^\s@.]+(\.[^\s@.]+)+$/;
 
+async function acknowledged(response: Response): Promise<boolean> {
+  if (!response.ok) return false;
+  const result: unknown = await response.json();
+  return Boolean(result && typeof result === "object" && "id" in result && typeof result.id === "string" && result.id);
+}
+
 export async function subscribe(input: unknown): Promise<SubscribeResult> {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, message: "Please check your email address and try again." };
   const raw = input as Record<string, unknown>;
@@ -46,7 +52,7 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
       });
       // Resend treats an existing contact as a success; so do we, because
       // telling someone they are "already subscribed" leaks list membership.
-      if (response.ok) return { ok: true, message: "You are on the list. We will be in touch." };
+      if (await acknowledged(response)) return { ok: true, message: "You are on the list. We will be in touch." };
       console.error(`Newsletter audience signup failed: HTTP ${response.status}`);
     } catch {
       console.error("Newsletter audience signup failed to reach Resend.");
@@ -67,8 +73,8 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
         text: `${email} asked to receive travel news and future departures.`,
       }),
     });
-    if (!response.ok) throw new Error(`Resend HTTP ${response.status}`);
-    return { ok: true, message: "You are on the list. We will be in touch." };
+    if (!await acknowledged(response)) throw new Error("Signup notification was not acknowledged");
+    return { ok: true, message: "Your signup request has been sent to our team. We will be in touch." };
   } catch {
     console.error("Newsletter fallback notification failed.");
     return { ok: false, message: "We could not add you just now. Please email us instead." };

@@ -1,5 +1,5 @@
 import { APPLY_COUNTRIES, APPLY_BUDGETS, APPLY_TRAVELLER_TYPES, APPLY_PURPOSES, APPLY_STAY_PREFERENCE } from "@/data/gpt_enquiryOptions";
-import { campaigns } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import { campaigns, campaignFormContext } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { formatPrice, type CurrencyPricing } from "@/data/gpt_currency";
 
 export const PATHS = [
@@ -153,7 +153,8 @@ export function validateFields(fields: Field[], answers: Answers): Errors {
 export function validateContact(contact: Answers): Errors {
   const errors: Errors = {};
   if (!textAnswer(contact, "name").trim() || textAnswer(contact, "name").length > 120) errors.name = "Please enter your full name (up to 120 characters).";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(textAnswer(contact, "email")) || textAnswer(contact, "email").length > 254) errors.email = "Please enter a valid email address.";
+  const email = textAnswer(contact, "email").trim();
+  if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email) || email.length > 254) errors.email = "Please enter a valid email address.";
   if (!["Email", "WhatsApp", "Phone"].includes(textAnswer(contact, "channel"))) errors.channel = "Please choose how we should reach you.";
   const phone = textAnswer(contact, "phone");
   const digits = phone.replace(/\D/g, "");
@@ -185,8 +186,11 @@ export function reviewGroups(request: Pick<PlanRequest, "path" | "answers" | "co
 
 export function requestText(request: PlanRequest) {
   const trip = request.path === "campaign" ? campaigns.find((item) => item.title === request.answers.campaign) : undefined;
-  const only = trip?.slug === request.context.campaign && request.context.destination && request.context.destination !== "full-journey" ? trip?.journey.find((card) => card.id === request.context.destination && card.kind === "destination") : undefined;
+  const countries = Array.isArray(request.answers.destination) ? request.answers.destination : [];
+  const sameCountries = (expected: readonly string[]) => countries.length === expected.length && expected.every((country) => countries.includes(country));
+  const selected = trip?.slug === request.context.campaign && request.context.destination && request.context.destination !== "full-journey" ? trip?.journey.find((card) => card.id === request.context.destination && card.kind === "destination") : undefined;
+  const only = trip && selected && sameCountries(campaignFormContext(trip, selected.id).destinations) ? selected : undefined;
   const greeting = trip ? `Hello, good day. I want to book the ${trip.title} trip (${trip.dateLabel}).` : "Hello, good day. I would like to plan a trip with Top Nomads.";
-  const preference = only ? `I want ${only.title} only, not the full package. Please confirm a separate quote and suitable dates.` : trip ? "I am asking about the full journey." : request.context.interest ?? "";
+  const preference = only ? `I want ${only.title} only, not the full package. Please confirm a separate quote and suitable dates.` : trip ? sameCountries(trip.countries ?? []) ? "I am asking about the full journey." : "My selected countries are listed below. Please confirm a separate quote and suitable dates." : request.context.interest ?? "";
   return [greeting, preference, "", ...reviewGroups(request).flatMap((group) => [group.title, ...group.rows.map((row) => `${row.label}: ${row.value}`), ""]), "Please review my request and let me know the next step."].join("\n");
 }

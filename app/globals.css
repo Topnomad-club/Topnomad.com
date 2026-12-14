@@ -55,7 +55,7 @@ button {
 .gpt-hero {
   isolation: isolate;
   position: relative;
-  min-height: 100svh;
+  min-height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   overflow: hidden;
   background: var(--gpt-cream);
 }
@@ -525,14 +525,14 @@ button.gpt-nav-expanded-close span:last-child {
 
 .gpt-handoff-track {
   position: relative;
-  height: 365svh;
+  height: calc(var(--gpt-mobile-vh, 1svh) * 365);
   background: var(--gpt-cream);
 }
 
 .gpt-handoff-sticky {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   overflow: hidden;
   background: var(--gpt-cream);
 }
@@ -682,8 +682,8 @@ button.gpt-nav-expanded-close span:last-child {
 
 .gpt-jt-root {
   --gpt-band-tilt: 1.8%;
-  --gpt-band-h: clamp(170px, 25svh, 280px);
-  --gpt-band-overlap: -1.6svh;
+  --gpt-band-h: clamp(170px, calc(var(--gpt-mobile-vh, 1svh) * 25), 280px);
+  --gpt-band-overlap: calc(var(--gpt-mobile-vh, 1svh) * -1.6);
   --gpt-stage-max: 1320px;
   --gpt-card-size: clamp(320px, 32vw, 500px);
   --gpt-there-union-w: 100%;
@@ -703,13 +703,13 @@ button.gpt-nav-expanded-close span:last-child {
 }
 
 .gpt-jt-root[data-motion="on"] .gpt-jt-track {
-  height: 1100svh;
+  height: calc(var(--gpt-mobile-vh, 1svh) * 1100);
 }
 
 .gpt-jt-root[data-motion="on"] .gpt-jt-stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   overflow: hidden;
 }
 
@@ -717,7 +717,7 @@ button.gpt-nav-expanded-close span:last-child {
 
 .gpt-acts {
   position: static;
-  padding: clamp(3rem, 7svh, 5.5rem) 0;
+  padding: clamp(3rem, calc(var(--gpt-mobile-vh, 1svh) * 7), 5.5rem) 0;
 }
 
 
@@ -740,7 +740,7 @@ button.gpt-nav-expanded-close span:last-child {
   /* Holds the vertical space the section label used to occupy so
      removing it does not pull the heading up the stage. */
   padding-top: 1.6rem;
-  margin: 0 auto clamp(2rem, 5svh, 3.5rem);
+  margin: 0 auto clamp(2rem, calc(var(--gpt-mobile-vh, 1svh) * 5), 3.5rem);
   padding: 0 clamp(1.25rem, 4vw, 3rem);
   text-align: center;
 }
@@ -788,7 +788,7 @@ button.gpt-nav-expanded-close span:last-child {
   justify-content: center;
   gap: clamp(0.6rem, 1.4vw, 1.1rem);
   max-width: var(--gpt-stage-max);
-  margin: 0 auto clamp(1.5rem, 4svh, 2.5rem);
+  margin: 0 auto clamp(1.5rem, calc(var(--gpt-mobile-vh, 1svh) * 4), 2.5rem);
   padding: 0 clamp(1.25rem, 4vw, 3rem);
 }
 
@@ -1074,7 +1074,7 @@ button.gpt-nav-expanded-close span:last-child {
 .gpt-jt-root[data-motion="on"] .gpt-acts-promise {
   position: absolute;
   right: clamp(1.5rem, 5vw, 4rem);
-  bottom: clamp(1.25rem, 3svh, 2.5rem);
+  bottom: clamp(1.25rem, calc(var(--gpt-mobile-vh, 1svh) * 3), 2.5rem);
   margin: 0;
   max-width: 20rem;
   text-align: right;
@@ -1097,15 +1097,15 @@ button.gpt-nav-expanded-close span:last-child {
        room to breathe. At the previous band height the stack came to
        roughly 743px in a 730px viewport, which clipped the heading at
        the top and the THERE band at the bottom. */
-    --gpt-band-h: clamp(140px, 27.5svh, 250px);
-    padding: clamp(0.5rem, 1.5svh, 1.25rem) 0 0;
+    --gpt-band-h: clamp(140px, calc(var(--gpt-mobile-vh, 1svh) * 27.5), 250px);
+    padding: clamp(0.5rem, calc(var(--gpt-mobile-vh, 1svh) * 1.5), 1.25rem) 0 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
   .gpt-jt-root[data-motion="on"] .gpt-acts-intro {
     padding-top: 0;
-    margin-bottom: clamp(0.5rem, 1.5svh, 1rem);
+    margin-bottom: clamp(0.5rem, calc(var(--gpt-mobile-vh, 1svh) * 1.5), 1rem);
   }
   .gpt-jt-root[data-motion="on"] .gpt-acts-bands {
     max-width: none;
@@ -1137,7 +1137,7 @@ button.gpt-nav-expanded-close span:last-child {
 
 .gpt-tours {
   position: static;
-  padding: clamp(3rem, 7svh, 5.5rem) 0;
+  padding: clamp(3rem, calc(var(--gpt-mobile-vh, 1svh) * 7), 5.5rem) 0;
 }
 
 .gpt-jt-root[data-motion="on"] .gpt-tours {
@@ -1384,7 +1384,7 @@ button.gpt-nav-expanded-close span:last-child {
   position: relative;
   z-index: 70;
   overflow: clip;
-  margin-top: -100svh;
+  margin-top: calc(var(--gpt-mobile-vh, 1svh) * -100);
   background: var(--gpt-ink);
   color: var(--gpt-cream);
 }
@@ -1393,7 +1393,7 @@ button.gpt-nav-expanded-close span:last-child {
   position: relative;
   display: grid;
   width: min(100%, 1440px);
-  min-height: 100svh;
+  min-height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   grid-template-columns: minmax(20rem, 0.78fr) minmax(31rem, 1.22fr);
   align-items: center;
   gap: clamp(3rem, 6vw, 7rem);
@@ -1514,7 +1514,7 @@ button.gpt-nav-expanded-close span:last-child {
 .gpt-hr-media {
   position: relative;
   width: 100%;
-  min-height: min(76svh, 760px);
+  min-height: min(calc(var(--gpt-mobile-vh, 1svh) * 76), 760px);
 }
 
 .gpt-hr-main-media,
@@ -1530,7 +1530,7 @@ button.gpt-nav-expanded-close span:last-child {
   top: 0;
   left: 0;
   width: min(91%, 680px);
-  height: min(68svh, 660px);
+  height: min(calc(var(--gpt-mobile-vh, 1svh) * 68), 660px);
   border-radius: 2px;
 }
 
@@ -1540,7 +1540,7 @@ button.gpt-nav-expanded-close span:last-child {
   bottom: 0;
   z-index: 3;
   width: min(42%, 300px);
-  height: min(33svh, 310px);
+  height: min(calc(var(--gpt-mobile-vh, 1svh) * 33), 310px);
   border: 0.45rem solid var(--gpt-ink);
   border-radius: 2px;
   box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 38%);
@@ -1602,7 +1602,7 @@ button.gpt-nav-expanded-close span:last-child {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 58svh;
+  min-height: calc(var(--gpt-mobile-vh, 1svh) * 58);
   padding: 6rem 1.5rem;
   background: var(--gpt-ink);
 }
@@ -1749,7 +1749,7 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hr-mobile-entry {
     display: flex;
-    min-height: 92svh;
+    min-height: calc(var(--gpt-mobile-vh, 1svh) * 92);
     flex-direction: column;
     justify-content: center;
     padding: 4rem 0 5rem;
@@ -1758,7 +1758,7 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hr-mobile-media {
     width: 100%;
-    height: min(62svh, 37rem);
+    height: min(calc(var(--gpt-mobile-vh, 1svh) * 62), 37rem);
     border-radius: 2px;
   }
 
@@ -1808,7 +1808,7 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-story {
     display: flex;
     flex-direction: column;
-    height: 100svh;
+    height: calc(var(--gpt-mobile-vh, 1svh) * 100);
     min-height: 620px;
     padding-bottom: max(20px, env(safe-area-inset-bottom));
     background: var(--gpt-ink);
@@ -1872,7 +1872,7 @@ button.gpt-nav-expanded-close span:last-child {
 .gpt-process-layout {
   display: grid;
   width: min(100%, 1600px);
-  height: 100svh;
+  height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   grid-template-columns: minmax(25rem, 0.4fr) minmax(34rem, 0.6fr);
   margin: 0 auto;
 }
@@ -1880,7 +1880,7 @@ button.gpt-nav-expanded-close span:last-child {
 .gpt-process-left {
   position: relative;
   display: flex;
-  height: 100svh;
+  height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   align-items: center;
   padding: clamp(5.5rem, 11vh, 8rem) 1.5rem clamp(5rem, 9vh, 7rem) clamp(7.5rem, 9.4vw, 9.5rem);
 }
@@ -1975,7 +1975,7 @@ button.gpt-nav-expanded-close span:last-child {
 
 .gpt-process-panels {
   position: relative;
-  height: 100svh;
+  height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1987,7 +1987,7 @@ button.gpt-nav-expanded-close span:last-child {
   position: absolute;
   inset: 0;
   display: flex;
-  height: 100svh;
+  height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   min-height: 0;
   flex-direction: column;
   justify-content: center;
@@ -2217,10 +2217,8 @@ button.gpt-nav-expanded-close span:last-child {
 }
 
 @media (max-width: 780px) {
-  .gpt-process { min-height: 100svh; }
-  .gpt-process[data-phone-steps] .gpt-process-layout { display: flex; flex-direction: column; height: auto; min-height: 100svh; justify-content: center; padding-bottom: 24px; }
-  .gpt-process-playback { order: 3; min-height: 44px; padding: 8px 20px; align-self: center; border-radius: 999px; color: var(--gpt-savanna); background: transparent; font: inherit; }
-  .gpt-process-playback:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .gpt-process { min-height: calc(var(--gpt-mobile-vh, 1svh) * 100); }
+  .gpt-process[data-phone-steps] .gpt-process-layout { display: flex; flex-direction: column; height: auto; min-height: calc(var(--gpt-mobile-vh, 1svh) * 100); justify-content: center; padding-bottom: 24px; }
   .gpt-process[data-phone-steps] .gpt-process-left { padding-bottom: 20px; }
   .gpt-process-picker {
     order: 2;
@@ -2246,9 +2244,10 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-process-picker button span { font-size: .72rem; font-variant-numeric: tabular-nums; }
   .gpt-process-picker button[aria-pressed="true"] { border-bottom-color: var(--gpt-savanna); color: var(--gpt-savanna); font-weight: 700; }
   .gpt-process[data-phone-steps] .gpt-process-panels { display: grid; padding: 0 20px; }
-  .gpt-process[data-phone-steps] .gpt-process-panel { grid-area: 1 / 1; justify-content: start; border: 0; padding: 0; overflow: hidden; border-radius: 12px; background: #e9e8df; }
-  .gpt-process[data-phone-steps] .gpt-process-panel[data-phone-active="false"] { visibility: hidden; }
-  .gpt-process[data-phone-steps] .gpt-process-panel[data-phone-active="true"] { visibility: visible !important; opacity: 1 !important; transform: none !important; }
+  .gpt-process[data-phone-steps] .gpt-process-panel { grid-area: 1 / 1; justify-content: start; border: 0; padding: 0; overflow: hidden; border-radius: 12px; background: #e9e8df; transition: opacity 260ms var(--gpt-ease-in-out), transform 260ms var(--gpt-ease-out), visibility 0s linear 260ms; }
+  .gpt-process[data-phone-steps] .gpt-process-panel[data-phone-active="false"] { visibility: hidden; opacity: 0; transform: translate3d(0, 6px, 0); pointer-events: none; }
+  .gpt-process[data-phone-steps] .gpt-process-panel[data-phone-active="true"] { visibility: visible; opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0s; }
+  .gpt-process[data-phone-instant] .gpt-process-panel { transition: none; }
   .gpt-process[data-phone-steps] .gpt-process-panel[data-phone-active="true"] .gpt-process-image-semantic { opacity: 1 !important; }
   .gpt-process[data-phone-steps] .gpt-process-number-mask { display: none; }
   .gpt-process[data-phone-steps] .gpt-process-panel-copy { order: 2; grid-template-columns: 1fr; margin: 0; padding: 14px 16px 16px; }
@@ -2343,7 +2342,7 @@ button.gpt-nav-expanded-close span:last-child {
   }
 
   .gpt-handoff-track {
-    height: 340svh;
+    height: calc(var(--gpt-mobile-vh, 1svh) * 340);
   }
 
   .gpt-africa-film-stage {
@@ -2382,7 +2381,7 @@ button.gpt-nav-expanded-close span:last-child {
   }
 
   .gpt-hero {
-    min-height: 100svh;
+    min-height: calc(var(--gpt-mobile-vh, 1svh) * 100);
     padding-top: 0;
     overflow: hidden;
     background: var(--gpt-ink);
@@ -2438,7 +2437,7 @@ button.gpt-nav-expanded-close span:last-child {
     top: 5rem;
     right: 1rem;
     width: calc(100vw - 2rem);
-    max-height: calc(100svh - 6rem);
+    max-height: calc(calc(var(--gpt-mobile-vh, 1svh) * 100) - 6rem);
     overflow-y: auto;
   }
 
@@ -2459,7 +2458,7 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-hero-content {
     position: absolute;
     top: auto;
-    bottom: clamp(2.25rem, 6svh, 4rem);
+    bottom: clamp(2.25rem, calc(var(--gpt-mobile-vh, 1svh) * 6), 4rem);
     left: 1.25rem;
     width: calc(100% - 2.5rem);
     max-width: 24rem;
@@ -2497,8 +2496,8 @@ button.gpt-nav-expanded-close span:last-child {
     height: auto;
   }
 
-  .gpt-jt-root[data-motion="on"] .gpt-jt-track { height: 640svh; }
-  .gpt-mobile-tours-anchor { position: absolute; top: 275svh; left: 0; }
+  .gpt-jt-root[data-motion="on"] .gpt-jt-track { height: calc(var(--gpt-mobile-vh, 1svh) * 640); }
+  .gpt-mobile-tours-anchor { position: absolute; top: calc(var(--gpt-mobile-vh, 1svh) * 275); left: 0; }
 
   .gpt-jt-stage {
     position: static;
@@ -2506,7 +2505,7 @@ button.gpt-nav-expanded-close span:last-child {
     overflow: visible;
   }
 
-  .gpt-jt-root[data-motion="on"] .gpt-jt-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .gpt-jt-root[data-motion="on"] .gpt-jt-stage { position: sticky; top: 0; height: calc(var(--gpt-mobile-vh, 1svh) * 100); overflow: hidden; }
 
   .gpt-acts,
   .gpt-jt-root[data-motion="on"] .gpt-acts {
@@ -2514,7 +2513,7 @@ button.gpt-nav-expanded-close span:last-child {
     inset: 0;
     z-index: 2;
     width: 100%;
-    height: 100svh;
+    height: calc(var(--gpt-mobile-vh, 1svh) * 100);
     min-height: 0;
     padding: 0;
     display: block;
@@ -2525,7 +2524,7 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-acts-intro {
     position: absolute;
     z-index: 70;
-    top: clamp(2.75rem, 8svh, 5rem);
+    top: clamp(2.75rem, calc(var(--gpt-mobile-vh, 1svh) * 8), 5rem);
     left: 0;
     width: 100%;
     padding: 0 1.25rem;
@@ -2696,7 +2695,7 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-jt-root[data-motion="on"] .gpt-acts-promise {
     position: absolute;
     z-index: 62;
-    top: clamp(2.2rem, 7svh, 4rem);
+    top: clamp(2.2rem, calc(var(--gpt-mobile-vh, 1svh) * 7), 4rem);
     right: auto;
     bottom: auto;
     left: 1.25rem;
@@ -2716,7 +2715,7 @@ button.gpt-nav-expanded-close span:last-child {
     z-index: 1;
     display: block;
     width: 100%;
-    height: 100svh;
+    height: calc(var(--gpt-mobile-vh, 1svh) * 100);
     padding: 0;
     overflow: hidden;
     background: transparent;
@@ -2743,7 +2742,7 @@ button.gpt-nav-expanded-close span:last-child {
     left: 50%;
     margin: 0;
     width: min(72vw, 320px);
-    height: min(40svh, 340px);
+    height: min(calc(var(--gpt-mobile-vh, 1svh) * 40), 340px);
     border-radius: 12px;
     box-shadow: 0 1.25rem 3.5rem rgb(11 11 11 / 18%);
     will-change: transform;
@@ -2800,7 +2799,7 @@ button.gpt-nav-expanded-close span:last-child {
   }
 
   .gpt-jt-root:not([data-motion="on"]) + .gpt-hr { margin-top: 0; }
-  .gpt-jt-root[data-mobile-story="on"] + .gpt-hr { margin-top: -72svh; }
+  .gpt-jt-root[data-mobile-story="on"] + .gpt-hr { margin-top: calc(var(--gpt-mobile-vh, 1svh) * -72); }
 
   .gpt-tours-actions {
     align-items: flex-start;
@@ -2881,8 +2880,8 @@ button.gpt-nav-expanded-close span:last-child {
 /* A failed or disabled animation setup must retain both opening chapters. */
 .gpt-handoff-track:not([data-motion="on"]) { height: auto; }
 .gpt-handoff-track:not([data-motion="on"]) .gpt-handoff-sticky { position: relative; display: flex; flex-direction: column; height: auto; }
-.gpt-handoff-track:not([data-motion="on"]) .gpt-handoff-hero-layer { position: relative; inset: auto; order: 0; height: 100svh; }
-.gpt-handoff-track:not([data-motion="on"]) .gpt-africa-film-stage { position: relative; inset: auto; order: 1; height: auto; min-height: 100svh; transform: none !important; display: grid; place-items: center; }
+.gpt-handoff-track:not([data-motion="on"]) .gpt-handoff-hero-layer { position: relative; inset: auto; order: 0; height: calc(var(--gpt-mobile-vh, 1svh) * 100); }
+.gpt-handoff-track:not([data-motion="on"]) .gpt-africa-film-stage { position: relative; inset: auto; order: 1; height: auto; min-height: calc(var(--gpt-mobile-vh, 1svh) * 100); transform: none !important; display: grid; place-items: center; }
 .gpt-handoff-track:not([data-motion="on"]) .gpt-hero-destruction-canvas { display: none; }
 .gpt-handoff-track:not([data-motion="on"]) .gpt-africa-copy { position: relative; inset: auto; padding: 56px 0; opacity: 1; transform: none !important; }
 .gpt-handoff-track:not([data-motion="on"]) .gpt-africa-copy :is(h2, p > span, p > strong) { opacity: 1; transform: none; }
@@ -2919,24 +2918,24 @@ button.gpt-nav-expanded-close span:last-child {
   }
 
   .gpt-handoff-track {
-    height: 200svh;
+    height: calc(var(--gpt-mobile-vh, 1svh) * 200);
   }
 
   .gpt-handoff-sticky {
     position: relative;
-    height: 200svh;
+    height: calc(var(--gpt-mobile-vh, 1svh) * 200);
   }
 
   .gpt-africa-film-stage {
-    top: 150svh;
-    height: 100svh;
+    top: calc(var(--gpt-mobile-vh, 1svh) * 150);
+    height: calc(var(--gpt-mobile-vh, 1svh) * 100);
     border-radius: 0 !important;
     transform: translate3d(-50%, -50%, 0) !important;
   }
 
   .gpt-handoff-hero-layer {
     bottom: auto;
-    height: 100svh;
+    height: calc(var(--gpt-mobile-vh, 1svh) * 100);
   }
 
   .gpt-hero-destruction-canvas {

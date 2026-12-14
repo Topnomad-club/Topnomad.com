@@ -1,0 +1,18 @@
+[
+  {
+    "width": 1440,
+    "newsletterRetry": "passed",
+    "searchCountryRecovery": "passed",
+    "budgetValidation": "passed",
+    "blockedPosts": 1,
+    "pageErrors": []
+  },
+  {
+    "width": 390,
+    "newsletterRetry": "passed",
+    "searchCountryRecovery": "passed",
+    "budgetValidation": "passed",
+    "blockedPosts": 1,
+    "pageErrors": []
+  }
+]

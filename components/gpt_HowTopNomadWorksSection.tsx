@@ -19,6 +19,7 @@ export default function HowTopNomadWorksSection() {
   const activeRef = useRef(0);
   const [phone, setPhone] = useState(false);
   const [phoneStep, setPhoneStep] = useState(0);
+  const [phoneInstant, setPhoneInstant] = useState(false);
   const [processPlaying, setProcessPlaying] = useState(true);
   const [processVisible, setProcessVisible] = useState(false);
   const [processFocused, setProcessFocused] = useState(false);
@@ -40,7 +41,10 @@ export default function HowTopNomadWorksSection() {
     let timer: number;
     const schedule = () => {
       window.clearTimeout(timer);
-      if (!document.hidden) timer = window.setTimeout(() => setPhoneStep(step => (step + 1) % PROCESS_STEPS.length), 3800);
+      if (!document.hidden) timer = window.setTimeout(() => {
+        setPhoneInstant(false);
+        setPhoneStep(step => (step + 1) % PROCESS_STEPS.length);
+      }, 3200);
     };
     schedule();
     document.addEventListener("visibilitychange", schedule);
@@ -279,7 +283,7 @@ export default function HowTopNomadWorksSection() {
   }, []);
 
   return (
-    <section id="how-it-works" className="gpt-process" ref={rootRef} aria-labelledby="gpt-process-title" data-active-step={phone ? `0${phoneStep + 1}` : "01"} data-phone-steps={phone || undefined}>
+    <section id="how-it-works" className="gpt-process" ref={rootRef} aria-labelledby="gpt-process-title" data-active-step={phone ? `0${phoneStep + 1}` : "01"} data-phone-steps={phone || undefined} data-phone-instant={phoneInstant || reducedMotion || undefined}>
       <div className="gpt-process-layout">
         <div className="gpt-process-left" ref={leftRef}>
           <div className="gpt-process-rail" aria-hidden="true">
@@ -312,12 +316,11 @@ export default function HowTopNomadWorksSection() {
 
         {phone && <div className="gpt-process-picker" onFocusCapture={() => setProcessFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setProcessFocused(false); }} role="group" aria-label="How it works steps">
           {["Your brief", "The plan", "Your trip"].map((label, index) => (
-            <button key={label} type="button" aria-controls={`gpt-process-step-${index + 1}`} aria-pressed={phoneStep === index} onClick={() => { setProcessPlaying(false); setPhoneStep(index); }}>
+            <button key={label} type="button" aria-controls={`gpt-process-step-${index + 1}`} aria-pressed={phoneStep === index} onClick={event => { setProcessPlaying(false); setPhoneInstant(event.detail === 0); setPhoneStep(index); }}>
               <span aria-hidden="true">0{index + 1}</span>{label}
             </button>
           ))}
         </div>}
-        {phone && !reducedMotion && <button type="button" className="gpt-process-playback" aria-label={processPlaying ? "Pause process showcase" : "Play process showcase"} onClick={() => setProcessPlaying(playing => !playing)}>{processPlaying ? "Pause" : "Play"}</button>}
         <ol className="gpt-process-panels">
           {PROCESS_STEPS.map((step, index) => (
             <ProcessPanel

@@ -556,3 +556,20 @@ A reproducible height-only resize failure rebuilt the Journey while reading down
 Process and Trust now each occupy at least one stable mobile viewport and grow with their content. Process advances every 3.8 seconds while at least half visible, pauses when a user chooses a step, and offers Play/Pause. Hidden tabs, focus and reduced motion suspend autoplay. Trust's institution names are directly visible, replacing the mobile disclosure. Campaign Spotlights now uses a View all trips link to /campaigns.
 
 The production build and 19 catalogue regressions passed. An isolated Chromium pass verified section heights, autoplay and manual pause, visible recognition, the Trips destination, and overflow at 360/390/430/1440 px. Captures are gpt_mobile_verification/gpt_process_viewport_390.png and gpt_mobile_verification/gpt_trust_viewport_390.png. Changes apply to topnomad_com.
+
+## Forms and mobile process repair, 14 December 2026
+
+Form audit and fixes are recorded in `gpt_FORM_AUDIT.md`: campaign country and scope
+handoffs, retained edits, newsletter network recovery, truthful delivery status,
+repeat-submit guards, date/contact/budget validation and undelivered-draft retry.
+50 form regression groups pass, with nine HTTP groups and 22 browser campaign flows
+verified in the preceding audit. No real enquiries or messages were sent.
+
+The founder then requested removal of the mobile Process Pause/Play control, slightly
+faster/fluid movement and repair of scrolling through Process and Standard. The repair
+uses a 3.2-second autoplay cadence and 260ms interruptible card transitions. Keyboard
+selection is immediate. The measured mobile viewport unit remains fixed during
+height-only changes and refreshes on real width changes, eliminating a reproduced
+824px cumulative section-position jump. Desktop/no-JS use the native svh fallback.
+See `gpt_mobile_verification/gpt_PROCESS_MOBILE_REPAIR.md` for evidence and commands.
+The user authorized pushing the form repairs together with this mobile follow-up.

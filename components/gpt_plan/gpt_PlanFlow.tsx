@@ -33,6 +33,7 @@ function createInitialDraft(context: PublicContext): Draft {
   const initial: Answers = {};
   if (resolved.campaign) {
     initial.campaign = resolved.campaign.title; initial.timing = resolved.campaign.date;
+    initial.campaignSelection = context.destination ?? "full-journey";
     const trip = campaigns.find((entry) => entry.slug === resolved.campaign!.id);
     if (trip) initial.destination = campaignFormContext(trip, context.destination).destinations;
   }
@@ -79,7 +80,8 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const navigation = useRef<HTMLDivElement>(null);
   const company = useRef<HTMLInputElement>(null);
   const dirty = Object.values(draft.branches).some((branch) => branch && Object.entries(branch).some(([field, value]) => !["campaign", "tour", "service"].includes(field) && Boolean(Array.isArray(value) ? value.length : value))) || Boolean(contact.name || contact.email || contact.phone);
-  const request: PlanRequest | undefined = path ? { path, answers, contact, context, company: "" } : undefined;
+  const requestContext = path === "campaign" && textAnswer(answers, "campaignSelection") ? { ...context, destination: textAnswer(answers, "campaignSelection") } : context;
+  const request: PlanRequest | undefined = path ? { path, answers, contact, context: requestContext, company: "" } : undefined;
   const fullText = request ? requestText(request) : "";
 
   useEffect(() => {
@@ -88,12 +90,12 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   }, [context, key]);
   useEffect(() => {
     // Do not overwrite a saved request with the initial hydration snapshot.
-    if (restoredKey === key && !receipt) {
+    if (restoredKey === key && (!receipt || !delivered)) {
       // Bound the in-memory cache; no durable storage or server persistence.
       if (!memoryDrafts.has(key) && memoryDrafts.size >= 8) memoryDrafts.delete(memoryDrafts.keys().next().value!);
       memoryDrafts.set(key, draft);
     }
-  }, [draft, key, receipt, restoredKey]);
+  }, [draft, key, receipt, delivered, restoredKey]);
   useEffect(() => {
     if (!dirty || receipt) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
@@ -129,7 +131,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   function change(key: string, value: string | string[]) {
     if (!path) return;
     const picked = key === "campaign" ? campaigns.find((item) => item.title === value) : undefined;
-    setDraft((current) => ({ ...current, branches: { ...current.branches, [path]: { ...current.branches[path], [key]: value, ...(picked ? { timing: picked.dateLabel, destination: [...(picked.countries ?? [])] } : {}) } } }));
+    setDraft((current) => ({ ...current, branches: { ...current.branches, [path]: { ...current.branches[path], [key]: value, ...(picked ? { timing: picked.dateLabel, destination: [...(picked.countries ?? [])], campaignSelection: "full-journey" } : {}) } } }));
     const field = fieldsFor(path, stage, { ...answers, [key]: value }).find((item) => item.id === key);
     // Only discrete answers. Scrolling on every keystroke in a text field
     // would fight the user instead of helping them.
@@ -224,20 +226,20 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     }, 300);
   }
   async function send() {
-    if (!request || locked.current || sending) return;
+    if (!request || receipt || locked.current || sending) return;
     if (!recoverInvalid()) return;
     locked.current = true; setSending(true); setDeliveryError("");
     startTransition(async () => {
       try {
         const result = await submitPlan({ ...request, company: company.current?.value ?? "" });
         if (result.ok) {
-          memoryDrafts.delete(key);
+          if (result.delivered) memoryDrafts.delete(key);
           setReceipt(result.reference);
           setQualified(result.qualified); setDelivered(result.delivered); setWhatsapp(result.whatsappUrl ?? "");
           track("lead_submit", { form: "plan_your_trip", routing: result.qualified ? "qualified" : "declined", budget_tier: textAnswer(answers, "budget"), request_type: path });
           requestAnimationFrame(() => heading.current?.focus());
         } else setDeliveryError(result.message);
-      } catch { setDeliveryError("We could not confirm delivery. Your request is still here. Please try again or use the email option below."); }
+      } catch { setDeliveryError("We could not confirm delivery. Your request is still here. Please try again, copy your details, or email us."); }
       finally { locked.current = false; setSending(false); }
     });
   }
@@ -269,7 +271,10 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
               {delivered && <p>Our team has received your enquiry.</p>}
               <p>Join our newsletter for new departures and travel notes, or follow us for a closer look at where we&rsquo;re going next.</p>
             </>}
-            {!delivered && <p className={styles.notice} role="status">We could not confirm the email notification. This request has not been recorded by the team. {qualified ? "You can send the checked details through WhatsApp below." : `Please email ${SITE_CONTACT.email} if you need help.`}</p>}
+            {!delivered && <>
+              <p className={styles.notice} role="status">We could not confirm the email notification. {qualified ? "You can send the checked details through WhatsApp below." : `Please email ${SITE_CONTACT.email} if you need help.`}</p>
+              <PlanButton className={styles.textButton} type="button" onClick={() => { setReceipt(""); requestAnimationFrame(() => heading.current?.focus()); }}>Review and retry email <Arrow /></PlanButton>
+            </>}
             {qualified && whatsapp && <a className={styles.primary} href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_handoff", { request_type: path, budget_tier: textAnswer(answers, "budget") })}>Continue on WhatsApp <Arrow /></a>}
             {!qualified && <>
               <a className={styles.primary} href={SITE_CONTACT.newsletterHref}>Join the newsletter <Arrow /></a>
@@ -298,7 +303,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                 {PATHS.map((option) => <label key={option.id} className={styles.pathRow} data-selected={path === option.id || undefined}
                   onPointerDown={() => { pointerChoice.current = Date.now(); }}
                   onTouchStart={() => { pointerChoice.current = Date.now(); }}>
-                  <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => chooseByPointer(option.id)} />
+                  <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => chooseByPointer(option.id)} onClick={() => { if (path === option.id) chooseByPointer(option.id); }} />
                   <span><strong>{option.label}</strong><small>{option.description}</small></span><span className={styles.choiceArrow} aria-hidden="true">{path === option.id ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m5 12 4 4 10-10" /></svg> : <Arrow />}</span>
                 </label>)}
                 {errors.path && <p id="gpt_plan_path_error" className={styles.errorText}>{errors.path}</p>}
@@ -311,7 +316,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                   {group.rows.length ? <dl>{group.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl> : <p>No additional details. You can discuss this with the team.</p>}
                 </section>)}</div>
 <div className={styles.nextStep}><h2>What happens next?</h2><p>We check your answers and budget, then invite suitable requests to continue on WhatsApp. Availability, quotes and arrangements are confirmed before booking.</p></div>
-                {deliveryError && <p className={styles.errorSummary} role="alert">{deliveryError}</p>}
+                {deliveryError && <p className={styles.errorSummary} role="alert">{deliveryError} <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a></p>}
                 <div className={styles.sendActions}>
                   <div><h3>Ready when you are.</h3><p id="gpt_plan_submission_note">An enquiry, not a booking. No payment is taken.</p><PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => void copyRequest()}>Copy details</PlanButton></div>
                   <PlanButton className={styles.primary} type="submit" disabled={sending} aria-describedby="gpt_plan_submission_note gpt_plan_delivery_status">{sending ? "Sending your request…" : "Send request"}{!sending && <Arrow />}</PlanButton>

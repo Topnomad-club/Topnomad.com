@@ -1,3 +1,4 @@
+import MobileViewport from "@/components/gpt_MobileViewport";
 import HeroAfricaExperience from "@/components/gpt_HeroAfricaExperience";
 import HowTopNomadWorksSection from "@/components/gpt_HowTopNomadWorksSection";
 import HumanReasonsSection from "@/components/gpt_HumanReasonsSection";
@@ -44,6 +45,7 @@ export default function Home() {
     <JsonLd data={websiteJsonLd} />
     <script id="gpt-home-intro" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: homeIntro }} />
     <main className="gpt-home-main">
+      <MobileViewport />
       <HeroAfricaExperience />
       <CampaignSpotlightsSection />
       <JourneyToursExperience />

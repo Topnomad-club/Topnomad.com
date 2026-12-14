@@ -37,7 +37,7 @@ export default function DateRangeField({ id, value, change, blur, invalid, descr
   const { start, end, undecided } = parseRange(value);
   const today = useMemo(() => { const now = new Date(); return key(now.getFullYear(), now.getMonth(), now.getDate()); }, []);
   const [cursor, setCursor] = useState(() => {
-    const [y, m] = start ? partsOf(start) : partsOf(today);
+    const [y, m] = start && start >= today ? partsOf(start) : partsOf(today);
     return { year: y, month: m - 1 };
   });
 
@@ -45,7 +45,7 @@ export default function DateRangeField({ id, value, change, blur, invalid, descr
   // Monday-first offset for the 1st of the month.
   const lead = (new Date(year, month, 1).getDay() + 6) % 7;
   const days = new Date(year, month + 1, 0).getDate();
-  const atStart = year === partsOf(today)[0] && month === partsOf(today)[1] - 1;
+  const atStart = year * 12 + month <= partsOf(today)[0] * 12 + partsOf(today)[1] - 1;
 
   const shift = (step: number) => setCursor(({ year: y, month: m }) => {
     const next = new Date(y, m + step, 1);
@@ -60,7 +60,7 @@ export default function DateRangeField({ id, value, change, blur, invalid, descr
     else change(formatRange(start, day));
   };
 
-  const setUndecided = (on: boolean) => { change(on ? TIMING_UNDECIDED : ""); blur(); };
+  const setUndecided = (on: boolean) => change(on ? TIMING_UNDECIDED : "");
 
   const summary = undecided ? TIMING_UNDECIDED
     : start ? `${formatRange(start, end)}${end && end !== start ? "" : " — tap another day for a range"}`
@@ -94,10 +94,10 @@ export default function DateRangeField({ id, value, change, blur, invalid, descr
     <p className={styles.dateSummary} role="status" aria-invalid={invalid}>{summary}</p>
     <div className={styles.dateActions}>
       <label className={styles.dateUndecided}>
-        <input id={id} type="checkbox" checked={undecided} onChange={(event) => setUndecided(event.target.checked)} />
+        <input id={id} type="checkbox" checked={undecided} aria-invalid={invalid} aria-describedby={describedBy} onBlur={blur} onChange={(event) => setUndecided(event.target.checked)} />
         <span>{TIMING_UNDECIDED}</span>
       </label>
-      {(start || undecided) && <button type="button" className={styles.textButton} onClick={() => { change(""); blur(); }}>Clear dates</button>}
+      {(start || undecided) && <button type="button" className={styles.textButton} onClick={() => change("")}>Clear dates</button>}
     </div>
   </div>;
 }

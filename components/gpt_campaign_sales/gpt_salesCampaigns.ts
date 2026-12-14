@@ -294,8 +294,8 @@ export function campaignWhatsappUrl(campaign: Campaign): string {
 
 /** Preserve full versus destination-only intent before the visitor reaches WhatsApp. */
 export function campaignFormContext(campaign: Campaign, selection?: string | null) {
-  const only = Boolean(selection && selection !== "full-journey");
+  const only = Boolean(selection && selection !== "full-journey" && campaign.journey.some((card) => card.kind === "destination" && card.id === selection));
   const cards = campaign.journey.filter((card) => card.kind === "destination" && (!only || card.id === selection));
-  const destinations = only ? Array.from(new Set(cards.map((card) => ["Cancún", "Cabo San Lucas"].includes(card.title) ? "Mexico" : card.title))) : [...(campaign.countries ?? [])];
+  const destinations = only ? Array.from(new Set(cards.map((card) => campaign.countries?.length === 1 ? campaign.countries[0] : card.title))) : [...(campaign.countries ?? [])];
   return { destinations: destinations.slice(0, 3), interest: `${only ? `${cards[0]?.title ?? "Requested destination"} only, separate quote; ` : "Full journey; "}${campaignInterest(campaign)}` };
 }

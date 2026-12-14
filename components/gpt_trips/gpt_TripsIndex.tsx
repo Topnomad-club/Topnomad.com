@@ -207,7 +207,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
     <input type="hidden" name="q" value={search} /><input type="hidden" name="sort" value={filters.sort} />
     <FilterFields value={draft} change={updateFilters} prefix={prefix} pick={updateFilters} />
     {error && <p className={styles.error} role="alert">{error}</p>}
-    <div className={styles.filterActions}><button type="button" onClick={() => { const next = { ...EMPTY_TRIP_FILTERS, q: search, sort: filters.sort }; setDraft(next); setError(""); commit(next); }}>Clear filters</button>{!ready ? <button className={styles.primary} type="submit">Show trips</button> : !prefix.includes("desktop") ? <button className={styles.primary} type="button" onClick={() => dialog.current?.close()}>Done</button> : null}</div>
+    <div className={styles.filterActions}><button type="button" onClick={() => { const next = { ...EMPTY_TRIP_FILTERS, q: search, sort: filters.sort }; setDraft(next); setError(""); commit(next); }}>Clear filters</button>{!ready ? <button className={styles.primary} type="submit">Show trips</button> : !prefix.includes("desktop") ? <button className={styles.primary} type="button" disabled={Boolean(error)} onClick={() => dialog.current?.close()}>Done</button> : null}</div>
   </form>;
 
   return <>

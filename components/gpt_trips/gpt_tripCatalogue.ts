@@ -47,6 +47,7 @@ export function tripFilterParams(filters: TripFilters): URLSearchParams {
 }
 
 export function tripBudgetError(filters: TripFilters): string {
+  if ([filters.min, filters.max].some((value) => value && !amount(value))) return "Enter a valid non-negative budget of up to 12 digits.";
   return filters.min && filters.max && Number(filters.min) > Number(filters.max) ? "Minimum budget must not exceed maximum budget." : "";
 }
 
