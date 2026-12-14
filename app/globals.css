@@ -2217,7 +2217,10 @@ button.gpt-nav-expanded-close span:last-child {
 }
 
 @media (max-width: 780px) {
-  .gpt-process[data-phone-steps] .gpt-process-layout { display: flex; flex-direction: column; }
+  .gpt-process { min-height: 100svh; }
+  .gpt-process[data-phone-steps] .gpt-process-layout { display: flex; flex-direction: column; height: auto; min-height: 100svh; justify-content: center; padding-bottom: 24px; }
+  .gpt-process-playback { order: 3; min-height: 44px; padding: 8px 20px; align-self: center; border-radius: 999px; color: var(--gpt-savanna); background: transparent; font: inherit; }
+  .gpt-process-playback:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   .gpt-process[data-phone-steps] .gpt-process-left { padding-bottom: 20px; }
   .gpt-process-picker {
     order: 2;

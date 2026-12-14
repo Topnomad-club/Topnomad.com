@@ -81,14 +81,11 @@ export default function StandardRecognitionSection() {
           ))}
         </div>
 
-        <div className={styles.recognition} data-standard-recognition hidden={phone}>
+        <div className={styles.recognition} data-standard-recognition>
           <h3 className={styles.recognitionHeading} data-standard-copy>We work with</h3>
           {organisationList}
         </div>
-        {phone && <details className={styles.phoneRecognition}>
-          <summary>Who we work with</summary>
-          {organisationList}
-        </details>}
+
 
       </div>
     </section>

@@ -16,16 +16,9 @@
 .portalInner { position: relative; width: calc(100% - 32px); margin-inline: auto; }
 .portalHeader { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 48px; margin-bottom: 24px; padding-inline: 12px; }
 .portalHeader h2 { margin: 0; font-family: var(--portal-serif); font-size: clamp(28px, 2.4vw, 36px); line-height: 1.2; font-weight: 500; letter-spacing: -.035em; text-wrap: balance; }
-.chooser { display: none; position: relative; }
-.chooser summary { display: flex; align-items: center; gap: 24px; min-height: 40px; padding: 7px 17px; border: 1px solid rgb(11 11 11 / .48); border-radius: 100px; list-style: none; cursor: pointer; font-size: 13px; font-weight: 550; background: var(--gpt-cream); }
-.chooser summary::-webkit-details-marker { display: none; }
-.chooser summary svg { width: 16px; height: 16px; transition: transform 180ms var(--gpt-ease-out); }
-.chooser[open] summary svg { transform: rotate(180deg); }
-.chooser ul { position: absolute; z-index: 8; top: calc(100% + 10px); left: 0; min-width: 260px; width: max-content; max-width: min(340px, calc(100vw - 48px)); max-height: min(320px, 55svh); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 8px; background: var(--gpt-cream); border: 1px solid rgb(11 11 11 / .16); border-radius: 16px; box-shadow: 0 12px 32px rgb(11 11 11 / .12); list-style: none; transform-origin: top left; }
-.chooser li { margin: 0; padding: 0; }
-.chooser li button { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; min-height: 48px; padding: 10px 12px; text-align: left; border-radius: 9px; background: transparent; font-size: 15px; cursor: pointer; }
-.chooser li button[aria-current="true"] { background: rgb(11 11 11 / .055); }
-.chooser li button svg { width: 18px; height: 18px; flex: none; }
+.collectionLink { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 44px; padding: 9px 18px; border: 1px solid rgb(11 11 11 / .48); border-radius: 999px; font-size: 14px; font-weight: 550; color: var(--gpt-ink); background: var(--gpt-cream); }
+.collectionLink svg { width: 18px; height: 18px; flex: none; }
+.collectionLink:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .stage { position: relative; }
 .slides { display: grid; gap: 72px; min-width: 0; }
 .slide { position: relative; min-width: 0; }
@@ -54,7 +47,6 @@
 .maskDefinitions { position: absolute; width: 0; height: 0; overflow: hidden; }
 .announcement { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.portal[data-enhanced="true"] .chooser { display: block; }
 .portal[data-enhanced="true"] .stage { display: grid; grid-template-columns: minmax(0, 1fr) var(--portal-next-width); gap: var(--portal-gap); }
 .portal[data-enhanced="true"] .slides { grid-column: 1; grid-row: 1; gap: 0; }
 .portal[data-enhanced="true"] .slide { grid-area: 1 / 1; visibility: hidden; opacity: 0; pointer-events: none; }
@@ -126,7 +118,6 @@
   .nextEdge:hover img { transform: scale(1.045); }
   .controls button:hover { background: var(--gpt-ink); color: var(--gpt-cream); }
   .controls .pauseButton:hover { background: #34332e; }
-  .chooser li button:hover { background: rgb(11 11 11 / .065); }
 }
 
 @media (max-width: 1000px) and (min-width: 701px) {
@@ -158,7 +149,6 @@
   .portalHeader { grid-area: 1 / 1; align-items: flex-start; flex-direction: column; gap: 13px; padding: 0 3px; margin-bottom: 18px; }
   .stage { grid-area: 2 / 1; }
   .portalHeader h2 { font-size: 28px; }
-  .chooser summary { min-height: 44px; padding: 9px 13px; gap: 10px; font-size: 13px; }
   .portal[data-enhanced="true"] .stage { row-gap: 24px; }
   .photoClip { border-radius: 14px 18px 10px 10px; }
   .photograph img { object-position: 66% center !important; }

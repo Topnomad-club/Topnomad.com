@@ -550,3 +550,9 @@ The canonical origin is https://www.topnomads.com after the client corrected the
 ## Mobile scroll stability, 14 December 2026
 
 A reproducible height-only resize failure rebuilt the Journey while reading downstream sections. The isolated baseline measured 56 rebuild mutations per phone run and closing jumps of 587/488/235 px at widths 360/390/430. Repairs now ignore phone toolbar height changes, stabilize story eligibility and stage measurements, remove short phone chapter pins, and defer observer refreshes until scroll ends. The repaired 360/390/430/375/1440 px regressions had zero rebuilds and zero final displacement. See gpt_mobile_verification/gpt_SCROLL_REPAIR.md for evidence and physical-device limits.
+
+## Mobile Process and Trust follow-up, 14 December 2026
+
+Process and Trust now each occupy at least one stable mobile viewport and grow with their content. Process advances every 3.8 seconds while at least half visible, pauses when a user chooses a step, and offers Play/Pause. Hidden tabs, focus and reduced motion suspend autoplay. Trust's institution names are directly visible, replacing the mobile disclosure. Campaign Spotlights now uses a View all trips link to /campaigns.
+
+The production build and 19 catalogue regressions passed. An isolated Chromium pass verified section heights, autoplay and manual pause, visible recognition, the Trips destination, and overflow at 360/390/430/1440 px. Captures are gpt_mobile_verification/gpt_process_viewport_390.png and gpt_mobile_verification/gpt_trust_viewport_390.png. Changes apply to topnomad_com.

@@ -19,6 +19,33 @@ export default function HowTopNomadWorksSection() {
   const activeRef = useRef(0);
   const [phone, setPhone] = useState(false);
   const [phoneStep, setPhoneStep] = useState(0);
+  const [processPlaying, setProcessPlaying] = useState(true);
+  const [processVisible, setProcessVisible] = useState(false);
+  const [processFocused, setProcessFocused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener("change", update);
+    const root = rootRef.current;
+    const observer = new IntersectionObserver(([entry]) => setProcessVisible(entry.isIntersecting && entry.intersectionRatio >= .5), { threshold: [.5] });
+    if (root) observer.observe(root);
+    return () => { observer.disconnect(); query.removeEventListener("change", update); };
+  }, []);
+
+  useEffect(() => {
+    if (!phone || !processPlaying || !processVisible || processFocused || reducedMotion) return;
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) timer = window.setTimeout(() => setPhoneStep(step => (step + 1) % PROCESS_STEPS.length), 3800);
+    };
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => { window.clearTimeout(timer); document.removeEventListener("visibilitychange", schedule); };
+  }, [phone, phoneStep, processPlaying, processVisible, processFocused, reducedMotion]);
 
   useEffect(() => {
     const query = window.matchMedia("(max-width: 780px)");
@@ -252,7 +279,7 @@ export default function HowTopNomadWorksSection() {
   }, []);
 
   return (
-    <section id="how-it-works" className="gpt-process" ref={rootRef} aria-labelledby="gpt-process-title" data-active-step="01" data-phone-steps={phone || undefined}>
+    <section id="how-it-works" className="gpt-process" ref={rootRef} aria-labelledby="gpt-process-title" data-active-step={phone ? `0${phoneStep + 1}` : "01"} data-phone-steps={phone || undefined}>
       <div className="gpt-process-layout">
         <div className="gpt-process-left" ref={leftRef}>
           <div className="gpt-process-rail" aria-hidden="true">
@@ -283,13 +310,14 @@ export default function HowTopNomadWorksSection() {
           </div>
         </div>
 
-        {phone && <div className="gpt-process-picker" role="group" aria-label="How it works steps">
+        {phone && <div className="gpt-process-picker" onFocusCapture={() => setProcessFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setProcessFocused(false); }} role="group" aria-label="How it works steps">
           {["Your brief", "The plan", "Your trip"].map((label, index) => (
-            <button key={label} type="button" aria-controls={`gpt-process-step-${index + 1}`} aria-pressed={phoneStep === index} onClick={() => setPhoneStep(index)}>
+            <button key={label} type="button" aria-controls={`gpt-process-step-${index + 1}`} aria-pressed={phoneStep === index} onClick={() => { setProcessPlaying(false); setPhoneStep(index); }}>
               <span aria-hidden="true">0{index + 1}</span>{label}
             </button>
           ))}
         </div>}
+        {phone && !reducedMotion && <button type="button" className="gpt-process-playback" aria-label={processPlaying ? "Pause process showcase" : "Play process showcase"} onClick={() => setProcessPlaying(playing => !playing)}>{processPlaying ? "Pause" : "Play"}</button>}
         <ol className="gpt-process-panels">
           {PROCESS_STEPS.map((step, index) => (
             <ProcessPanel

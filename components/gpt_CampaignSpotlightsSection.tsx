@@ -15,7 +15,6 @@ const CONTROL_ATTRIBUTES = { type: "button", autoComplete: "off" } as const;
 
 export default function CampaignSpotlightsSection() {
   const rootRef = useRef<HTMLElement>(null);
-  const chooserRef = useRef<HTMLDetailsElement>(null);
   const nextEdgeRef = useRef<HTMLButtonElement>(null);
   const slidesRef = useRef<(HTMLElement | null)[]>([]);
   const masksRef = useRef<(SVGPathElement | null)[]>([]);
@@ -26,7 +25,6 @@ export default function CampaignSpotlightsSection() {
   const focusRef = useRef(false);
   const manualPauseRef = useRef(false);
   const explicitPlayRef = useRef(false);
-  const chooserOpenRef = useRef(false);
   const busyRef = useRef(false);
   const lastChangeRef = useRef(0);
   const selectRef = useRef<(index: number, manual?: boolean, instant?: boolean) => void>(() => {});
@@ -154,7 +152,7 @@ export default function CampaignSpotlightsSection() {
       if (campaignCanAutoplay({ documentVisible: !document.hidden, visible: visibleRef.current,
         reduced: reducedRef.current, paused: manualPauseRef.current, hovered: hoverRef.current,
         focused: focusRef.current, explicitPlay: explicitPlayRef.current,
-        chooserOpen: chooserOpenRef.current, busy: busyRef.current })
+        chooserOpen: false, busy: busyRef.current })
         && performance.now() - lastChangeRef.current >= CAMPAIGN_INTERVAL) {
         selectRef.current(activeRef.current + 1, false);
       }
@@ -166,24 +164,6 @@ export default function CampaignSpotlightsSection() {
       entryContext?.revert();
       disconnectPassage?.();
       if (preview) gsap.killTweensOf(preview.querySelectorAll("img, span"));
-    };
-  }, []);
-
-  useEffect(() => {
-    const outside = (event: globalThis.PointerEvent) => {
-      if (chooserRef.current?.open && !chooserRef.current.contains(event.target as Node)) chooserRef.current.open = false;
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && chooserRef.current?.open) {
-        chooserRef.current.open = false;
-        chooserRef.current.querySelector("summary")?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
     };
   }, []);
 
@@ -233,25 +213,7 @@ export default function CampaignSpotlightsSection() {
       <div className={styles.portalInner} data-portal-surface data-chapter-content>
         <header className={styles.portalHeader} data-portal-header>
           <h2 id="gpt-campaign-section-title">Campaign Spotlights</h2>
-          <details className={styles.chooser} ref={chooserRef} onToggle={(event) => { chooserOpenRef.current = event.currentTarget.open; }}>
-            <summary>Browse campaigns <CampaignGlyph name="chevron" /></summary>
-            <ul aria-label="Choose a campaign">
-              {CAMPAIGNS.map((entry, index) => (
-                <li key={entry.slug}>
-                  <button {...CONTROL_ATTRIBUTES} aria-current={index === activeIndex ? "true" : undefined} disabled={busy || transitioning}
-                    onClick={(event) => {
-                      selectCampaign(index, true, event.detail === 0);
-                      if (chooserRef.current) {
-                        chooserRef.current.open = false;
-                        chooserRef.current.querySelector("summary")?.focus();
-                      }
-                    }}>
-                    <span>{entry.title}</span>{index === activeIndex && <CampaignGlyph name="check" />}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </details>
+          <a className={styles.collectionLink} id="gpt-campaign-all-trips" href="/campaigns" onClick={(event) => follow(event, "/campaigns", CAMPAIGNS[activeIndex].slug)}>View all trips <CampaignGlyph name="arrow" /></a>
         </header>
 
         <div className={styles.stage} data-portal-stage>
