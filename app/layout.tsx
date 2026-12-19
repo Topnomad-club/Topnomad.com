@@ -1,3 +1,4 @@
+import HomeShortcut from "@/components/gpt_HomeShortcut";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import PageTransitionProvider from "@/components/gpt_PageTransitionProvider";
@@ -32,7 +33,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={raleway.variable}>
-      <body><Analytics /><CtaTracker /><JsonLd data={organizationJsonLd} /><PageTransitionProvider>{children}</PageTransitionProvider></body>
+      <body><Analytics /><CtaTracker /><JsonLd data={organizationJsonLd} /><PageTransitionProvider>{children}</PageTransitionProvider><HomeShortcut /></body>
     </html>
   );
 }

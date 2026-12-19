@@ -44,6 +44,7 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
           <nav className={styles.sitemap} aria-label="Footer sitemap">
             <ul>
               {homePage ? <>
+                <li><a href="#top">Home</a></li>
                 <li><TransitionLink id="gpt-footer-trips" href="/campaigns">Trips</TransitionLink></li>
                 <li><a href="#campaign-spotlights">Campaigns</a></li>
                 <li><a href="#top-nomad-standard">Our standard</a></li>
