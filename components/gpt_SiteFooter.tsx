@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef, type MouseEvent } from "react";
 import { SITE_CONTACT, SITE_SOCIALS } from "@/data/gpt_siteContact";
 import styles from "./gpt_ClosingInvitation.module.css";
 import CampaignGlyph from "./gpt_CampaignGlyph";
@@ -20,23 +18,7 @@ function SocialGlyph({ name }: { name: typeof SITE_SOCIALS[number]["glyph"] }) {
 
 export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#gpt-campaign-main" }: { homePage?: boolean; enquiryHref?: string; topHref?: string } = {}) {
   const rootRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const context = gsap.context(() => {
-      const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        const parts = root.querySelectorAll("[data-footer-rise]");
-        const mark = root.querySelector("[data-footer-mark]");
-        const timeline = gsap.timeline({ scrollTrigger: { trigger: root, start: "top 94%", once: true } });
-        timeline.fromTo(parts, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .65, stagger: .055, ease: "power4.out" }, 0);
-        timeline.fromTo(mark, { scale: .97, opacity: 0 }, { scale: 1, opacity: .24, duration: .9, ease: "power3.out" }, 0);
-      });
-      return () => media.revert();
-    }, root);
-    return () => context.revert();
-  }, []);
+
 
   function backToTop(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -51,7 +33,7 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
       <img className={styles.footerMark} data-footer-mark src="/brand/gpt_mark_color.png" alt="" width={512} height={512} loading="lazy" aria-hidden="true" />
       <div className={styles.footerInner}>
           <ul className={styles.socials} aria-label="Follow Top Nomads">
-            {SITE_SOCIALS.map((social) => <li key={social.name} data-footer-rise>
+            {SITE_SOCIALS.map((social) => <li key={social.name}>
               <a className={styles.socialRow} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={`${social.name} (opens a new tab)`}>
                 <span className={styles.socialBadge}><SocialGlyph name={social.glyph} /></span>
                 <span className={styles.socialLabel}>{social.name}</span>
@@ -59,7 +41,7 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
               </a>
             </li>)}
           </ul>
-          <nav className={styles.sitemap} aria-label="Footer sitemap" data-footer-rise>
+          <nav className={styles.sitemap} aria-label="Footer sitemap">
             <ul>
               {homePage ? <>
                 <li><TransitionLink id="gpt-footer-trips" href="/campaigns">Trips</TransitionLink></li>
@@ -67,6 +49,10 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
                 <li><a href="#top-nomad-standard">Our standard</a></li>
               </> : <><li><TransitionLink id="gpt-campaign-footer-home" href="/">Home</TransitionLink></li><li><TransitionLink id="gpt-footer-current-trips" href="/campaigns">Trips</TransitionLink></li></>}
               <li><TransitionLink id="gpt-footer-services" href="/services">Travel services</TransitionLink></li>
+              <li><a href="/academy">Academy</a></li>
+              <li><a href="/privacy">Privacy Policy</a></li>
+              <li><a href="/terms">Terms &amp; Conditions</a></li>
+              <li><a href="/refund">Cancellation/Refund Policy</a></li>
               <li><a href={`mailto:${SITE_CONTACT.email}`}>Contact</a></li>
               <li>{enquiryHref
                 ? <a href={enquiryHref} target="_blank" rel="noopener noreferrer" aria-label="Plan a trip (opens in a new tab)">Plan a trip</a>
@@ -74,16 +60,16 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
               </li>
             </ul>
           </nav>
-          <div className={styles.newsletter} data-footer-rise>
+          <div className={styles.newsletter}>
             <h2>Hear from us, without starting an enquiry.</h2>
             <p>Travel news and future departures. No commitment.</p>
             <NewsletterField />
             <a className={styles.newsletterLink} href="https://www.google.com/preferences/favorites?q=topnomads.com" target="_blank" rel="noopener noreferrer">Add Top Nomads to favorites on Google</a>
           </div>
         <div className={styles.footerBottom}>
-          <p data-footer-rise>RC 8835619 · 47 Danaturu Crescent, Garki Mall</p>
-          <p data-footer-rise>Top Nomads © {new Date().getFullYear()}. Handled, not booked.</p>
-          <a data-footer-rise href={homePage ? "#top" : topHref} onClick={backToTop}>Back to the top <CampaignGlyph name="arrow-up" size={15} /></a>
+          <div>Top Nomads Ltd · RC 8835619<br />47 Danaturu Crescent, Garki Mall<br /><a href="mailto:info@topnomads.club">{SITE_CONTACT.email}</a> · <a href="tel:+2349124868201">{SITE_CONTACT.phone}</a></div>
+          <p>Top Nomads © {new Date().getFullYear()}. Handled, not booked.</p>
+          <a href={homePage ? "#top" : topHref} onClick={backToTop}>Back to the top <CampaignGlyph name="arrow-up" size={15} /></a>
         </div>
       </div>
     </footer>

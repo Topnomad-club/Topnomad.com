@@ -170,6 +170,7 @@ export default function Hero() {
           <nav className="gpt-nav-links" aria-label="Primary navigation">
             <TransitionLink id="gpt-nav-trips" href="/campaigns">Trips</TransitionLink>
             <a href="/services">Services</a>
+            <a href="/academy">Academy</a>
             <a href="#about">About</a>
           </nav>
           <button
@@ -189,6 +190,7 @@ export default function Hero() {
           <nav aria-label="Expanded navigation">
             <TransitionLink id="gpt-menu-trips" href="/campaigns" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Trips</TransitionLink>
             <a href="/services" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Services</a>
+            <a href="/academy" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Academy</a>
             <a href="#about" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>About</a>
           </nav>
           <TransitionLink id="gpt_plan_nav_cta" className="gpt-nav-expanded-cta" href="/plan" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Plan My Trip</TransitionLink>
@@ -208,7 +210,7 @@ export default function Hero() {
       <div className="gpt-hero-content">
         <h1 id="gpt-hero-title">
           <span className="gpt-hero-line">
-            <span className="gpt-hero-line-inner">More being there.</span>
+            <span className="gpt-hero-line-inner">More being there.{" "}</span>
             <span className="gpt-line-revealer gpt-line-revealer-terracotta" />
             <span className="gpt-line-revealer gpt-line-revealer-cream" />
           </span>
@@ -231,6 +233,7 @@ export default function Hero() {
         <div className="gpt-menu-primary">
           <TransitionLink id="gpt-home-mobile-trips" href="/campaigns" onClick={() => setMenuOpen(false)}>Trips</TransitionLink>
           <a href="/services" onClick={() => setMenuOpen(false)}>Services</a>
+            <a href="/academy" onClick={() => setMenuOpen(false)}>Academy</a>
           <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
         </div>
         <TransitionLink id="gpt_plan_mobile_cta" className="gpt-menu-cta" href="/plan" onClick={() => setMenuOpen(false)}>Plan My Trip</TransitionLink>

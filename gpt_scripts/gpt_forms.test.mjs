@@ -157,7 +157,7 @@ test('malformed and missing qualification/contact answers are rejected before de
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
   const submit = run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan;
   const valid = { path: 'trip', answers: answersFor(config, 'trip'), contact, context: {} };
-  for (const key of ['destination', 'travellers', 'budget', 'travellerType', 'tripPurpose']) {
+  for (const key of ['destination', 'travellers', 'budget', 'travellerType', 'tripPurpose', 'passportCountry', 'passportType']) {
     assert.equal((await submit({ ...valid, answers: { ...valid.answers, [key]: '' } })).ok, false, key);
   }
   for (const patch of [{ budget: 'fake' }, { destination: ['Atlantis'] }, { destination: ['Japan', 'Japan'] }, { travellers: '1.5' }, { support: ['fake'] }, { timing: '31 February 2027' }, { timing: '19 April 2027 to 12 April 2027' }]) {
@@ -307,16 +307,17 @@ test('every campaign selection round-trips into the correct country and full ver
   }
 });
 
-test('qualification and per-process rate limits apply even when email is unavailable', async () => {
+test('the under-$2k budget is no longer offered, and per-process rate limits apply even when email is unavailable', async () => {
   const run = runtime();
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
+  const budget = config.fieldsFor('trip', 1, {}).find(field => field.id === 'budget');
+  assert.ok(!budget.options.includes('< $2k'));
   const submit = run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan;
-  const request = { path: 'trip', answers: answersFor(config, 'trip', { budget: '< $2k' }), contact, context: {} };
+  const request = { path: 'trip', answers: answersFor(config, 'trip', { budget: '$2k-$5k' }), contact, context: {} };
   for (let i = 0; i < 5; i++) {
     const result = await submit(request);
     assert.equal(result.ok, true);
-    assert.equal(result.qualified, false);
-    assert.equal(result.whatsappUrl, undefined);
+    assert.equal(result.qualified, true);
     assert.equal(result.delivered, false);
   }
   assert.equal((await submit(request)).ok, false);
@@ -381,10 +382,11 @@ test('campaign flows preserve countries through Continue, Back/Edit, Review and 
         const context = selection === 'manual' ? {} : { type: 'campaign', campaign: campaign.slug, ...(selection ? { destination: selection } : {}) };
         const flow = mountFlow(run, context);
         if (selection === 'manual') {
+          find(flow.render(), n => n.props?.onClick?.name === 'back').props.onClick();
           find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'campaign').props.onChange();
           flow.next();
           flow.change('campaign', campaign.title);
-        } else flow.next(); // Arrival -> Your trip.
+        }
         const expected = sales.campaignFormContext(campaign, selection === 'manual' ? undefined : selection).destinations;
         const assertCountries = label => assert.deepEqual(flow.fields().answers.destination, expected, `${campaign.slug}/${selection}/${label}`);
         assertCountries('start');
@@ -450,4 +452,20 @@ test('pointer activation of the already-selected request type resumes the form',
     flushTimers();
     assert.ok(flow.fields().fields.length);
   });
+});
+
+test("trip passport selections appear in review and enquiry text", () => {
+  const config = runtime().load("components/gpt_plan/gpt_planConfig.ts");
+  const answers = { ...answersFor(config, "trip"), passportCountry: "Nigeria", passportType: "Ordinary/Standard" };
+  const request = { path: "trip", answers, contact, context: {} };
+  const fields = config.fieldsFor("trip", 0, answers);
+  assert.ok(!fields.some(field => field.id === "purpose"));
+  assert.equal(Object.keys(config.validateFields(fields, answers)).length, 0);
+  const rows = config.reviewGroups(request)[0].rows;
+  for (const key of ["passportCountry", "passportType"]) {
+    const label = fields.find(field => field.id === key).label;
+    assert.ok(rows.some(row => row.label === label && row.value === answers[key]));
+    assert.ok(config.requestText(request).includes(label + ": " + answers[key]));
+    assert.ok(config.validateFields(fields, { ...answers, [key]: "invalid" })[key]);
+  }
 });

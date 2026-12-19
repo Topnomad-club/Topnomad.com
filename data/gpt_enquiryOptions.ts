@@ -53,10 +53,9 @@ export const APPLY_COUNTRIES = [
 ] as const;
 
 export const APPLY_BUDGETS = [
-  { value: "< $2k", label: "Under $2,000", minUsd: null, maxUsd: 2000, hint: "Below our concierge range for now" },
-  { value: "$2k-$5k", tier: "Explorer", label: "$2,000 – $5,000", minUsd: 2000, maxUsd: 5000, hint: "Standard concierge service" },
-  { value: "$5k-$10k", tier: "Voyager", label: "$5,000 – $10,000", minUsd: 5000, maxUsd: 10000, hint: "VIP logistics & full audit" },
-  { value: "> $10k", tier: "Sovereign", label: "Above $10,000", minUsd: 10000, maxUsd: null, hint: "White-glove, end-to-end management" },
+  { value: "$2k-$5k", tier: "The Getaway Gang", label: "$2,000 – $5,000", minUsd: 2000, maxUsd: 5000, hint: "Curated crew, solid comfort, zero stress" },
+  { value: "$5k-$10k", tier: "The Vibe Curators", label: "$5,000 – $10,000", minUsd: 5000, maxUsd: 10000, hint: "Elevated stays, private tables, full vibe" },
+  { value: "> $10k", tier: "The Inner Circle", label: "Above $10,000", minUsd: 10000, maxUsd: null, hint: "No limits, full access, treated like family" },
 ] as const;
 
 export const APPLY_TRAVELLER_TYPES = [

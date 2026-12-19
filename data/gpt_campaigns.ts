@@ -24,15 +24,6 @@ export type Campaign = {
   detailsHref?: string;
 };
 
-function cover(name: string, width = 1536) {
-  return {
-    coverImage: "/images/gpt_spotlight_" + name + "_1536.webp",
-    coverSrcSet: [640, 960, width].map((size, index) =>
-      "/images/gpt_spotlight_" + name + "_" + (index === 2 ? 1536 : size) + ".webp " + size + "w",
-    ).join(", "),
-  };
-}
-
 // China is a services campaign with its own offer catalogue.
 export const CHINA_CAMPAIGN = {
   slug: "china",
@@ -41,9 +32,10 @@ export const CHINA_CAMPAIGN = {
   statement: "Your next move starts here.",
   summary: "Explore Top Nomads’ China services for business, leisure and education.",
   detailsHref: "/campaigns/china",
-  ...cover("china_campaign"),
-  coverAlt: "Illustrative portrait of a traveller in a Chinese temple courtyard.",
-  coverPosition: "66% 46%",
+  coverImage: "/images/gpt_campaign_china_lantern_hero.webp",
+  coverSrcSet: "",
+  coverAlt: "An orange paper lantern with a leather suitcase handle and luggage tag.",
+  coverPosition: "center",
   gallery: [{
     id: "china-campaign-welcome",
     src: "/images/gpt_spotlight_china_campaign_1536.webp",
@@ -62,13 +54,7 @@ export const CHINA_CAMPAIGN = {
 } satisfies Campaign;
 
 export const CAMPAIGNS: readonly Campaign[] = [
-  ...TRIP_GALLERIES.map((trip) => trip.slug === "thailand-malaysia-singapore" ? {
-    ...trip,
-    titleLines: ["Thailand, Malaysia", "& Singapore"],
-    ...cover("singapore"),
-    coverAlt: "Singapore's Marina Bay waterfront and lotus-shaped museum in the evening light.",
-    coverPosition: "62% 54%",
-  } : trip),
+  ...TRIP_GALLERIES,
   CHINA_CAMPAIGN,
 ];
 

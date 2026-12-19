@@ -7,7 +7,7 @@ export type CampaignJourneyCard = {
   days: number;
   description: string;
   surface: "savanna" | "terracotta" | "gold";
-  image?: { src: string; alt: string; position?: string };
+  image?: { src: string; alt: string; position?: string; width?: number; height?: number };
 };
 
 export type Campaign = {
@@ -114,6 +114,7 @@ const promoServices: Campaign["services"] = [
 ];
 const coordination = {
   price: 6_500_000,
+  priceBasis: "per person sharing" as const,
   whatsappNumber: "2349124868201",
   inclusionsConfirmed: true,
   balanceDate: "2026-12-31",
@@ -137,9 +138,9 @@ const multiDestinationCampaigns: readonly Campaign[] = [
     slug: "thailand-malaysia-singapore", title: "Thailand, Malaysia & Singapore",
     titleLines: ["Thailand, Malaysia", "& Singapore"], dateLabel: "February 2027 · Group trip", departureMonths: [2],
     countries: ["Thailand", "Malaysia", "Singapore"], region: "Asia", days: 11,
-    promise: "11 days. Three destinations.",
+    promise: "The skyline, not the spreadsheet.",
     introduction: "Five days in Thailand, one in Malaysia and five in Singapore. One considered journey.",
-    hero: { src: "/images/gpt_campaign_singapore_hero.webp", alt: "Singapore's Marina Bay waterfront at sunset.", width: 1672, height: 941 },
+    hero: { src: "/images/gpt_campaign_tms_skyline_art.webp", alt: "Illustrative campaign artwork: a model city skyline with one orange tower.", width: 1600, height: 900, illustrative: true },
     journeyIntroduction: "Thailand for five days, Malaysia for one, Singapore for five.",
     handledLead: "Three destinations. One plan brought together.",
     journey: [
@@ -154,10 +155,10 @@ const multiDestinationCampaigns: readonly Campaign[] = [
     slug: "thailand-cambodia-vietnam", title: "Thailand, Cambodia & Vietnam",
     titleLines: ["Thailand, Cambodia", "& Vietnam"], dateLabel: "February / March 2027 · Group trip", departureMonths: [2, 3],
     countries: ["Thailand", "Cambodia", "Vietnam"], region: "Asia", days: 11,
-    promise: "11 days. Three destinations.",
+    promise: "Three stamps. One plan.",
     introduction: "Four days in Thailand, three in Cambodia and four in Vietnam. Travel at a different rhythm.",
     dateNote: "February / March 2027 is a proposed travel window. Exact departures and availability confirmed on request.",
-    hero: { src: "/images/gpt_package_02_vietnam_cover.webp", alt: "AI-generated destination illustration of limestone islands and boats in Vietnam. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },
+    hero: { src: "/images/gpt_campaign_tcv_stamps_art.webp", alt: "Illustrative campaign artwork: three orange stepping stones across still water.", width: 1600, height: 900, illustrative: true },
     journeyIntroduction: "Thailand for four days, Cambodia for three, Vietnam for four.",
     handledLead: "Three destinations. One plan brought together.",
     journey: [
@@ -174,9 +175,9 @@ const multiDestinationCampaigns: readonly Campaign[] = [
     countries: ["Mexico"], region: "North America", days: 10,
     services: [{ id: "flights", label: "Flights" }, { id: "visas", label: "Visa support" }, { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" }],
     handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, Mexico visa application support, accommodation and tours. Your concierge plans the trip with you.",
-    promise: "10 days. Two coastlines.",
+    promise: "Two coastlines. One suitcase.",
     introduction: "Five days in Cancún and five in Cabo San Lucas. Two sides of Mexico, one journey.",
-    hero: { src: "/images/gpt_package_03_cabo_cover.webp", alt: "AI-generated destination illustration of Cabo San Lucas's coastal arch and blue water. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },
+    hero: { src: "/images/gpt_campaign_cancun_cabo_art.webp", alt: "Illustrative campaign artwork: an open suitcase holding a beach and a rock arch.", width: 1600, height: 900, illustrative: true },
     journeyIntroduction: "Cancún for five days, Cabo San Lucas for five.",
     handledLead: "Two destinations. One plan brought together.",
     journey: [
@@ -190,21 +191,24 @@ const multiDestinationCampaigns: readonly Campaign[] = [
 // The April single-destination offers use the supplied flyer terms.
 const featuredWeekOffers = [
   {
-    slug: "zanzibar", place: "Zanzibar", country: "Tanzania", promise: "Take the long way to the sea.",
+    slug: "zanzibar", place: "Zanzibar", country: "Tanzania", promise: "Barefoot. Phone on silent.",
     alt: "A dhow sails past the tidal flats at Jambiani, Zanzibar.", width: 1800, height: 1200,
+    art: "an orange phone half buried in beach sand.",
   },
   {
-    slug: "egypt", place: "Egypt", country: "Egypt", promise: "See the pyramids up close.",
+    slug: "egypt", place: "Egypt", country: "Egypt", promise: "The pyramids. Not through a screen.",
     alt: "Three pyramids rise above the desert at Giza, Egypt.", width: 1800, height: 1200,
+    art: "vintage suitcases stacked into a pyramid.",
   },
   {
     slug: "morocco", place: "Morocco", country: "Morocco", promise: "Follow the scent of spice.",
     alt: "Visitors in the ornate courtyard of Bahia Palace in Marrakesh, Morocco.", width: 1440, height: 1064,
+    art: "an open leather suitcase spilling red spice.",
   },
 ] as const;
 
-export const featuredCampaigns: readonly Campaign[] = featuredWeekOffers.map(({ slug, place, country, promise, alt, width, height }) => {
-  const image = { src: `/images/gpt_campaign_${slug}_cover.webp`, alt };
+export const featuredCampaigns: readonly Campaign[] = featuredWeekOffers.map(({ slug, place, country, promise, alt, art, width, height }) => {
+  const image = { src: `/images/gpt_campaign_${slug}_cover.webp`, alt, width, height };
   return {
     slug,
     title: `A week in ${place}`,
@@ -221,7 +225,7 @@ export const featuredCampaigns: readonly Campaign[] = featuredWeekOffers.map(({ 
     promise,
     introduction: `Seven days in ${place}, with the travel essentials and itinerary arranged.`,
     whatsappNumber: "2349124868201",
-    hero: { ...image, width, height },
+    hero: { src: `/images/gpt_campaign_${slug}_art.webp`, alt: `Illustrative campaign artwork: ${art}`, width: 1600, height: 900, illustrative: true },
     journey: [{
       id: slug, kind: "destination", title: place, days: 7, surface: "savanna", image,
       description: "Ask our team for the full itinerary and exact travel dates.",
@@ -239,7 +243,57 @@ export const featuredCampaigns: readonly Campaign[] = featuredWeekOffers.map(({ 
   };
 });
 
-export const campaigns: readonly Campaign[] = [...featuredCampaigns, ...multiDestinationCampaigns];
+// Valentine's offers from the founder's flyers (19 Dec 2026): price, month, length and inclusions only.
+// The flyers give no city split, deadline or deposit, so none is shown.
+const valentineServices: Campaign["services"] = [
+  { id: "hotels", label: "4-star hotel minimum" }, { id: "flights", label: "Round-trip flights" },
+  { id: "visas", label: "Visa processing" }, { id: "tours", label: "Tours" },
+];
+const valentine = {
+  dateLabel: "February 2027 · Valentine's",
+  dateNote: "Exact travel dates and availability confirmed on request.",
+  departureMonths: [2],
+  days: 7,
+  priceBasis: "per person sharing" as const,
+  region: "Asia" as const,
+  whatsappNumber: "2349124868201",
+  inclusionsConfirmed: true,
+  services: valentineServices,
+  handledLead: "Your travel essentials are included.",
+  handledDescription: "The package includes round-trip flights, visa processing, a hotel of at least four stars and tours. Your concierge plans the trip with you.",
+};
+const valentineCampaigns: readonly Campaign[] = [
+  {
+    ...valentine,
+    slug: "singapore-for-two", title: "Singapore, for two", titleLines: ["Singapore,", "for two"],
+    price: 3_999_000, countries: ["Singapore"],
+    promise: "Meet me by the bay.",
+    introduction: "Seven days in Singapore for Valentine's, with the travel essentials and itinerary arranged.",
+    hero: { src: "/images/gpt_campaign_singapore_for_two_art.webp", alt: "Illustrative campaign artwork: a cream suitcase locked with an orange heart-shaped padlock.", width: 1600, height: 900, illustrative: true },
+    journeyIntroduction: "Seven days in Singapore.",
+    journey: [{
+      id: "singapore", kind: "destination", title: "Singapore", days: 7, surface: "savanna",
+      description: "Ask our team for the full itinerary and exact travel dates.",
+      image: { src: "/images/gpt_campaign_singapore_journey.jpg", alt: "Marina Bay Sands and the Singapore waterfront at dusk.", position: "center 58%" },
+    }],
+  },
+  {
+    ...valentine,
+    slug: "dubai-qatar-valentine", title: "Dubai & Qatar", titleLines: ["Dubai &", "Qatar"],
+    price: 6_110_000, countries: ["United Arab Emirates", "Qatar"],
+    promise: "Two cities. One love story.",
+    introduction: "Seven days across Dubai and Qatar for Valentine's. Two cities, one journey.",
+    hero: { src: "/images/gpt_campaign_dubai_qatar_art.webp", alt: "Illustrative campaign artwork: two boarding passes folded into a heart.", width: 1600, height: 900, illustrative: true },
+    journeyIntroduction: "Dubai and Qatar in seven days. The split between the two cities is confirmed with our team.",
+    journey: [{
+      id: "dubai-qatar", kind: "destination", title: "Dubai & Qatar", days: 7, surface: "terracotta",
+      description: "Ask our team how the seven days are shared between the two cities.",
+      image: { src: "/images/gpt_campaign_dubai_qatar_art.webp", width: 1600, height: 900, alt: "Illustrative campaign artwork: two boarding passes folded into a heart." },
+    }],
+  },
+];
+
+export const campaigns: readonly Campaign[] = [...valentineCampaigns, ...featuredCampaigns, ...multiDestinationCampaigns];
 
 export const historicalCampaigns: readonly Campaign[] = [singaporeThailand];
 
@@ -292,9 +346,14 @@ export function campaignWhatsappUrl(campaign: Campaign): string {
   return `https://wa.me/${campaign.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
+/** A single-destination campaign (even one spanning two countries, like Dubai & Qatar) is always the full journey. */
+export function hasDestinationChoice(campaign: Campaign): boolean {
+  return campaign.journey.filter((card) => card.kind === "destination").length > 1;
+}
+
 /** Preserve full versus destination-only intent before the visitor reaches WhatsApp. */
 export function campaignFormContext(campaign: Campaign, selection?: string | null) {
-  const only = Boolean(selection && selection !== "full-journey" && campaign.journey.some((card) => card.kind === "destination" && card.id === selection));
+  const only = hasDestinationChoice(campaign) && Boolean(selection && selection !== "full-journey" && campaign.journey.some((card) => card.kind === "destination" && card.id === selection));
   const cards = campaign.journey.filter((card) => card.kind === "destination" && (!only || card.id === selection));
   const destinations = only ? Array.from(new Set(cards.map((card) => campaign.countries?.length === 1 ? campaign.countries[0] : card.title))) : [...(campaign.countries ?? [])];
   return { destinations: destinations.slice(0, 3), interest: `${only ? `${cards[0]?.title ?? "Requested destination"} only, separate quote; ` : "Full journey; "}${campaignInterest(campaign)}` };

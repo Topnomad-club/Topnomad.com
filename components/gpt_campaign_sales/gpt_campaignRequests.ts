@@ -1,5 +1,5 @@
 import type { Campaign } from "./gpt_salesCampaigns";
-import { campaignBookingMessage } from "./gpt_salesCampaigns";
+import { campaignBookingMessage, hasDestinationChoice } from "./gpt_salesCampaigns";
 
 export type CampaignRequestOption = {
   id: string;
@@ -24,6 +24,7 @@ export function campaignRequestOptions(campaign: Campaign): CampaignRequestOptio
     detail: `${campaign.days} days across all listed destinations`,
     message: campaignBookingMessage(campaign),
   };
+  if (!hasDestinationChoice(campaign)) return [full];
   const destinations = campaign.journey.filter((card) => card.kind === "destination");
   return [full, ...destinations.map((destination) => ({
     id: destination.id,

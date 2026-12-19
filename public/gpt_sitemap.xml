@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.topnomads.com/</loc></url>
   <url><loc>https://www.topnomads.com/campaigns</loc></url>
+  <url><loc>https://www.topnomads.com/campaigns/singapore-for-two</loc></url>
+  <url><loc>https://www.topnomads.com/campaigns/dubai-qatar-valentine</loc></url>
   <url><loc>https://www.topnomads.com/campaigns/zanzibar</loc></url>
   <url><loc>https://www.topnomads.com/campaigns/egypt</loc></url>
   <url><loc>https://www.topnomads.com/campaigns/morocco</loc></url>
@@ -19,4 +21,8 @@
   <url><loc>https://www.topnomads.com/services/group-travel</loc></url>
   <url><loc>https://www.topnomads.com/services/reservations</loc></url>
   <url><loc>https://www.topnomads.com/services/on-trip-support</loc></url>
+  <url><loc>https://www.topnomads.com/privacy</loc></url>
+  <url><loc>https://www.topnomads.com/terms</loc></url>
+  <url><loc>https://www.topnomads.com/refund</loc></url>
+  <url><loc>https://www.topnomads.com/academy</loc></url>
 </urlset>

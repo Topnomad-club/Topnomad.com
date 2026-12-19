@@ -78,11 +78,18 @@ export function galleryForTrip(trip: Campaign): GalleryCampaign {
     if (!card.image || seen.has(card.image.src)) return [];
     seen.add(card.image.src);
     return [{ id: `${trip.slug}-${card.id}`, src: card.image.src, title: card.title, alt: card.image.alt,
-      aspectRatio: card.image.src === trip.hero.src ? trip.hero.width / trip.hero.height
+      aspectRatio: card.image.width && card.image.height ? card.image.width / card.image.height
+        : card.image.src === trip.hero.src ? trip.hero.width / trip.hero.height
         : card.image.src.includes("singapore_journey") ? 346 / 578 : card.image.src.includes("thailand_journey") ? 335 / 597 : 1672 / 941,
       illustrative: card.image.alt.startsWith("AI-generated"),
     }];
   });
+  const alternate = {
+    morocco: ["lantern", "Morocco. Better together.", "A brass lantern lit by candles."],
+    "thailand-cambodia-vietnam": ["chat", "One group chat. Finally packed.", "A baggage carousel shaped like a speech bubble."],
+    "thailand-malaysia-singapore": ["tags", "Close the tabs. We planned it.", "An orange luggage tag among cream tags."],
+  }[trip.slug];
+  if (alternate) gallery.push({ id: trip.slug + "-art", src: "/images/gpt_offer_" + alternate[0] + ".webp", title: alternate[1], alt: alternate[2], aspectRatio: 16 / 9, illustrative: true });
   return {
     slug: trip.slug, title: trip.title, titleLines: trip.titleLines, statement: trip.promise,
     summary: trip.introduction, dateLabel: trip.dateLabel, coverImage: trip.hero.src,

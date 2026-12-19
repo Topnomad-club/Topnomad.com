@@ -50,6 +50,7 @@ function CampaignOffer({ campaign }: { campaign: Campaign }) {
       </div>
       <div className={styles.offerPrice}>
         <p className={styles.price}><strong><Money amount={campaign.price} /></strong><span>{campaign.priceBasis ?? "per person"}</span></p>
+        <small>Prices shown in USD per person; final billing currency confirmed at quote.</small>
         <div className={styles.paymentTerms}>
           <PaymentTerms campaign={campaign} />
         </div>

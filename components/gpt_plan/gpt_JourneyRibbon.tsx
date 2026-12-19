@@ -25,7 +25,7 @@ export default function JourneyRibbon({ stage, highest, path, busy, go }: { stag
       </li>)}</ol>
     </nav>
     <div className={styles.mobileProgress} aria-label={`Step ${stage + 1} of 4: ${STAGES[stage]}`}>
-      <span>{stage + 1} of 4</span><strong>{STAGES[stage]}</strong><small>{stage === 0 ? "Start with what you know" : stage === 1 ? "Tell us what to take care of" : stage === 2 ? "How we can reach you" : "Check your request"}</small>
+      <span>{stage + 1} of 4</span><strong>{STAGES[stage]}</strong><small>{stage === 0 ? "Travel details" : stage === 1 ? "Tell us what to take care of" : stage === 2 ? "How we can reach you" : "Check your request"}</small>
       <div className={styles.progressSegments} aria-hidden="true">{STAGES.map((label, index) => <i key={label} data-reached={index <= stage} />)}</div>
     </div>
   </>;

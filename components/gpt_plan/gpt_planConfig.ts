@@ -1,6 +1,6 @@
 import { APPLY_COUNTRIES, APPLY_BUDGETS, APPLY_TRAVELLER_TYPES, APPLY_PURPOSES, APPLY_STAY_PREFERENCE } from "@/data/gpt_enquiryOptions";
-import { campaigns, campaignFormContext } from "../gpt_campaign_sales/gpt_salesCampaigns";
-import { formatPrice, type CurrencyPricing } from "@/data/gpt_currency";
+import { campaigns, campaignFormContext, hasDestinationChoice } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import type { CurrencyPricing } from "@/data/gpt_currency";
 
 export const PATHS = [
   { id: "trip", label: "Plan a complete trip", description: "From destination to the details around it." },
@@ -55,17 +55,24 @@ export function resolveContext(context: PublicContext) {
 const destination: Field = { id: "destination", label: "Where would you like to go?", type: "countries", required: true, hint: "Select each country you plan to visit." };
 const departure: Field = { id: "departure", label: "Where will you be travelling from?", type: "select", options: APPLY_COUNTRIES, required: true };
 const timing: Field = { id: "timing", label: "When are you thinking of travelling?", type: "daterange", required: true, hint: "Pick a day, or a start and end day for a range. Tick ‘Not decided yet’ if you are still deciding." };
-const count: Field = { id: "travellers", label: "How many people are travelling?", type: "number", required: true, min: 1, max: 10000 };
+const count: Field = { id: "travellers", label: "Number of travellers", type: "number", required: true, min: 1, max: 10000 };
 const notes: Field = { id: "notes", label: "Anything else we should know?", type: "textarea", hint: "Optional. Please do not include passport numbers, medical details or documents." };
 const support: Field = { id: "support", label: "What would you like us to handle?", type: "checkboxes", options: SUPPORT, required: true };
 
+const passportFields: Field[] = [
+      { id: "passportCountry", label: "Passport Country", type: "select", required: true, options: APPLY_COUNTRIES, hint: "Search for the country that issued your passport." },
+      { id: "passportType", label: "Passport Type", type: "select", required: true, options: ["Ordinary/Standard", "Official/Service", "Diplomatic", "Emergency/Travel Document", "Other"] },
+];
+
 function pathFields(path: PathId, stage: number, answers: Answers): Field[] {
   if (stage === 0) switch (path) {
-    case "trip": return [destination, departure, timing, { id: "flexibility", label: "How flexible are your dates?", type: "select", required: true, options: ["Fixed dates", "A few days either side", "Flexible", "Not decided yet"] }, count, { id: "purpose", label: "What is bringing you there?", hint: "Optional. A holiday, a visit home, a special occasion or something else." }];
-    case "visa": return [{ ...destination, label: "Which country is the visa for?" }, { id: "nationality", label: "What is your passport nationality?", required: true, hint: "Nationality only. We do not need your passport number or a scan." }, { id: "residence", label: "Which country do you currently live in?", required: true }, { id: "purpose", label: "What is the purpose of travel?", required: true }, timing];
+    case "trip": return [destination, departure, timing, { id: "flexibility", label: "How flexible are your dates?", type: "select", required: true, options: ["Fixed dates", "A few days either side", "Flexible", "Not decided yet"] }, count,
+      ...passportFields,
+    ];
+    case "visa": return [{ ...destination, label: "Which country is the visa for?" }, { id: "nationality", label: "Which country issued your passport?", type: "select", options: APPLY_COUNTRIES, required: true, hint: "Country only. We do not need your passport number or a scan." }, { id: "residence", label: "Which country do you currently live in?", type: "select", options: APPLY_COUNTRIES, required: true }, { id: "purpose", label: "What is the purpose of travel?", required: true }, timing];
     case "campaign": {
       const selected = BOOKABLE_CAMPAIGNS.find((item) => item.title === answers.campaign);
-      return [{ id: "campaign", label: "Which campaign are you interested in?", type: "select", required: true, options: [...BOOKABLE_CAMPAIGNS.map((item) => item.title), "Another campaign / ask the team"] }, ...(selected ? [{ id: "timing", label: "Campaign departure", type: "select" as const, required: true, options: [selected.date], hint: "Availability is confirmed by the team." }] : [{ ...timing, label: "Which campaign or dates would you like us to review?" }]), departure, count];
+      return [{ id: "campaign", label: "Which campaign are you interested in?", type: "select", required: true, options: [...BOOKABLE_CAMPAIGNS.map((item) => item.title), "Another campaign / ask the team"] }, ...(selected ? [{ id: "timing", label: "Campaign departure", type: "select" as const, required: true, options: [selected.date], hint: "Availability is confirmed by the team." }] : [{ ...timing, label: "Which campaign or dates would you like us to review?" }]), departure, count, ...passportFields];
     }
     case "tour": return [{ id: "tour", label: "Which tour caught your eye?", type: "select", required: true, options: [...TOURS.map((item) => item.title), "Help me choose / customise a tour"] }, timing, count, { id: "pickup", label: "Where would you like to start?", hint: "Optional. A city, area or hotel name, if known." }];
     case "service": return [{ id: "service", label: "Which service do you need?", type: "select", required: true, options: [...SERVICES] }, destination, { ...timing, label: "What date do you need it?", hint: "Pick a day, or a start and end day. Tick ‘Not decided yet’ if you are still deciding." }, count];
@@ -93,7 +100,7 @@ export function fieldsFor(path: PathId, stage: number, answers: Answers): Field[
     ...(!first.some((field) => field.id === "travellers") ? [count] : []),
     { id: "travellerType", label: "Which profile best describes you?", type: "select", required: true, options: APPLY_TRAVELLER_TYPES.map((item) => item.value) },
     ...(!first.some((field) => field.id === "purpose" && field.required) ? [{ id: "tripPurpose", label: "Main purpose of your trip", type: "select" as const, required: true, options: APPLY_PURPOSES.map((item) => item.value) }] : []),
-    { id: "budget", label: "Estimated budget per person", type: "budget", required: true, options: APPLY_BUDGETS.map((item) => item.value) },
+    { id: "budget", label: "Select your experience tier", type: "budget", required: true, options: APPLY_BUDGETS.map((item) => item.value) },
     { id: "stayPreference", label: APPLY_STAY_PREFERENCE.label, type: "select", hint: `${APPLY_STAY_PREFERENCE.hint} Optional.`, options: APPLY_STAY_PREFERENCE.options },
     ...fields,
   ];
@@ -168,10 +175,7 @@ export function reviewGroups(request: Pick<PlanRequest, "path" | "answers" | "co
   const budgetLabel = (value: string) => {
     const tier = APPLY_BUDGETS.find((item) => item.value === value);
     if (!tier) return value;
-    if (!pricing || pricing.usdRate === null) return `${tier.label} USD`;
-    const money = (amount: number) => formatPrice(amount, pricing, "USD");
-    const range = tier.minUsd === null ? `Under ${money(tier.maxUsd!)}` : tier.maxUsd === null ? `Above ${money(tier.minUsd)}` : `${money(tier.minUsd)} to ${money(tier.maxUsd)}`;
-    return `${"tier" in tier ? `${tier.tier}: ` : ""}${range}`;
+    return `${tier.tier}: ${tier.label} USD`;
   };
   const rows = (fields: Field[]) => fields.flatMap((field) => {
     const value = answers[field.id];
@@ -189,7 +193,7 @@ export function requestText(request: PlanRequest) {
   const countries = Array.isArray(request.answers.destination) ? request.answers.destination : [];
   const sameCountries = (expected: readonly string[]) => countries.length === expected.length && expected.every((country) => countries.includes(country));
   const selected = trip?.slug === request.context.campaign && request.context.destination && request.context.destination !== "full-journey" ? trip?.journey.find((card) => card.id === request.context.destination && card.kind === "destination") : undefined;
-  const only = trip && selected && sameCountries(campaignFormContext(trip, selected.id).destinations) ? selected : undefined;
+  const only = trip && selected && hasDestinationChoice(trip) && sameCountries(campaignFormContext(trip, selected.id).destinations) ? selected : undefined;
   const greeting = trip ? `Hello, good day. I want to book the ${trip.title} trip (${trip.dateLabel}).` : "Hello, good day. I would like to plan a trip with Top Nomads.";
   const preference = only ? `I want ${only.title} only, not the full package. Please confirm a separate quote and suitable dates.` : trip ? sameCountries(trip.countries ?? []) ? "I am asking about the full journey." : "My selected countries are listed below. Please confirm a separate quote and suitable dates." : request.context.interest ?? "";
   return [greeting, preference, "", ...reviewGroups(request).flatMap((group) => [group.title, ...group.rows.map((row) => `${row.label}: ${row.value}`), ""]), "Please review my request and let me know the next step."].join("\n");

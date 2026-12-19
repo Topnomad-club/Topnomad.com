@@ -12,6 +12,7 @@ export default function SiteNav() {
           <nav className="gpt-nav-links" aria-label="Primary navigation">
             <TransitionLink id="gpt-trips-nav-link" href="/campaigns">Trips</TransitionLink>
             <a href="/services">Services</a>
+            <a href="/academy">Academy</a>
             <a href="/#about">About</a>
           </nav>
           <button
@@ -31,6 +32,7 @@ export default function SiteNav() {
           <nav aria-label="Expanded navigation">
             <TransitionLink id="gpt-menu-trips" href="/campaigns" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Trips</TransitionLink>
             <a href="/services" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Services</a>
+            <a href="/academy" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Academy</a>
             <a href="/#about" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>About</a>
           </nav>
           <TransitionLink id="gpt-trips-plan-cta" className="gpt-nav-expanded-cta" href="/plan" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Plan My Trip</TransitionLink>
@@ -50,6 +52,7 @@ export default function SiteNav() {
         <div className="gpt-menu-primary">
           <TransitionLink id="gpt-trips-mobile-index" href="/campaigns" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>Trips</TransitionLink>
           <a tabIndex={menuOpen ? 0 : -1} href="/services" onClick={() => setMenuOpen(false)}>Services</a>
+            <a tabIndex={menuOpen ? 0 : -1} href="/academy" onClick={() => setMenuOpen(false)}>Academy</a>
           <a tabIndex={menuOpen ? 0 : -1} href="/#about" onClick={() => setMenuOpen(false)}>About</a>
         </div>
         <TransitionLink id="gpt-trips-mobile-plan" tabIndex={menuOpen ? 0 : -1} className="gpt-menu-cta" href="/plan" onClick={() => setMenuOpen(false)}>Plan My Trip</TransitionLink>

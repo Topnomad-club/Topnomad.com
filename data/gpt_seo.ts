@@ -35,6 +35,7 @@ export const websiteJsonLd = {
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
   name: "Top Nomads",
+  legalName: "Top Nomads Ltd",
   url: `${SITE_URL}/`,
   publisher: { "@id": `${SITE_URL}/#organization` },
 };
@@ -90,7 +91,7 @@ export const catalogueJsonLd = {
   itemListElement: campaigns.map((trip, index) => ({ "@type": "ListItem", position: index + 1, url: `${SITE_URL}/campaigns/${trip.slug}`, name: trip.title })),
 };
 
-export const chinaServicesJsonLd = {
+export const chinaServicesJsonLd = (pricing: CurrencyPricing) => ({
   "@context": "https://schema.org",
   "@type": "Service",
   name: "China travel services",
@@ -102,9 +103,9 @@ export const chinaServicesJsonLd = {
     name: "China travel services",
     itemListElement: CHINA_OFFERS.map(offer => ({
       "@type": "Offer",
-      price: offer.price,
-      priceCurrency: "NGN",
+      price: convertedAmount(offer.price, "NGN", pricing),
+      priceCurrency: pricing.currency,
       itemOffered: { "@type": "Service", name: offer.title, description: offer.summary },
     })),
   },
-};
+});

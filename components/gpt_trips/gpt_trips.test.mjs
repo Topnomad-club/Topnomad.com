@@ -64,7 +64,7 @@ test("Trips shows departures before a dedicated China service feature", () => {
   const html = renderToStaticMarkup(React.createElement(TripsIndex, { initialFilters: empty }));
   const specials = html.indexOf('id="gpt-china-catalogue"');
   assert.ok(specials > html.lastIndexOf('data-trip-card='));
-  assert.match(html, /href="#gpt-china-catalogue"/);
+  assert.match(html, /href="\/campaigns\/china"/);
   const section = html.slice(specials, html.indexOf("</section>", specials));
   assert.match(section, /Business · Leisure · Education/);
   assert.match(section, /href="\/campaigns\/china"/);
@@ -73,10 +73,10 @@ test("Trips shows departures before a dedicated China service feature", () => {
   assert.doesNotMatch(html, /aria-label="Trip 1 of 3"/);
 });
 
-test("China keeps the five offers, prices and precise enquiry context", () => {
+test("China keeps the six offers, prices and precise enquiry context", () => {
   const html = renderToStaticMarkup(React.createElement(ChinaCampaignPage, { image: "/images/gpt_spotlight_china_campaign_1536.webp" }));
   assert.match(html, /Business[\s\S]*Leisure[\s\S]*Education/);
-  for (const price of ['₦520,000', '₦3,900,000', '₦780,000', '₦2,600,000', '₦4,420,000']) {
+  for (const price of ['₦300,000', '₦600,000', '₦3,900,000', '₦780,000', '₦2,600,000', '₦4,420,000']) {
     assert.ok(html.includes(price));
   }
   const requests = [...html.matchAll(/id="gpt-china-service-\d+" href="([^"]+)"/g)];
@@ -88,7 +88,8 @@ test("China keeps the five offers, prices and precise enquiry context", () => {
     assert.equal(url.searchParams.get("dest"), "China");
     assert.equal(url.searchParams.get("interest"), `China: ${CHINA_OFFERS[index].title}`);
   });
-  assert.match(html, /additional 50%, subject to availability/);
+  assert.equal(requests.length, 6);
+  assert.match(html, /Canton Fair \(Normal\)[\s\S]*?6 weeks[\s\S]*?₦300,000[\s\S]*?Canton Fair \(Express\)[\s\S]*?3 weeks[\s\S]*?₦600,000/);
 });
 
 test("three real packages have exact destinations, total days and per-person pricing without inherited terms", () => {
@@ -111,24 +112,25 @@ test("search handles accents, countries, one-day stops and multiple terms", () =
   assert.equal(catalogue.filterTrips({ ...empty, q: "New Zealand" }).length, 0);
 });
 test("facets OR within a group and AND across groups, with honest region taxonomy", () => {
-  assert.equal(catalogue.filterTrips({ ...empty, countries: ["Singapore", "Vietnam"] }).length, 2);
+  assert.equal(catalogue.filterTrips({ ...empty, countries: ["Singapore", "Vietnam"] }).length, 3);
   assert.equal(catalogue.filterTrips({ ...empty, countries: ["Mexico"], regions: ["Asia"] }).length, 0);
-  assert.equal(catalogue.filterTrips({ ...empty, regions: ["Asia"] }).length, 2);
+  assert.equal(catalogue.filterTrips({ ...empty, regions: ["Asia"] }).length, 4);
   assert.equal(catalogue.filterTrips({ ...empty, regions: ["Africa"] }).length, 3);
   assert.equal(catalogue.filterTrips({ ...empty, regions: ["North America"] })[0].countries[0], "Mexico");
 });
 test("budget compares the whole per-person amount and validates reversed limits", () => {
   assert.equal(catalogue.filterTrips({ ...empty, min: "6500000", max: "6500000" }).length, 3);
-  assert.equal(catalogue.filterTrips({ ...empty, max: "6499999" }).length, 3);
+  assert.equal(catalogue.filterTrips({ ...empty, max: "6499999" }).length, 5);
   assert.match(catalogue.tripBudgetError({ ...empty, min: "7000000", max: "6000000" }), /Minimum budget/);
   assert.equal(catalogue.filterTrips({ ...empty, min: "7000000", max: "6000000" }).length, 0);
 });
 test("sorts are stable and do not fabricate exact departure dates", () => {
   const slugs = trips => trips.map(trip => trip.slug);
   assert.deepEqual(slugs(catalogue.filterTrips(empty)), slugs(sales.campaigns));
-  assert.deepEqual(slugs(catalogue.filterTrips({ ...empty, sort: "price-low" })), slugs(sales.campaigns));
-  assert.deepEqual(slugs(catalogue.filterTrips({ ...empty, sort: "price-high" })), slugs([...multiDestination, ...sales.featuredCampaigns]));
-  assert.deepEqual(slugs(catalogue.filterTrips({ ...empty, sort: "month" })), slugs([...multiDestination.slice(0, 2), ...sales.featuredCampaigns, multiDestination[2]]));
+  const valentine = ["singapore-for-two", "dubai-qatar-valentine"];
+  assert.deepEqual(slugs(catalogue.filterTrips({ ...empty, sort: "price-low" })), [...slugs(sales.featuredCampaigns), ...valentine, ...slugs(multiDestination)]);
+  assert.deepEqual(slugs(catalogue.filterTrips({ ...empty, sort: "price-high" })), [...slugs(multiDestination), ...[...valentine].reverse(), ...slugs(sales.featuredCampaigns)]);
+  assert.deepEqual(slugs(catalogue.filterTrips({ ...empty, sort: "month" })), [...valentine, ...slugs(multiDestination.slice(0, 2)), ...slugs(sales.featuredCampaigns), multiDestination[2].slug]);
   const changed = multiDestination.map((trip, index) => ({ ...trip, price: [9,4,6][index] }));
   assert.deepEqual(catalogue.filterTrips({ ...empty, sort: "price-low" }, changed).map((trip) => trip.price), [4,6,9]);
 });
@@ -138,13 +140,15 @@ test("URL state round-trips, excludes unknown facets, deduplicates and bounds in
   const invalid = catalogue.parseTripFilters(new URLSearchParams("country=Mexico&country=Mexico&country=Atlantis&region=Moon&min=-3&max=abc&sort=hack"));
   assert.deepEqual(invalid.countries, ["Mexico"]); assert.deepEqual(invalid.regions, []); assert.equal(invalid.min, ""); assert.equal(invalid.max, ""); assert.equal(invalid.sort, "recommended");
 });
-test("catalogue SSR exposes six priced packages and both exits, with native forms and approved logo", () => {
+test("catalogue SSR exposes five non-featured packages and direct enquiries, with native forms and approved logo", () => {
   const html = renderToStaticMarkup(React.createElement(TripsIndex, { initialFilters: empty }));
-  assert.equal((html.match(/<article\b/g) ?? []).length, 6);
-  assert.equal((html.match(/>View trip /g) ?? []).length, 7);
+  assert.equal((html.match(/<article\b/g) ?? []).length, 5);
+  assert.equal((html.match(/>View trip /g) ?? []).length, 6);
   const packages = html.slice(0, html.indexOf('id="gpt-china-catalogue"'));
-  assert.equal((packages.match(/>Explore gallery /g) ?? []).length, 7);
-  assert.match(html, /6 trips found/);
+  assert.equal((packages.match(/>Explore gallery /g) ?? []).length, 6);
+  assert.match(html, /5 trips found/);
+  assert.doesNotMatch(html, /data-trip-card="(?:egypt|zanzibar|morocco)"/);
+  assert.equal((packages.match(/>Enquire about this trip/g) ?? []).length, 6);
   assert.match(html, /src="\/brand\/gpt_logo_h_color.png"/);
   assert.match(html, /method="get"/); assert.match(html, /name="sort"/);
   assert.match(html, /id="gpt-trip-filter-dialog"/);

@@ -7,7 +7,7 @@ import { Money, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currenc
 import { baseBudget, displayBudget, formatPrice, currencyDigits, convertedAmount } from "@/data/gpt_currency";
 import { APPLY_BUDGETS } from "@/data/gpt_enquiryOptions";
 import { CHINA_CAMPAIGN } from "@/data/gpt_campaigns";
-import { applyUrl } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import { applyUrl, campaignInterest } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { CampaignMotion } from "../gpt_campaign_sales/gpt_CampaignMotion";
 import TransitionLink from "../gpt_TransitionLink";
 import CampaignGlyph from "../gpt_CampaignGlyph";
@@ -95,7 +95,8 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
   const resultsRef = useRef<HTMLUListElement>(null);
   const revealedCards = useRef(new Set<string>());
   const mounted = useRef(false);
-  const results = filterTrips(filters, campaigns, pricing);
+  const showFeatured = !filters.q && !filters.countries.length && !filters.regions.length && !filters.min && !filters.max;
+  const results = filterTrips(filters, campaigns, pricing).filter(trip => !showFeatured || !featuredCampaigns.some(item => item.slug === trip.slug));
   const enquiryCountries = tripEnquiryCountries(filters);
   const activeCount = filters.countries.length + filters.regions.length + Number(Boolean(filters.min || filters.max));
   const signature = tripFilterParams(filters).toString();
@@ -119,12 +120,12 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
       motion.removeEventListener("change", syncMotion);
       observer?.disconnect();
     };
-  }, []);
+  }, [showFeatured]);
 
   // Deliberately not paused by hover. Pointing at a trip is not a request to
   // stop it, and the visible pause button plus keyboard-focus pause already
   // satisfy WCAG 2.2.2 for moving content.
-  const rotating = featuredVisible && !rotationPaused && !featuredFocus && !reducedMotion && !transitioning;
+  const rotating = showFeatured && featuredVisible && !rotationPaused && !featuredFocus && !reducedMotion && !transitioning;
   useEffect(() => {
     if (!rotating) return;
     let timer: number;
@@ -193,10 +194,14 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
     dialog.current?.close();
   }
 
-  const actionLinks = (slug: string, prefix: string) => <div className={styles.actions}>
+  const actionLinks = (slug: string, prefix: string) => {
+    const trip = campaigns.find(item => item.slug === slug)!;
+    return <div className={styles.actions}>
     <TransitionLink className={styles.primary} id={`gpt-trip-${prefix}-${slug}`} href={`/campaigns/${slug}`}>View trip <Arrow /></TransitionLink>
     <TransitionLink className={styles.secondary} id={`gpt-trip-gallery-${prefix}-${slug}`} href={`/campaigns/${slug}/gallery`}>Explore gallery <Arrow /></TransitionLink>
+    <a className={styles.secondary} href={applyUrl(campaignInterest(trip), trip)}>Enquire about this trip</a>
   </div>;
+  };
   const updateFilters = (next: TripFilters) => {
     setDraft(next);
     const issue = tripBudgetError(next);
@@ -223,7 +228,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           </div>
           <p className={styles.audience}>Top Nomads is a tourism concierge. One team plans your trip, handles the visa, books your flights, stays, tours and transfers, and stays reachable while you travel. Wherever you are booking from.</p>
         </div>
-        <div className={styles.featuredBody} ref={featuredRef} role="region" aria-roledescription="carousel" aria-label="Featured trips"
+        {showFeatured && <div className={styles.featuredBody} ref={featuredRef} role="region" aria-roledescription="carousel" aria-label="Featured trips"
           onFocusCapture={(event) => setFeaturedFocus(!(event.target as HTMLElement).hasAttribute("data-featured-rotation"))}
           onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFeaturedFocus(false); }}>
           <div className={styles.featureControls} role="group" aria-label="Featured trip navigation">
@@ -249,14 +254,15 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <p className={styles.promise}>{featured.promise}</p>
             <p className={styles.description}>{featured.introduction}</p>
             <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>{featured.priceBasis ?? "per person"}</span></p>
+            <small>Prices shown in USD per person; final billing currency confirmed at quote.</small>
             <p className={styles.availability}>Exact dates and availability on request.</p>
             {actionLinks(featured.slug, "featured")}
           </div>
-        </div>
+        </div>}
       </section>
 
       <section className={styles.catalogue} id="gpt-trip-catalogue" aria-labelledby="gpt-trips-catalogue-heading">
-        <div className={styles.catalogueHeading}><h2 id="gpt-trips-catalogue-heading">Find your next journey.</h2><a className={styles.chinaJump} href="#gpt-china-catalogue">China travel services <CampaignGlyph name="arrow-down" size={16} /></a></div>
+        <div className={styles.catalogueHeading}><h2 id="gpt-trips-catalogue-heading">Find your next journey.</h2><a className={styles.chinaJump} href="/campaigns/china">China travel services <CampaignGlyph name="arrow-down" size={16} /></a></div>
         <div className={styles.toolbar}>
           <form className={styles.search} action="/campaigns" method="get" role="search" onSubmit={(event) => { event.preventDefault(); commit({ ...filters, q: search }); }}>
             <SearchIcon /><label className={styles.srOnly} htmlFor="gpt-trip-search">Search trips by destination or country</label>
@@ -290,6 +296,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <div className={styles.tripPhoto}><Image src={trip.hero.src} alt={trip.hero.alt} fill sizes={cardSizes} quality={78} /></div>
             <h3>{trip.title}</h3><p className={styles.cardDate}>{trip.dateLabel}</p><p className={styles.cardPromise}>{trip.days} days</p>
             <p className={styles.cardPrice}><strong><Money amount={trip.price} /></strong><span>{trip.priceBasis ?? "per person"}</span></p>
+            <small>Prices shown in USD per person; final billing currency confirmed at quote.</small>
             {actionLinks(trip.slug, "catalogue")}
           </article></li>)}
         </ul>
@@ -303,7 +310,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           const uncovered = filters.countries.filter((country) => !results.some((trip) => trip.countries?.includes(country)));
           return uncovered.length > 0 && <p className={styles.uncovered}>No promo trip to {uncovered.join(", ")} yet. <a href={`${applyUrl(`A trip to ${uncovered.join(", ")}`)}${uncovered.slice(0, 3).map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip to {uncovered.slice(0, 3).join(", ")}</a></p>;
         })()}
-        <p className={styles.collectionNote}>Prices are per person for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
+        <p className={styles.collectionNote}>Prices are per person sharing for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
       </section>
       <section className={styles.chinaFeature} id="gpt-china-catalogue" aria-labelledby="gpt-china-feature-heading">
         <div className={styles.chinaStage}>

@@ -16,7 +16,7 @@ export const gptFaqs = [
   },
   {
     question: "Are your tours a fixed price, or do I need to ask for a quote?",
-    answer: "Canopy & Coast, our entry-level tour, is shown from $75.45. Every other tour, plus bespoke trips, group and event plans, and solo services, is quoted once we know exactly what it involves.",
+    answer: "Canopy & Coast starts at $75.45 USD per person for the entry-level tour. This is the starting tour price, not a deposit. Campaigns have their own published prices. Prices shown in USD per person; final billing currency confirmed at quote.",
   },
   {
     question: "Does the Top Nomads Academy certify our staff?",

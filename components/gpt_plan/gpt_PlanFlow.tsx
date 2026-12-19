@@ -22,14 +22,13 @@ import { readPlanReturn } from "../gpt_trips/gpt_tripsReturn";
 
 type Screen = "choose" | "arrival" | "details";
 type Draft = { path: PathId | ""; stage: number; highest: number; screen: Screen; branches: Partial<Record<PathId, Answers>>; contact: Answers };
-// Memory only: returning through client-side navigation can recover an unfinished
-// request. No contact details or free text are written to browser storage.
+// In-memory fallback for browsers that disable session storage.
 const memoryDrafts = new Map<string, Draft>();
 
 function createInitialDraft(context: PublicContext): Draft {
   const resolved = resolveContext(context);
   const item = context.type === "campaign" ? resolved.campaign : context.type === "tour" ? resolved.tour : undefined;
-  const path = isPath(context.type) ? context.type : context.dest || context.interest ? "trip" : "";
+  const path = isPath(context.type) ? context.type : "trip";
   const initial: Answers = {};
   if (resolved.campaign) {
     initial.campaign = resolved.campaign.title; initial.timing = resolved.campaign.date;
@@ -41,7 +40,7 @@ function createInitialDraft(context: PublicContext): Draft {
   if (resolved.tour) initial.tour = resolved.tour.title;
   if (resolved.service) initial.service = resolved.service;
 
-  return { path, stage: 0, highest: 0, screen: item ? "arrival" : path ? "details" : "choose", branches: path ? { [path]: initial } : {}, contact: { channel: "Email" } };
+  return { path, stage: 0, highest: 0, screen: item && path === "tour" ? "arrival" : "details", branches: path ? { [path]: initial } : {}, contact: { channel: "Email" } };
 }
 
 function Arrow({ back = false }: { back?: boolean }) {
@@ -50,7 +49,7 @@ function Arrow({ back = false }: { back?: boolean }) {
 
 export default function PlanFlow({ context, deliveryAvailable }: { context: PublicContext; deliveryAvailable: boolean }) {
   const pricing = useCurrencyPricing();
-  const key = JSON.stringify(context);
+  const key = "topnomads:plan:v2:" + JSON.stringify(context);
   const resolved = resolveContext(context);
   const item = context.type === "campaign" ? resolved.campaign : context.type === "tour" ? resolved.tour : undefined;
   // The server and first client render always use the same public context.
@@ -76,8 +75,6 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const locked = useRef(false);
   const pointerChoice = useRef(0);
   const advanceTimer = useRef(0);
-  const revealTimer = useRef(0);
-  const navigation = useRef<HTMLDivElement>(null);
   const company = useRef<HTMLInputElement>(null);
   const dirty = Object.values(draft.branches).some((branch) => branch && Object.entries(branch).some(([field, value]) => !["campaign", "tour", "service"].includes(field) && Boolean(Array.isArray(value) ? value.length : value))) || Boolean(contact.name || contact.email || contact.phone);
   const requestContext = path === "campaign" && textAnswer(answers, "campaignSelection") ? { ...context, destination: textAnswer(answers, "campaignSelection") } : context;
@@ -85,24 +82,24 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const fullText = request ? requestText(request) : "";
 
   useEffect(() => {
-    setDraft(memoryDrafts.get(key) ?? createInitialDraft(context));
+    let saved = memoryDrafts.get(key);
+    try {
+      const raw = sessionStorage.getItem(key);
+      const value = raw && JSON.parse(raw);
+      if (value?.branches && value.contact && (isPath(value.path) || value.path === "") && [0,1,2,3].includes(value.stage)) saved = value;
+    } catch { /* Use the in-memory draft. */ }
+    setDraft(saved ?? createInitialDraft(context));
     setRestoredKey(key);
   }, [context, key]);
   useEffect(() => {
     // Do not overwrite a saved request with the initial hydration snapshot.
     if (restoredKey === key && (!receipt || !delivered)) {
-      // Bound the in-memory cache; no durable storage or server persistence.
+      try { sessionStorage.setItem(key, JSON.stringify(draft)); } catch { /* Storage unavailable. */ }
       if (!memoryDrafts.has(key) && memoryDrafts.size >= 8) memoryDrafts.delete(memoryDrafts.keys().next().value!);
       memoryDrafts.set(key, draft);
     }
   }, [draft, key, receipt, delivered, restoredKey]);
-  useEffect(() => {
-    if (!dirty || receipt) return;
-    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty, receipt]);
-  useEffect(() => () => { motion.current?.kill(); window.clearTimeout(advanceTimer.current); window.clearTimeout(revealTimer.current); }, []);
+  useEffect(() => () => { motion.current?.kill(); window.clearTimeout(advanceTimer.current); }, []);
 
   function move(next: Partial<Draft>, direction = 1, immediate = false) {
     if (locked.current || sending) return;
@@ -113,8 +110,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     const focus = () => {
       locked.current = false; setBusy(false);
       heading.current?.focus({ preventScroll: true });
-      const top = heading.current?.getBoundingClientRect().top ?? 0;
-      if (top < 0 || top > window.innerHeight * .55) document.getElementById("gpt_plan_progress")?.scrollIntoView({ block: "start", behavior: "instant" });
+      document.getElementById("gpt_plan_progress")?.scrollIntoView({ block: "start", behavior: "instant" });
     };
     if (immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !content.current) {
       flushSync(commit); focus(); return;
@@ -133,9 +129,6 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     const picked = key === "campaign" ? campaigns.find((item) => item.title === value) : undefined;
     setDraft((current) => ({ ...current, branches: { ...current.branches, [path]: { ...current.branches[path], [key]: value, ...(picked ? { timing: picked.dateLabel, destination: [...(picked.countries ?? [])], campaignSelection: "full-journey" } : {}) } } }));
     const field = fieldsFor(path, stage, { ...answers, [key]: value }).find((item) => item.id === key);
-    // Only discrete answers. Scrolling on every keystroke in a text field
-    // would fight the user instead of helping them.
-    if (field && ["select", "budget", "checkboxes", "countries", "daterange"].includes(field.type ?? "")) revealContinue();
     if (errors[key]) {
       const next = { ...answers, [key]: value };
       if (field && !validateFields([field], next)[key]) setErrors((current) => { const copy = { ...current }; delete copy[key]; return copy; });
@@ -213,18 +206,6 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(() => move({ screen: "details" }), 240);
   }
-  function revealContinue() {
-    if (!window.matchMedia("(max-width: 780px)").matches) return;
-    window.clearTimeout(revealTimer.current);
-    // Waits for the answer to settle, then brings the next step into view so
-    // the user is never left wondering what happens after choosing.
-    revealTimer.current = window.setTimeout(() => {
-      navigation.current?.scrollIntoView({
-        block: "nearest",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
-    }, 300);
-  }
   async function send() {
     if (!request || receipt || locked.current || sending) return;
     if (!recoverInvalid()) return;
@@ -233,7 +214,10 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
       try {
         const result = await submitPlan({ ...request, company: company.current?.value ?? "" });
         if (result.ok) {
-          if (result.delivered) memoryDrafts.delete(key);
+          if (result.delivered) {
+            memoryDrafts.delete(key);
+            try { sessionStorage.removeItem(key); } catch { /* Storage unavailable. */ }
+          }
           setReceipt(result.reference);
           setQualified(result.qualified); setDelivered(result.delivered); setWhatsapp(result.whatsappUrl ?? "");
           track("lead_submit", { form: "plan_your_trip", routing: result.qualified ? "qualified" : "declined", budget_tier: textAnswer(answers, "budget"), request_type: path });
@@ -250,13 +234,13 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   }
 
   const title = receipt ? qualified ? "Your journey starts here." : "Thanks for sharing your travel plans." : screen === "choose" ? "What would you like us to handle?" : screen === "arrival" ? item?.title ?? "Your selected journey" : stage === 0 ? path === "visa" ? "A few details for your visa support." : path === "unsure" ? "Start with what you have in mind." : "Tell us about your journey." : stage === 1 ? "The details, handled." : stage === 2 ? "How should we reach you?" : "Review your request.";
-  const introduction = screen === "choose" ? "Start with what you know. We will ask only for the details that help us plan the next step." : stage === 0 ? "No need to have it all figured out. Tell us what you know and we will take it from there." : stage === 1 ? path === "visa" ? "Our team will review the appropriate support. This is not an eligibility decision or a visa guarantee." : "Choose the parts you would like taken off your hands." : stage === 2 ? "A real conversation starts here. No account needed." : "Check the details below. You can go back and change anything.";
+  const introduction = screen === "choose" ? "We will ask only for the details that help us plan the next step." : stage === 0 ? "No need to have it all figured out. Tell us what you know and we will take it from there." : stage === 1 ? path === "visa" ? "Our team will review the appropriate support. This is not an eligibility decision or a visa guarantee." : "Choose the parts you would like taken off your hands." : stage === 2 ? "A real conversation starts here. No account needed." : "Check the details below. You can go back and change anything.";
 
   return <main className={`${styles.page} ${screen === "choose" ? styles.chooser : ""}`} data-gpt-plan>
     <header className={styles.header}>
-      <TransitionLink href="/" aria-label="Top Nomads home" onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave this request? Your draft stays available in this tab until you refresh or close it.")) event.preventDefault(); }}><img src="/brand/gpt_logo_h_color.png" alt="Top Nomads" width="150" height="58" /></TransitionLink>
+      <TransitionLink href="/" aria-label="Top Nomads home" onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave this request? Your draft is saved in this browser tab.")) event.preventDefault(); }}><img src="/brand/gpt_logo_h_color.png" alt="Top Nomads" width="150" height="58" /></TransitionLink>
       <span className={styles.routeTitle}>Plan My Trip</span>
-      <TransitionLink className={styles.returnLink} href={returnHref} returnToSource onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave the form? Your draft stays available in this tab until you refresh or close it.")) event.preventDefault(); }}><span>{returnHref === "/" ? "Exit to home" : "Return to previous page"}</span></TransitionLink>
+      <TransitionLink className={styles.returnLink} href={returnHref} returnToSource onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave the form? Your draft is saved in this browser tab.")) event.preventDefault(); }}><span>{returnHref === "/" ? "Exit to home" : "Return to previous page"}</span></TransitionLink>
     </header>
     <div className={styles.canvas}>
       <div id="gpt_plan_progress" className={styles.progressAnchor}><JourneyRibbon stage={stage} highest={draft.highest} path={path ? pathLabel(path) : ""} busy={busy || sending || Boolean(receipt)} go={edit} /></div>
@@ -330,7 +314,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                    This one stays for keyboard and screen-reader users, who
                    select with arrow keys and then press Enter. */
                 ? <PlanButton className={styles.srOnly} type="submit" disabled={busy || !path}>Continue</PlanButton>
-                : <div className={styles.navigation} ref={navigation}>
+                : <div className={styles.navigation}>
                   <PlanButton className={styles.back} type="button" onClick={back} disabled={busy}><Arrow back />{stage === 0 ? (item && path === context.type ? "Review selection" : "Request type") : `Previous: ${stage === 1 ? "Your trip" : "What you need"}`}</PlanButton>
                   <PlanButton className={styles.primary} type="submit" disabled={busy}>Continue <Arrow /></PlanButton>
                 </div>)}
@@ -341,10 +325,15 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
       {!receipt && <aside className={styles.summary} aria-label="Your request so far">
         <div className={styles.summaryIdentity}><h2>Your trip, so far</h2><p>{path ? pathLabel(path) : "The beginning of your next journey."}</p>{stage > 0 && <PlanButton className={styles.summaryEdit} type="button" onClick={() => edit(0)} disabled={busy || sending}>Edit trip <Arrow /></PlanButton>}</div>
         <dl>
-          {[{ label: "Destination", value: (Array.isArray(answers.destination) ? answers.destination.join(", ") : textAnswer(answers, "destination")) || textAnswer(answers, "campaign") || textAnswer(answers, "tour") }, { label: "Timing", value: textAnswer(answers, "timing") || (textAnswer(answers, "campaign") === resolved.campaign?.title ? resolved.campaign.date : "") }, { label: "Travellers", value: textAnswer(answers, "travellers") }].map(({ label, value }) => <div key={label}><dt>{label}</dt><dd data-known={Boolean(value) || undefined}>{value || "To be decided"}</dd></div>)}
+          {[{ label: "Destination", value: (Array.isArray(answers.destination) ? answers.destination.join(", ") : textAnswer(answers, "destination")) || textAnswer(answers, "campaign") || textAnswer(answers, "tour") }, { label: "Timing", value: textAnswer(answers, "timing") || (textAnswer(answers, "campaign") === resolved.campaign?.title ? resolved.campaign.date : "") }, { label: "Travellers", value: textAnswer(answers, "travellers") },
+            ...(path === "trip" || path === "campaign" ? [
+              { label: "Passport Country", value: textAnswer(answers, "passportCountry") },
+              { label: "Passport Type", value: textAnswer(answers, "passportType") },
+            ] : []),
+          ].map(({ label, value }) => <div key={label}><dt>{label}</dt><dd data-known={Boolean(value) || undefined}>{value || "To be decided"}</dd></div>)}
         </dl>
       </aside>}
-      <p className={styles.privacy}>Your draft stays in this tab while you explore. Refreshing or closing the tab clears it. Please do not share sensitive documents here.</p>
+      <p className={styles.privacy}>Your draft is saved in this browser tab. Please do not share sensitive documents here.</p>
     </div>
   </main>;
 }

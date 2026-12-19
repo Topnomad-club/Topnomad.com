@@ -67,7 +67,7 @@
   background: linear-gradient(90deg, rgb(246 243 237 / .98), rgb(246 243 237 / .87) 24%, rgb(246 243 237 / .16) 58%, transparent 78%);
 }
 
-.heroImage { object-fit: cover; object-position: 66% center; }
+.heroImage { object-fit: cover; object-position: center; }
 .heroCopy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; }
 
 .heroCopy .heroTitle {
@@ -340,7 +340,7 @@
       linear-gradient(90deg, rgb(246 243 237 / .94), rgb(246 243 237 / .69) 53%, transparent 98%),
       linear-gradient(0deg, var(--gpt-cream), transparent 30%);
   }
-  .heroImage { object-position: 73% center; }
+  .heroImage { object-position: center; }
   .heroCopy { min-height: clamp(320px, 43svh, 420px); }
   .heroCopy .heroTitle { order: 2; font-size: clamp(48px, 14.8vw, 84px); line-height: 1.05; letter-spacing: -.04em; margin: 16px 0 0 -.025em; }
   .dateLabel { order: 1; font-size: .75rem; letter-spacing: .11em; }

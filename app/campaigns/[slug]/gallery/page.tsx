@@ -1,3 +1,4 @@
+import Footer from "@/components/gpt_SiteFooter";
 import { CurrencyProvider } from "@/components/gpt_currency/gpt_Currency";
 import { baseBudget, pricingForCurrency, supportedCurrency } from "@/data/gpt_currency";
 import { getCurrencyPricing, getMarketRates } from "@/data/gpt_currencyServer";
@@ -98,10 +99,13 @@ export default async function CampaignGalleryPage({ params, searchParams }: Camp
     const destinations = query.dest;
     context.dest = [...new Set((Array.isArray(destinations) ? destinations : destinations ? [destinations] : []).filter(country => (APPLY_COUNTRIES as readonly string[]).includes(country)))].join("|");
     const pricing = await getCurrencyPricing();
-    return <CurrencyProvider pricing={pricing}><PlanFlow key={JSON.stringify(context)} context={context} deliveryAvailable={Boolean(process.env.RESEND_API_KEY)} /></CurrencyProvider>;
+    return <><CurrencyProvider pricing={pricing}><PlanFlow key={JSON.stringify(context)} context={context} deliveryAvailable={Boolean(process.env.RESEND_API_KEY)} /></CurrencyProvider><Footer homePage={false} /></>;
   }
   if ((await searchParams).gpt_view === "trip") {
-    if (slug === "china") return <><JsonLd data={chinaServicesJsonLd} /><ChinaCampaignPage image={CHINA_CAMPAIGN.coverImage} /></>;
+    if (slug === "china") {
+      const pricing = await getCurrencyPricing();
+      return <CurrencyProvider pricing={pricing}><JsonLd data={chinaServicesJsonLd(pricing)} /><ChinaCampaignPage image="/images/gpt_campaign_china_lantern_hero.webp" /></CurrencyProvider>;
+    }
     const trip = getCampaign(slug);
     if (!trip) notFound();
     if (trip.archived) redirect("/campaigns/thailand-malaysia-singapore");
@@ -111,5 +115,5 @@ export default async function CampaignGalleryPage({ params, searchParams }: Camp
   if (slug === "singapore-thailand-december-2026") redirect("/campaigns/thailand-malaysia-singapore/gallery");
   const campaign = [...TRIP_GALLERIES, ...CAMPAIGNS].find((entry) => entry.slug === slug);
   if (!campaign) notFound();
-  return <CampaignGallery campaign={campaign} />;
+  return <><CampaignGallery campaign={campaign} /><Footer homePage={false} /></>;
 }

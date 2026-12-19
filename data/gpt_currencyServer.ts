@@ -1,7 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { headers } from "next/headers";
-import { currencyForCountry, pricingForCurrency, RATE_MAX_AGE_MS, validateDailyRates, type MarketRates } from "./gpt_currency";
+import { pricingForCurrency, RATE_MAX_AGE_MS, validateDailyRates, type MarketRates } from "./gpt_currency";
 
 // CC0 daily rates, with the provider's independent fallback. No visible credits required.
 const RATE_URLS = ["https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json", "https://latest.currency-api.pages.dev/v1/currencies/usd.json"];
@@ -24,9 +23,7 @@ export const getMarketRates = cache(async (): Promise<MarketRates | null> => {
   return lastGood && Date.now() - Date.parse(lastGood.updatedAt) <= RATE_MAX_AGE_MS ? lastGood : null;
 });
 export const getCurrencyPricing = cache(async () => {
-  const request = await headers();
-  // Trust Vercel's sanitized edge header, or an explicitly configured proxy.
-  const header = process.env.VERCEL === "1" ? "x-vercel-ip-country" : process.env.GPT_TRUSTED_COUNTRY_HEADER;
-  const currency = currencyForCountry(header ? request.get(header) : null);
-  return pricingForCurrency(currency, await getMarketRates());
+  const market = await getMarketRates();
+  // USD/NGN snapshot from the same daily feed, 19 December 2026.
+  return market ? pricingForCurrency("USD", market) : { currency: "USD", ngnRate: 1 / 1392.86101756, usdRate: 1, updatedAt: "2026-12-19T00:00:00Z" };
 });

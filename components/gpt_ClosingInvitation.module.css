@@ -106,3 +106,5 @@
   .newsletterRow input { flex: 1 0 100%; padding-inline: 7px; }
   .newsletterRow button { width: 100%; justify-content: center; }
 }
+
+.footerBottom div a { text-transform: none; font-size: 14px; letter-spacing: normal; }

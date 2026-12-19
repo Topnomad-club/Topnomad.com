@@ -1,9 +1,8 @@
-import { campaignInterest, type Campaign } from "./gpt_salesCampaigns";
+import type { Campaign } from "./gpt_salesCampaigns";
 import { Money } from "@/components/gpt_currency/gpt_Currency";
 import { campaignRequestOptions } from "./gpt_campaignRequests";
 import styles from "./gpt_CampaignRequest.module.css";
 
-/** Native GET form to /apply: the chosen option travels as ?interest= even without hydration, and the form qualifies the visitor before WhatsApp. */
 export function CampaignRequest({ campaign }: { campaign: Campaign }) {
   const options = campaignRequestOptions(campaign);
   if (options.length < 3) return null;
@@ -29,7 +28,7 @@ export function CampaignRequest({ campaign }: { campaign: Campaign }) {
                   <span>{option.detail}</span>
                 </span>
                 <span className={styles.optionPrice}>
-                  {option.kind === "full" ? <><strong><Money amount={campaign.price} /></strong><span>per person</span></> : <span>Separate quote</span>}
+                  {option.kind === "full" ? <><strong><Money amount={campaign.price} /></strong><span>{campaign.priceBasis ?? "per person"}</span></> : <span>Separate quote</span>}
                 </span>
               </label>
             ))}

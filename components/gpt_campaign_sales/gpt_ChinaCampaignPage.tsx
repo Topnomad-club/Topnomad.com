@@ -1,3 +1,4 @@
+import { Money } from "../gpt_currency/gpt_Currency";
 import Image from "next/image";
 import TransitionLink from "../gpt_TransitionLink";
 import Footer from "../gpt_SiteFooter";
@@ -9,9 +10,9 @@ import campaign from "./gpt_CampaignSalesPage.module.css";
 import styles from "./gpt_ChinaCampaignPage.module.css";
 
 const purposes = [
-  { title: "Business", offers: [0], surface: campaign.gold },
-  { title: "Leisure", offers: [1, 2, 3], surface: campaign.savanna },
-  { title: "Education", offers: [4], surface: styles.sand },
+  { title: "Business", offers: [0, 1], art: "fair", surface: campaign.gold },
+  { title: "Leisure", offers: [2, 3, 4], art: "group", surface: campaign.savanna },
+  { title: "Education", offers: [5], art: "study", surface: styles.sand },
 ] as const;
 
 const reasons = [
@@ -34,7 +35,7 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
             <CampaignBackLink slug="china" />
           </nav>
           <div className={styles.heroMedia}>
-            <Image src={image} alt="Illustrative portrait of a traveller in a Chinese temple courtyard" fill preload sizes="(max-width: 767px) 100vw, 70vw" className={styles.heroImage} data-campaign-photo-settle />
+            <Image src={image} alt="Illustrative artwork: a glowing orange paper lantern with a leather suitcase handle and luggage tag" fill preload sizes="(max-width: 767px) 100vw, 70vw" className={styles.heroImage} data-campaign-photo-settle />
           </div>
           <div className={styles.heroCopy}>
             <h1 id="gpt-china-title">China.</h1>
@@ -50,23 +51,24 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
         <section className={styles.services} id="gpt-china-services" aria-labelledby="gpt-china-services-heading">
           <header className={styles.chapterHeading}>
             <h2 id="gpt-china-services-heading">What takes you to China?</h2>
-            <p>The prices below cover visa services only.</p>
+            <p>Visa service fees in USD per applicant unless a group is specified. Final billing currency confirmed at quote. Embassy fees are extra. The embassy makes all visa decisions.</p>
             <p>For flights, stays and full concierge planning, tell us about your journey.</p>
             <TransitionLink id="gpt-china-full-concierge" className={campaign.bookingButton} href="/plan?type=trip&dest=China&interest=Full+China+concierge">Plan My Trip <CampaignGlyph name="arrow" /></TransitionLink>
           </header>
           <div className={styles.serviceDeck}>
-            {purposes.map(({ title, offers, surface }) => (
+            {purposes.map(({ title, offers, art, surface }) => (
               <section className={`${styles.purpose} ${surface}`} key={title} aria-labelledby={`gpt-china-purpose-${title}`}>
                 <h3 id={`gpt-china-purpose-${title}`}>{title}</h3>
+                <Image src={`/images/gpt_offer_${art}.webp`} width={960} height={540} alt="" className={styles.routeArt} />
                 <ul>
                   {offers.map(index => {
-                    const { title: offer, summary, price } = CHINA_OFFERS[index];
-                    return <li key={offer}>
-                      <h4>{offer}</h4>
+                    const { title, summary, price } = CHINA_OFFERS[index];
+                    return <li key={title}>
+                      <h4>{title}</h4>
                       <p>{summary}</p>
                       <div className={styles.offerAction}>
-                        <strong>₦{price.toLocaleString("en-NG")}</strong>
-                        <TransitionLink className={styles.enquire} id={`gpt-china-service-${index + 1}`} href={chinaEnquiryHref(offer)} aria-label={`Enquire about ${offer}`}>Enquire <CampaignGlyph name="arrow" /></TransitionLink>
+                        <strong><Money amount={price} /></strong>
+                        <TransitionLink className={styles.enquire} id={`gpt-china-service-${index + 1}`} href={chinaEnquiryHref(title)} aria-label={`Enquire about ${title}`}>Enquire <CampaignGlyph name="arrow" /></TransitionLink>
                       </div>
                     </li>;
                   })}
@@ -76,7 +78,7 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
           </div>
           <div className={styles.expedited}>
             <h3>Travelling sooner?</h3>
-            <p>Expedited service support is available at an additional 50%, subject to availability.</p>
+            <p>For services other than Canton Fair, expedited support is available at an additional 50%, subject to availability.</p>
           </div>
         </section>
 

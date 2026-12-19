@@ -244,10 +244,10 @@ export default function HumanReasonsSection() {
   }, [mobileActiveIndex]);
 
   return (
-    <section id="about" className="gpt-hr" ref={rootRef} aria-label="Journeys built around people">
+    <section id="about" className="gpt-hr" ref={rootRef} aria-label="About Top Nomads">
       <div className="gpt-hr-desktop" ref={desktopRef}>
         <div className="gpt-hr-copy-column">
-          <p className="gpt-hr-eyebrow">Journeys built around people</p>
+          <p className="gpt-hr-eyebrow">Our approach</p>
           <h2 id="gpt-hr-title" aria-label={heading}>{headingCharacters}</h2>
           <p className="gpt-hr-support">
             Time away. A return home. A celebration across cities. Wherever the journey begins,
@@ -278,7 +278,7 @@ export default function HumanReasonsSection() {
 
       <div className="gpt-hr-bridge gpt-hr-bridge-desktop">
         <div className="gpt-hr-bridge-mask">
-          <p className="gpt-hr-bridge-i">Tell us what brings you there.</p>
+          <p className="gpt-hr-bridge-i">Where would you like to go?</p>
         </div>
       </div>
 

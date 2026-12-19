@@ -11,5 +11,5 @@ export function CurrencyProvider({ pricing, children }: { pricing: CurrencyPrici
 export const useCurrencyPricing = () => useContext(PricingContext);
 export function Money({ amount, base = "NGN" }: { amount: number; base?: "NGN" | "USD" }) {
   const pricing = useCurrencyPricing();
-  return <span className={styles.amount} data-gpt-currency={pricing.currency}>{formatPrice(amount, pricing, base)}</span>;
+  return <span className={styles.amount} data-gpt-currency={pricing.currency}>{formatPrice(amount, pricing, base)}{pricing.currency === "USD" && " USD"}</span>;
 }

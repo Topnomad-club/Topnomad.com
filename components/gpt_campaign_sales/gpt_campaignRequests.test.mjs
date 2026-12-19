@@ -51,28 +51,13 @@ const { CampaignSalesPage } = load(resolve(directory, "gpt_CampaignSalesPage.tsx
 const { default: SiteFooter } = load(resolve(site, "components/gpt_SiteFooter.tsx"));
 const { CurrencyProvider } = load(resolve(site, "components/gpt_currency/gpt_Currency.tsx"));
 function renderToStaticMarkup(element) { return renderMarkup(React.createElement(CurrencyProvider, { pricing: { currency: "NGN", ngnRate: 1, usdRate: 1500, updatedAt: null } }, element)); }
-const draft = JSON.parse(readFileSync(resolve(site, "../gpt_CampaignCollectionToImplement/gpt_Trips-Index/gpt_packages.draft.json"), "utf8"));
 const original = sales.historicalCampaigns[0];
-const fixtures = draft.packages.map((item) => ({
-  ...original,
-  title: item.title,
-  dateLabel: item.departureMonths.join(" / "),
-  price: item.priceAmount,
-  days: item.totalDays,
-  journey: [...item.destinations.map((destination, index) => ({
-    id: `destination-${index}`,
-    kind: "destination",
-    title: destination.place ?? destination.country,
-    days: destination.days,
-    description: "",
-    surface: "savanna",
-  })), { id: "summary", kind: "summary", title: "One journey", days: item.totalDays, surface: "gold", description: "" }],
-}));
+const fixtures = ["thailand-malaysia-singapore", "thailand-cambodia-vietnam", "cancun-cabo-san-lucas"].map(slug => sales.getCampaign(slug));
 
 test("every package offers the full journey and each actual destination, never the summary", () => {
   fixtures.forEach((campaign, index) => {
     const options = requests.campaignRequestOptions(campaign);
-    assert.equal(options.length, draft.packages[index].destinations.length + 1);
+    assert.equal(options.length, [3, 3, 2][index] + 1);
     assert.equal(options[0].kind, "full");
     assert.ok(options.every((option) => option.id !== "summary"));
     campaign.journey.filter((item) => item.kind === "destination").forEach((destination, position) => {
@@ -81,7 +66,7 @@ test("every package offers the full journey and each actual destination, never t
       assert.ok(option.message.includes(`plan a trip to ${destination.title} only`));
       assert.ok(option.message.includes(campaign.title));
       assert.match(option.message, /separate per-person quote/);
-      assert.doesNotMatch(option.message, /₦|6,500,000|deposit|2027/);
+      assert.doesNotMatch(option.message, /₦|6,500,000|deposit/);
     });
   });
 });
@@ -96,7 +81,7 @@ test("Malaysia's one-day stay is a starting point, not a guaranteed standalone i
 test("full request keeps supplied date context without inventing a new departure year", () => {
   assert.match(requests.campaignRequestOptions(original)[0].message, /December 2026/);
   assert.match(requests.campaignRequestOptions(fixtures[1])[0].message, /February \/ March/);
-  assert.doesNotMatch(requests.campaignRequestOptions(fixtures[1])[0].message, /2026|2027|separate per-person quote/);
+  assert.doesNotMatch(requests.campaignRequestOptions(fixtures[1])[0].message, /2026|separate per-person quote/);
 });
 
 test("native form renders a single default and preserves form-first GET submission without JavaScript", () => {
@@ -163,12 +148,11 @@ test("homepage footer defaults retain original section navigation and plan route
 });
 
 test("confirmed per-person amounts do not fabricate a year or mutate the historical campaign", () => {
-  for (const item of draft.packages) {
-    assert.equal(item.priceAmount, 6500000);
-    assert.equal(item.priceUnit, "per_person");
-    assert.equal(item.departureYear, null);
-    assert.equal(item.publishable, true);
-    assert.ok(item.publicSlug && !/2026|2027/.test(item.publicSlug));
+  for (const item of fixtures) {
+    assert.equal(item.price, 6500000);
+    assert.equal(item.priceBasis, "per person sharing");
+    assert.match(item.dateLabel, /2027/);
+    assert.ok(item.slug && !/2026|2027/.test(item.slug));
   }
   assert.equal(original.slug, "singapore-thailand-december-2026");
   assert.equal(original.price, 5500000);

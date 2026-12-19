@@ -25,22 +25,8 @@ export default function HeroAfricaExperience() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobileQuery = window.matchMedia("(max-width: 780px)");
-    let isMobile = mobileQuery.matches;
     let viewportWidth = window.innerWidth;
-    video.poster = isMobile
-      ? "/images/gpt_africa_poster_mobile.webp"
-      : "/images/gpt_africa_poster_desktop.webp";
     video.muted = true;
-    const changeSource = () => {
-      if (isMobile === mobileQuery.matches) return;
-      isMobile = mobileQuery.matches;
-      const wasPlaying = !video.paused;
-      video.poster = isMobile ? "/images/gpt_africa_poster_mobile.webp" : "/images/gpt_africa_poster_desktop.webp";
-      // Video <source media> is selected on load, unlike a responsive picture.
-      video.load();
-      if (wasPlaying && !document.hidden) void video.play().catch(() => undefined);
-    };
-    mobileQuery.addEventListener("change", changeSource);
     const copyLines = copy.querySelectorAll<HTMLElement>(
       ".gpt-africa-copy h2, .gpt-africa-copy p > span, .gpt-africa-copy p > strong",
     );
@@ -50,7 +36,7 @@ export default function HeroAfricaExperience() {
         line.style.opacity = "1";
         line.style.transform = "none";
       });
-      return () => mobileQuery.removeEventListener("change", changeSource);
+      return;
     }
 
     track.dataset.motion = "on";
@@ -61,7 +47,7 @@ export default function HeroAfricaExperience() {
     let inView = true;
 
     const render = () => {
-      current = isMobile ? target : current + (target - current) * 0.075;
+      current = mobileQuery.matches ? target : current + (target - current) * 0.075;
       const reveal = clamp((current - 0.03) / 0.37);
       const settle = clamp((current - 0.38) / 0.14);
       const creditProgress = clamp((current - 0.55) / 0.43);
@@ -101,7 +87,7 @@ export default function HeroAfricaExperience() {
     };
 
     const resize = () => {
-      if (isMobile && window.innerWidth === viewportWidth) return;
+      if (mobileQuery.matches && window.innerWidth === viewportWidth) return;
       viewportWidth = window.innerWidth;
       destruction.resize();
       updateTarget();
@@ -125,6 +111,14 @@ export default function HeroAfricaExperience() {
       { threshold: 0.08 },
     );
 
+    // Re-evaluate the media sources when crossing the phone breakpoint.
+    const switchFilm = () => {
+      const time = video.currentTime;
+      video.load();
+      video.currentTime = time;
+      visibility();
+    };
+    mobileQuery.addEventListener("change", switchFilm);
     observer.observe(track);
     // Deep reloads start at their real progress, not a replay from the hero.
     const initialRect = track.getBoundingClientRect();
@@ -136,7 +130,8 @@ export default function HeroAfricaExperience() {
 
     return () => {
       observer.disconnect();
-      mobileQuery.removeEventListener("change", changeSource);
+      mobileQuery.removeEventListener("change", switchFilm);
+
       window.removeEventListener("scroll", updateTarget);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", visibility);
@@ -174,24 +169,24 @@ export default function HeroAfricaExperience() {
               loop
               playsInline
               preload="metadata"
-              poster="/images/gpt_africa_poster_desktop.webp"
+              poster="/images/africa-3284.webp"
               aria-hidden="true"
               tabIndex={-1}
             >
-              <source media="(max-width: 780px)" src="/video/gpt_africa_film_mobile.mp4" type="video/mp4" />
-              <source src="/video/gpt_africa_film_desktop.mp4" type="video/mp4" />
+              <source media="(max-width: 780px)" src="/video/africa-3289.mp4" type="video/mp4" />
+              <source src="/video/africa-3284.mp4" type="video/mp4" />
             </video>
             <div className="gpt-africa-copy-fade" aria-hidden="true" />
             <div ref={copyRef} className="gpt-africa-copy">
               <h2 id="gpt-africa-title">Our deepest ground.</h2>
               <p>
-                <span>Africa is where our</span>
-                <strong>network runs deepest.</strong>
-                <span>Trusted people stay close</span>
-                <span>to every journey.</span>
-                <span>Plans, changes and details</span>
-                <span>handled with <strong>local judgement.</strong></span>
-                <strong>Support stays within reach</strong>
+                <span>Africa is where our</span>{" "}
+                <strong>network runs deepest.</strong>{" "}
+                <span>Trusted people stay close</span>{" "}
+                <span>to every journey.</span>{" "}
+                <span>Plans, changes and details</span>{" "}
+                <span>handled with <strong>local judgement.</strong></span>{" "}
+                <strong>Support stays within reach</strong>{" "}
                 <span>while you&apos;re there.</span>
               </p>
             </div>
