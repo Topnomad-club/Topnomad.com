@@ -174,7 +174,7 @@ export function tierPrice(tier: typeof APPLY_BUDGETS[number], pricing?: Currency
   if (!pricing?.usdRate || pricing.currency === "USD") return tier.label + " USD";
   const low = formatPrice(tier.minUsd, pricing, "USD");
   const range = tier.maxUsd === null ? "Above " + low : low + " – " + formatPrice(tier.maxUsd, pricing, "USD");
-  return range + " " + pricing.currency;
+  return range.includes(pricing.currency) ? range : range + " " + pricing.currency;
 }
 
 export function reviewGroups(request: Pick<PlanRequest, "path" | "answers" | "contact" | "context">, pricing?: CurrencyPricing) {

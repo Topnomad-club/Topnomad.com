@@ -14,5 +14,6 @@ export function CurrencyCode() {
 }
 export function Money({ amount, base = "NGN" }: { amount: number; base?: "NGN" | "USD" }) {
   const pricing = useCurrencyPricing();
-  return <span className={styles.amount} data-gpt-currency={pricing.currency}>{formatPrice(amount, pricing, base)} {pricing.currency}</span>;
+  const value = formatPrice(amount, pricing, base);
+  return <span className={styles.amount} data-gpt-currency={pricing.currency}>{value}{!value.includes(pricing.currency) && " " + pricing.currency}</span>;
 }
