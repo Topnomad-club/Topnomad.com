@@ -1,0 +1,66 @@
+---
+import Shell from '../components/Shell.astro'
+import {APPLY_COUNTRIES} from '../data/enquiryOptions'
+import {tiers,trips} from '../data/travel'
+import '../styles/plan.css'
+---
+<Shell title="Plan My Trip">
+<section class="wrap planner">
+<p class="tag">Plan My Trip</p><h1>Start with what you know.</h1>
+<ol class="progress">{['Journey','Experience','Contact','Review'].map((s,i)=><li><span>0{i+1}</span> {s}</li>)}</ol>
+<div class="planbody">
+<form id="plan" novalidate>
+<fieldset>
+<legend>Your journey</legend>
+<label>Selected trip<select name="trip"><option value="">A bespoke trip</option>{trips.map(t=><option value={t.slug} data-date={t.date} data-place={t.slug==='china'?'China':t.title}>{t.title}</option>)}</select></label>
+<label>Destination<input name="destination" required maxlength="90" placeholder="A place, a region or still deciding"/></label>
+<div class="pair"><label>Leaving from<input required name="departure" maxlength="80" placeholder="City or country"/></label>
+<label>When would you like to travel?<input name="timing" required maxlength="60" placeholder="Dates or approximate month"/></label></div>
+<label>Are your dates flexible?<select name="flexibility"><option>Still deciding</option><option>Fixed dates</option><option>A few days either side</option><option>Fully flexible</option></select></label>
+<label>Number of travellers<input type="number" min="1" max="10000" name="travellers" required value="1"/></label>
+<div class="pair"><label>Passport Country<input name="country" list="countries" maxlength="80" placeholder="Search countries" autocomplete="off" required/></label>
+<datalist id="countries">{APPLY_COUNTRIES.map(country=><option value={country}/>)}</datalist>
+<label>Passport Type<select name="passport" required><option value="">Choose passport type</option>{['Ordinary/Standard','Official/Service','Diplomatic','Emergency/Travel Document','Other'].map(t=><option>{t}</option>)}</select></label></div>
+<small>Choose the issuing country and type for the lead traveller. Please leave out passport numbers.</small>
+</fieldset>
+<fieldset hidden>
+<legend>Your experience</legend>
+<label>Traveller profile<select name="profile" required><option value="">Choose a profile</option>{['Private traveller','Couple','Family','Diaspora returnee','Friends or group','Business or institutional delegation'].map(v=><option>{v}</option>)}</select></label>
+<label>Select your experience tier<select required name="tier"><option value="">Choose a tier</option>{tiers.map(([name,low,high,hint],i)=><option data-name={name} data-low={low} data-high={high} data-hint={hint} value={i}>{name}</option>)}<option value="quote">Service only or custom quote</option></select></label>
+<small id="hint" aria-live="polite"></small>
+<label>Stay preference<select name="stay"><option>Open to ideas</option><option>Hotel or resort</option><option>Private villa or apartment</option><option>With family or friends</option><option>Already arranged</option></select></label>
+<p class="font-bold mt-7">What would you like us to handle?</p>
+<div class="choices">{['Full trip','Visa support','Flights','Stays','Drivers and transfers','Tours','In-country support'].map(v=><label><input type="checkbox" name="support" value={v}/>{v}</label>)}</div>
+<label>Special interests or requests (optional)<input name="interest" maxlength="170"/></label>
+<label>Comfort and accessibility preferences (optional)<textarea name="notes" rows="3" maxlength="350" placeholder="Quiet mornings, step-free rooms, a slower pace…"></textarea></label>
+<small>Please leave out medical details and sensitive documents.</small>
+</fieldset>
+<fieldset hidden>
+<legend>How can we reach you?</legend>
+<label>Full name<input required autocomplete="name" name="fullname" maxlength="90"/></label>
+<label>Email<input required type="email" name="email" autocomplete="email" maxlength="130"/></label>
+<label>Preferred contact<select name="contact"><option>Email</option><option>WhatsApp</option><option>Phone</option></select></label>
+<label>Phone with country code<input type="tel" name="phone" autocomplete="tel" maxlength="26" placeholder="+234 …"/></label>
+<small>Required for WhatsApp and phone calls.</small>
+<label class="check"><input name="permission" type="checkbox" required/>Top Nomads may contact me about this request.</label>
+<p class="mt-4"><a href="/privacy">Privacy Policy</a></p>
+</fieldset>
+<fieldset hidden>
+<legend>Review your enquiry</legend><dl id="review"></dl>
+<p class="my-6">No booking or payment is made here. Review the message in WhatsApp or your email app before sending.</p>
+<a class="btn" id="whatsapp" target="_blank" rel="noopener">Continue on WhatsApp</a>
+<a id="emailLink" class="textlink">Open email draft</a>
+<button id="copy" type="button" class="textlink">Copy enquiry</button>
+{import.meta.env.PUBLIC_DIRECT_SEND==='true'&&<button type="button" id="send" class="btn">Send enquiry by email</button>}
+<p id="delivery" role="status"></p>
+</fieldset>
+<p class="error" id="errors" role="alert"></p>
+<div class="flex justify-between items-center gap-3 mt-7"><button type="button" id="back" hidden>← Back</button><button class="btn ml-auto" id="next">Continue</button></div>
+<p class="note" id="draft">Your draft is saved in this browser tab.</p>
+<button id="clear" type="button">Clear draft</button>
+</form>
+<aside><img src="/gpt_mark_color.png" width="44" height="44" alt=""/><details open><summary>Your trip so far</summary><dl id="summary"></dl></details></aside>
+</div>
+</section>
+<script src="../plan.ts"></script>
+</Shell>

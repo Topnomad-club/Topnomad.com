@@ -1,0 +1,37 @@
+.planner{padding-block:clamp(40px,6vw,100px)}
+.planner h1{font-size:clamp(40px,5vw,86px)}
+.progress{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:44px;gap:12px;padding-top:15px}
+.progress li{border-top:2px solid #ccc7be;color:#68665c;padding-top:12px;font:600 16px Raleway}
+.progress span{margin-right:8px}
+.progress [aria-current=step]{color:var(--olive);font-weight:800;border-color:var(--olive)}
+.planbody{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8vw;align-items:start}
+fieldset{min-width:0}
+legend{font:700 clamp(30px,3vw,48px)/1.1 Raleway;letter-spacing:-.04em}
+.planner label{display:block;margin-top:24px;font-size:15px;font-weight:600}
+.planner :is(input:not([type=checkbox]),select,textarea){display:block;font-size:16px;padding:13px 12px;border:1px solid #99998a;border-radius:6px;width:100%;min-width:0;background:#fffdf8;margin-top:6px;font-weight:400;scroll-margin-top:30px}
+.planner small{display:block;margin-top:10px;color:#615c52;font-size:14px}
+.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choices label,.planner .check{margin-top:10px;display:flex;align-items:center;gap:10px;min-height:46px}
+.choices label{padding:8px 14px;border-radius:24px;border:1px solid #a3a28f}
+.planner input[type=checkbox]{accent-color:var(--olive);width:18px;height:18px;flex-shrink:0}
+.planner aside{background:#eae5da;padding:clamp(24px,3vw,54px);position:sticky;top:100px}
+.planner aside img{margin-bottom:24px}
+.planner dl{display:grid;grid-template-columns:1fr 1.2fr;margin-top:22px;gap:0 12px}
+.planner :is(dd,dt){padding-block:11px;border-top:1px solid var(--line);overflow-wrap:anywhere;font-size:15px}
+.planner dt{color:#585749}
+.planner dd{font-weight:600}
+.error,.planner [aria-invalid=true]{color:#96351e;border-color:#96351e!important}
+.error{margin-top:16px}
+#clear,#back,#copy,#emailLink{font-size:14px;min-height:44px}
+#emailLink,#copy,#send{margin:14px 12px 0 0}
+#review{margin-bottom:30px}
+[hidden]{display:none!important}
+@media(max-width:800px){
+.planbody{display:flex;flex-direction:column;gap:30px}
+.planner form,.planner aside{width:100%;position:static}
+.progress{gap:6px;margin-bottom:27px}
+.progress li{font-size:12px}
+.progress span{display:block;margin-bottom:4px}
+.pair{display:block}
+}

@@ -1,0 +1,20 @@
+{
+  "name": "top-nomads-preview",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "gsap": "^3.15.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "private": true
+}

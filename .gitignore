@@ -14,3 +14,7 @@
 
 # Local browser captures
 /gpt_*_verification/*.png
+
+/site/node_modules/
+/site/dist/
+/site/.astro/

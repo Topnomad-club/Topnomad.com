@@ -1,0 +1,7 @@
+---
+import {stories} from '../data/travel'
+---
+<div class="grid gap-8 md:grid-cols-3">
+{stories.map(([slug,category,title,img])=><a href={'/blog/'+slug} class="story">
+<figure><img loading="lazy" src={'/gpt_'+img+'.webp'} alt=""/></figure>
+<p class="tag">{category}</p><h3>{title}</h3></a>)}</div>

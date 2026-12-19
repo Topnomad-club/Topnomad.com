@@ -1,0 +1,70 @@
+---
+import '../styles/site.css'
+import {SITE_SOCIALS,SITE_CONTACT} from '../data/siteContact'
+import {rates} from '../data/travel'
+const {title,home=false,description='Private travel planning, visa assistance, flights, stays and in-country support across Africa and beyond.'}=Astro.props
+const links=[['Journeys','/#journeys'],['Campaigns','/campaigns'],['About','/#about'],['Blog','/blog']]
+const more=[['Travel services','/services'],['Academy','/academy'],['FAQ','/#faq']]
+const schema={'@context':'https://schema.org','@type':'TravelAgency',name:'Top Nomads',legalName:'Top Nomads Ltd',url:Astro.site,identifier:'RC 8835619',address:'47 Danaturu Crescent, Garki Mall',telephone:SITE_CONTACT.phone,email:SITE_CONTACT.email,sameAs:SITE_SOCIALS.map(s=>s.href)}
+---
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title} · Top Nomads</title><meta name="description" content={description}/>
+<link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/><link rel="icon" href="/gpt_mark_color.png"/>
+<link rel="preload" href="/gpt_raleway_variable.woff2" as="font" type="font/woff2" crossorigin/>
+<script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+</head><body class:list={{home}} data-rates={JSON.stringify(rates)}>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap flex items-center justify-between">
+<a class="logo" href="/" aria-label="Top Nomads home"><img src="/gpt_logo_h_color.png" alt="Top Nomads" width="148" height="56"/></a>
+<nav class="desktop flex gap-9">{links.map(([label,url])=><a href={url}>{label}</a>)}<a href="/academy">Academy</a></nav>
+<div class="flex items-center gap-5">
+<select aria-label="Display currency" class="currency">{Object.keys(rates).map(r=><option>{r}</option>)}</select>
+<a href="/plan" class="btn headcta">Plan My Trip</a>
+<button class="menu" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><i></i><i></i></button>
+</div></div></header>
+<dialog id="drawer"><div class="flex justify-between items-center"><a href="/">Top Nomads</a><button class="close" aria-label="Close menu">×</button></div>
+<nav>{[['Home','/'],...links,...more].map(([label,url])=><a href={url}>{label}</a>)}</nav><a href="/plan" class="btn">Plan My Trip</a></dialog>
+<main id="main"><slot/></main>
+{Astro.url.pathname.replaceAll('/','')!=='plan' && <section class="invitation"><div class="wrap"><p class="tag">Your next journey</p><h2>Where are we going?</h2><a class="btn light" href="/plan">Plan My Trip</a></div></section>}
+<footer><div class="wrap"><div class="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
+<div><a href="/" class="logo"><img src="/gpt_logo_h_color.png" alt="Top Nomads home" width="150" height="56"/></a>
+<p>Top Nomads Ltd · RC 8835619<br/>47 Danaturu Crescent, Garki Mall</p>
+<a href="mailto:info@topnomads.club">{SITE_CONTACT.email}</a><a href="tel:+2349124868201">{SITE_CONTACT.phone}</a></div>
+<div><b>Explore</b>{[...links,...more].map(([label,url])=><a href={url}>{label}</a>)}</div>
+<div><b>Follow</b>{SITE_SOCIALS.map(s=><a href={s.href}>{s.name}</a>)}</div>
+<div><b>Information</b><a href="/privacy">Privacy Policy</a><a href="/terms">Terms & Conditions</a><a href="/refund">Cancellation/Refund Policy</a><a href="/">Home</a></div></div>
+<div class="footline">© {new Date().getFullYear()} Top Nomads Ltd <a href="#main">Back to top ↑</a></div></div></footer>
+<script>
+const head=document.querySelector('header')!
+function pin(){head.classList.toggle('pinned',scrollY>30)}
+pin();addEventListener('scroll',pin,{passive:true})
+const menu=document.querySelector<HTMLDialogElement>('#drawer')!,toggle=document.querySelector('.menu')!
+toggle.addEventListener('click',()=>{menu.showModal();toggle.setAttribute('aria-expanded','true')})
+menu.addEventListener('click',e=>{if((e.target as Element).closest('a,button')||e.target===menu)menu.close()})
+menu.onclose=()=>toggle.setAttribute('aria-expanded','false')
+const currency=document.querySelector<HTMLSelectElement>('.currency')!
+const rates=JSON.parse(document.body.dataset.rates!)
+try{const saved=localStorage.getItem('tnCurrency');if(saved&&Object.hasOwn(rates,saved))currency.value=saved}catch{}
+function paint(){
+const c=currency.value
+document.querySelectorAll<HTMLElement>('[data-usd]').forEach(el=>{
+ const amount=Number(el.dataset.usd)
+ const price=new Intl.NumberFormat('en-US',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',maximumFractionDigits:amount===75.45?2:0,minimumFractionDigits:amount===75.45?2:0}).format(amount*rates[c])
+ el.textContent=price+' '+c
+})
+document.querySelectorAll('[data-code]').forEach(el=>el.textContent=c)
+document.dispatchEvent(new Event('currencychange'))
+}
+currency.onchange=()=>{try{localStorage.setItem('tnCurrency',currency.value)}catch{}paint()}
+paint()
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ import('gsap').then(({gsap})=>{
+ const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
+ if(entry.isIntersecting){io.unobserve(entry.target);gsap.from(entry.target,{y:20,opacity:0,duration:.75,ease:'power2.out',clearProps:'all'})}
+ }))
+ document.querySelectorAll('[data-reveal]').forEach(el=>io.observe(el))
+ })
+}
+</script></body></html>

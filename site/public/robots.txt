@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.topnomads.com/sitemap.xml

@@ -1,0 +1,19 @@
+---
+import Shell from '../../components/Shell.astro'
+import Price from '../../components/Price.astro'
+import {trips,usd} from '../../data/travel'
+import {CHINA_OFFERS} from '../../data/chinaOffers'
+export function getStaticPaths(){return trips.map(t=>({params:{slug:t.slug},props:{t}}))}
+const {t}=Astro.props, china=t.slug==='china'
+---
+<Shell title={t.title} description={t.description}><section class="wrap blockpad">
+<a class="tag" href="/campaigns">← Curated campaigns</a>
+<h1>{t.title}</h1><div class="feature grid gap-10 md:grid-cols-2"><img src={t.photo} alt={String(t.title)}/><div>
+<p class="tag">{t.date} · {t.duration}</p><h2>{t.heading}</h2><p>{t.description}</p>
+{china?<p>Visa service fees only. Embassy fees are extra. The embassy makes all visa decisions. Final billing currency confirmed at quote.</p>:<>
+<h3><Price amount={t.price}/> per person sharing</h3>
+<p>Includes return flights, accommodation, visa assistance and tours. Exact dates and availability are confirmed on request.</p>
+{t.price===usd(6500000)&&<p>Full payment by 31 December 2026. Please review the <a href="/refund">visa refusal policy</a>.</p>}
+<p class="note">Prices shown in <span data-code>USD</span> per person; final billing currency confirmed at quote.</p></>}
+<a class="btn" href={'/plan?trip='+t.slug}>Enquire about this trip</a></div></div>
+{china&&CHINA_OFFERS.map(item=><a class="tier" href={'/plan?trip=china&interest='+encodeURIComponent(item.title)}><h3>{item.title}</h3><p>{item.summary}</p><b><Price amount={usd(item.price)}/></b><span>↗</span></a>)}</section></Shell>
