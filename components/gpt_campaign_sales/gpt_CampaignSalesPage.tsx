@@ -14,7 +14,7 @@ import { CampaignBackLink } from "./gpt_CampaignBackLink";
 import Footer from "../gpt_SiteFooter";
 import TransitionLink from "../gpt_TransitionLink";
 import styles from "./gpt_CampaignSalesPage.module.css";
-import { Money } from "@/components/gpt_currency/gpt_Currency";
+import { Money, CurrencyCode } from "@/components/gpt_currency/gpt_Currency";
 
 function BookingLink({ campaign, source }: { campaign: Campaign; source: "offer" | "closing" }) {
   return (
@@ -50,7 +50,7 @@ function CampaignOffer({ campaign }: { campaign: Campaign }) {
       </div>
       <div className={styles.offerPrice}>
         <p className={styles.price}><strong><Money amount={campaign.price} /></strong><span>{campaign.priceBasis ?? "per person"}</span></p>
-        <small>Prices shown in USD per person; final billing currency confirmed at quote.</small>
+        <small>Prices shown in <CurrencyCode /> per person; final billing currency confirmed at quote.</small>
         <div className={styles.paymentTerms}>
           <PaymentTerms campaign={campaign} />
         </div>

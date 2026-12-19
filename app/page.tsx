@@ -1,3 +1,4 @@
+import { getCurrencyPricing } from "@/data/gpt_currencyServer";
 import MobileViewport from "@/components/gpt_MobileViewport";
 import HeroAfricaExperience from "@/components/gpt_HeroAfricaExperience";
 import HowTopNomadWorksSection from "@/components/gpt_HowTopNomadWorksSection";
@@ -39,7 +40,8 @@ const homeIntro = `
 })();
 `;
 
-export default function Home() {
+export default async function Home() {
+  const pricing = await getCurrencyPricing();
   return (
     <>
     <JsonLd data={websiteJsonLd} />
@@ -52,7 +54,7 @@ export default function Home() {
       <HumanReasonsSection />
       <HowTopNomadWorksSection />
       <StandardRecognitionSection />
-      <FAQSection />
+      <FAQSection pricing={pricing} />
       <BlogSection />
       <ClosingInvitationSection />
       <ChapterPauses />

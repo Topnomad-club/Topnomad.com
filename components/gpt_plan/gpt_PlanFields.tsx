@@ -1,12 +1,14 @@
 "use client";
 
-import { type Answers, type Errors, type Field } from "./gpt_planConfig";
+import { useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
+import { tierPrice, type Answers, type Errors, type Field } from "./gpt_planConfig";
 import CountryField from "./gpt_CountryField";
 import DateRangeField from "./gpt_DateRangeField";
 import { APPLY_BUDGETS } from "@/data/gpt_enquiryOptions";
 import styles from "./gpt_PlanFlow.module.css";
 
 export default function PlanFields({ fields, answers, errors, change, blur }: { fields: Field[]; answers: Answers; errors: Errors; change: (key: string, value: string | string[]) => void; blur: (field: Field) => void }) {
+  const pricing = useCurrencyPricing();
   return <div className={styles.fields}>{fields.map((field) => {
     const id = `gpt_plan_${field.id}`;
     const value = answers[field.id] ?? "";
@@ -39,7 +41,7 @@ export default function PlanFields({ fields, answers, errors, change, blur }: { 
           <select {...attributes}>
             <option value="">Choose a tier</option>
             {APPLY_BUDGETS.map(tier => (
-              <option value={tier.value} key={tier.value}>{tier.tier}: {tier.label}</option>
+              <option value={tier.value} key={tier.value}>{tier.tier}: {tierPrice(tier, pricing)}</option>
             ))}
           </select>
           <p id={`${id}_hint`} className={styles.fieldHint} aria-live="polite">

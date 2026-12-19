@@ -3,10 +3,12 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { CurrencyPricing } from "@/data/gpt_currency";
 import { gptFaqs } from "@/data/gpt_faqs";
 import styles from "./gpt_FAQSection.module.css";
 
-export default function FAQSection() {
+export default function FAQSection({ pricing }: { pricing: CurrencyPricing }) {
+  const price = new Intl.NumberFormat("en-US", { style: "currency", currency: pricing.currency }).format(75.45 * (pricing.usdRate ?? 1));
   const rootRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -100,7 +102,7 @@ export default function FAQSection() {
           </p>
         </header>
         <div className={styles.list}>
-          {gptFaqs.map((item, index) => (
+          {gptFaqs(price, pricing.currency).map((item, index) => (
             <details key={item.question} className={styles.item} name="gpt-home-faq" open={index === 0}>
               <summary className={styles.question}>
                 <span>{item.question}</span>

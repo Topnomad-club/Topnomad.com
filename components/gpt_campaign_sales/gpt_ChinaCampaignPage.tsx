@@ -1,4 +1,4 @@
-import { Money } from "../gpt_currency/gpt_Currency";
+import { Money, CurrencyCode } from "../gpt_currency/gpt_Currency";
 import Image from "next/image";
 import TransitionLink from "../gpt_TransitionLink";
 import Footer from "../gpt_SiteFooter";
@@ -51,7 +51,7 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
         <section className={styles.services} id="gpt-china-services" aria-labelledby="gpt-china-services-heading">
           <header className={styles.chapterHeading}>
             <h2 id="gpt-china-services-heading">What takes you to China?</h2>
-            <p>Visa service fees in USD per applicant unless a group is specified. Final billing currency confirmed at quote. Embassy fees are extra. The embassy makes all visa decisions.</p>
+            <p>Visa service fees in <CurrencyCode /> per applicant unless a group is specified. Final billing currency confirmed at quote. Embassy fees are extra. The embassy makes all visa decisions.</p>
             <p>For flights, stays and full concierge planning, tell us about your journey.</p>
             <TransitionLink id="gpt-china-full-concierge" className={campaign.bookingButton} href="/plan?type=trip&dest=China&interest=Full+China+concierge">Plan My Trip <CampaignGlyph name="arrow" /></TransitionLink>
           </header>

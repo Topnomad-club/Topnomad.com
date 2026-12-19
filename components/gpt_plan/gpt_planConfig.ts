@@ -1,6 +1,6 @@
 import { APPLY_COUNTRIES, APPLY_BUDGETS, APPLY_TRAVELLER_TYPES, APPLY_PURPOSES, APPLY_STAY_PREFERENCE } from "@/data/gpt_enquiryOptions";
 import { campaigns, campaignFormContext, hasDestinationChoice } from "../gpt_campaign_sales/gpt_salesCampaigns";
-import type { CurrencyPricing } from "@/data/gpt_currency";
+import { formatPrice, type CurrencyPricing } from "@/data/gpt_currency";
 
 export const PATHS = [
   { id: "trip", label: "Plan a complete trip", description: "From destination to the details around it." },
@@ -170,12 +170,19 @@ export function validateContact(contact: Answers): Errors {
   return errors;
 }
 
+export function tierPrice(tier: typeof APPLY_BUDGETS[number], pricing?: CurrencyPricing) {
+  if (!pricing?.usdRate || pricing.currency === "USD") return tier.label + " USD";
+  const low = formatPrice(tier.minUsd, pricing, "USD");
+  const range = tier.maxUsd === null ? "Above " + low : low + " – " + formatPrice(tier.maxUsd, pricing, "USD");
+  return range + " " + pricing.currency;
+}
+
 export function reviewGroups(request: Pick<PlanRequest, "path" | "answers" | "contact" | "context">, pricing?: CurrencyPricing) {
   const { path, answers, contact, context } = request;
   const budgetLabel = (value: string) => {
     const tier = APPLY_BUDGETS.find((item) => item.value === value);
     if (!tier) return value;
-    return `${tier.tier}: ${tier.label} USD`;
+    return `${tier.tier}: ${tierPrice(tier, pricing)}`;
   };
   const rows = (fields: Field[]) => fields.flatMap((field) => {
     const value = answers[field.id];

@@ -254,7 +254,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <p className={styles.promise}>{featured.promise}</p>
             <p className={styles.description}>{featured.introduction}</p>
             <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>{featured.priceBasis ?? "per person"}</span></p>
-            <small>Prices shown in USD per person; final billing currency confirmed at quote.</small>
+            <small>Prices shown in {pricing.currency} per person; final billing currency confirmed at quote.</small>
             <p className={styles.availability}>Exact dates and availability on request.</p>
             {actionLinks(featured.slug, "featured")}
           </div>
@@ -296,7 +296,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <div className={styles.tripPhoto}><Image src={trip.hero.src} alt={trip.hero.alt} fill sizes={cardSizes} quality={78} /></div>
             <h3>{trip.title}</h3><p className={styles.cardDate}>{trip.dateLabel}</p><p className={styles.cardPromise}>{trip.days} days</p>
             <p className={styles.cardPrice}><strong><Money amount={trip.price} /></strong><span>{trip.priceBasis ?? "per person"}</span></p>
-            <small>Prices shown in USD per person; final billing currency confirmed at quote.</small>
+            <small>Prices shown in {pricing.currency} per person; final billing currency confirmed at quote.</small>
             {actionLinks(trip.slug, "catalogue")}
           </article></li>)}
         </ul>

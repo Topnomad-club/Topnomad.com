@@ -1,7 +1,7 @@
 // Migrated from topnomad-site/lib/content.ts, FAQ. Keep that application read-only.
 // Only the obsolete "nothing else on the site carries a set price" clause is
 // omitted: the new Singapore/Thailand campaign has a published price.
-export const gptFaqs = [
+export const gptFaqs = (price: string, currency: string) => [
   {
     question: "What actually happens after I get in touch?",
     answer: "Start with Plan My Trip and share your dates, group size and what you want us to arrange. We review your request, confirm the details with you and prepare a priced plan.",
@@ -16,7 +16,7 @@ export const gptFaqs = [
   },
   {
     question: "Are your tours a fixed price, or do I need to ask for a quote?",
-    answer: "Canopy & Coast starts at $75.45 USD per person for the entry-level tour. This is the starting tour price, not a deposit. Campaigns have their own published prices. Prices shown in USD per person; final billing currency confirmed at quote.",
+    answer: "Canopy & Coast starts at " + price + " per person for the entry-level tour. This is the starting tour price, not a deposit. Campaigns have their own published prices. Prices shown in " + currency + " per person; final billing currency confirmed at quote.",
   },
   {
     question: "Does the Top Nomads Academy certify our staff?",

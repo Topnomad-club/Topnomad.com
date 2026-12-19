@@ -9,7 +9,10 @@ export function CurrencyProvider({ pricing, children }: { pricing: CurrencyPrici
   return <PricingContext.Provider value={pricing}>{children}</PricingContext.Provider>;
 }
 export const useCurrencyPricing = () => useContext(PricingContext);
+export function CurrencyCode() {
+  return <>{useCurrencyPricing().currency}</>;
+}
 export function Money({ amount, base = "NGN" }: { amount: number; base?: "NGN" | "USD" }) {
   const pricing = useCurrencyPricing();
-  return <span className={styles.amount} data-gpt-currency={pricing.currency}>{formatPrice(amount, pricing, base)}{pricing.currency === "USD" && " USD"}</span>;
+  return <span className={styles.amount} data-gpt-currency={pricing.currency}>{formatPrice(amount, pricing, base)} {pricing.currency}</span>;
 }
