@@ -1,7 +1,0 @@
-/campaigns/:slug/gallery /campaigns/:slug 301
-/trips /campaigns 301
-/apply /plan 302
-/enquire /plan 302
-/campaigns/singapore-thailand-december-2026 /campaigns/thailand-malaysia-singapore 301
-/about /#about 302
-/faq /#faq 302

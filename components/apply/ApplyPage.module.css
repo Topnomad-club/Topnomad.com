@@ -1,0 +1,841 @@
+/* ==========================================================================
+   /apply — see ApplyPage.tsx's header for the full brief. Cream ground,
+   ink type, ochre accent — this site's own tokens throughout; none of the
+   source spec's own palette or fonts survive into this file.
+   ========================================================================== */
+
+.page {
+  min-height: 100svh;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+/* --- the site's own nav --------------------------------------------------
+   Nav.tsx's own `.wrap` is `position: absolute` — on the homepage that is
+   fine, because the hero beneath it is tall and Nav simply floats over its
+   opening frame. On a plain page (/enquire, and now this one) there is no
+   tall hero to float over, so `.navWrap` has to reserve REAL height for it
+   in document flow, or Nav overlaps whatever comes right after it.
+   `position: sticky` on the wrapper also still gives Nav's own absolute
+   children the containing block they need to position correctly, so both
+   jobs — reserve space, anchor Nav — come from one rule. */
+/* NAV ITSELF CARRIES NO BACKGROUND — Nav.module.css leaves it transparent
+   on purpose, because on the homepage it floats over the hero VIDEO and
+   relies on drop-shadows for legibility against whatever frame happens to
+   be playing. There is no video here, just this page's own content
+   scrolling past underneath — without an opaque backing of its own, the
+   step heading was fully visible sliding up through this supposedly
+   "covered" 88px band as the reader scrolled, not hidden behind it at all.
+   Client's screenshot, 31 Aug. Same frosted treatment `.topBar` already
+   uses below it, so the two sticky bars read as one continuous piece of
+   chrome rather than a solid strip sitting on a see-through one. */
+.navWrap {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 88px;
+  background: rgba(246, 243, 237, 0.92);
+  /* UNPREFIXED, ALONE — writing `-webkit-backdrop-filter` alongside this by
+     hand makes the build (Lightning CSS) drop the standard property from
+     the shipped bundle, keeping only the prefix current Chromium ignores.
+     Same bug, same fix, as Hero.module.css's `.scrimCorner` earlier this
+     project — the 92%-opaque background alone wasn't quite enough to fully
+     mask a bordered stepper circle sliding underneath, which is what made
+     it visible in the first place. */
+  backdrop-filter: blur(12px);
+}
+
+/* --- top bar -------------------------------------------------------------
+   Sticky, so advancing a step never requires scrolling back up to find the
+   action — the one thing the reference layout does that a bottom-of-form
+   button pair does not. Sits directly under the site nav, not overlapping
+   it — `top` matches `.navWrap`'s own reserved height. */
+.topBar {
+  position: sticky;
+  top: 88px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px var(--pad);
+  background: rgba(246, 243, 237, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(11, 11, 11, 0.1);
+}
+
+.topBarTitle {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.topBarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnBack,
+.btnCancel {
+  border: 0;
+  background: none;
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-n700);
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: color 150ms var(--ease-ui), background 150ms var(--ease-ui);
+}
+
+.btnBack:hover,
+.btnCancel:hover,
+.btnBack:focus-visible,
+.btnCancel:focus-visible {
+  color: var(--color-ink);
+  background: rgba(11, 11, 11, 0.05);
+}
+
+.btnPrimary {
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-ui), box-shadow 200ms var(--ease-ui), opacity 160ms var(--ease-ui);
+  box-shadow: 0 2px 4px rgba(11, 11, 11, 0.2), 0 10px 20px -12px rgba(11, 11, 11, 0.5);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  box-shadow: 0 3px 6px rgba(11, 11, 11, 0.24), 0 16px 28px -12px rgba(11, 11, 11, 0.6);
+}
+
+.btnPrimary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btnPrimary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* --- body: stepper + panel ------------------------------------------------ */
+.body {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  max-width: 1080px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* --- left stepper ----------------------------------------------------------
+   Numbered circles on a connecting line — the pattern named in the brief —
+   re-skinned to this site's ink/ochre/success tokens. Active gets the
+   accent ring; done gets the success colour and a check, kept visually
+   distinct so "current" and "already answered" are never confused at a
+   glance. */
+.stepper {
+  position: sticky;
+  /* Below the site nav (88px reserved) AND the wizard's own top bar
+     (measured ~81px) — was 76px, sized for the top bar alone before the
+     site nav sat above it too. */
+  top: 169px;
+  padding: 40px 24px 40px var(--pad);
+}
+
+/* A DEDICATED CLASS, NOT `.stepper ul` — the trust list below is ALSO a
+   bare `<ul>` inside `.stepper`, and an element-compound selector would
+   match it too. It did: `.stepper ul { display: flex }` in the mobile
+   media query (specificity 0,1,1) silently overrode the later,
+   lower-specificity `.trustList { display: none }` (0,1,0) regardless of
+   which came later in the file — the trust list stayed visible on mobile
+   despite its own rule saying otherwise. Caught in Playwright testing,
+   27 Aug, not by eye — the two rules read as correct on their own and only
+   disagreed once both existed. */
+.stepList {
+  list-style: none;
+  margin: 0 0 40px;
+  padding: 0;
+}
+
+.stepperItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 28px;
+}
+
+.stepperItem:last-child {
+  padding-bottom: 0;
+}
+
+.stepperDot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-n300);
+  color: var(--color-n500);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-cream);
+  transition: border-color 200ms var(--ease-ui), background 200ms var(--ease-ui), color 200ms var(--ease-ui);
+  z-index: 1;
+}
+
+.stepperDot[data-active] {
+  border-color: var(--color-ochre-700);
+  color: var(--color-ochre-700);
+  box-shadow: 0 0 0 3px rgba(136, 91, 32, 0.12);
+}
+
+.stepperDot[data-done] {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-cream);
+}
+
+.stepperLabel {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-n500);
+  transition: color 200ms var(--ease-ui);
+}
+
+.stepperLabel[data-active] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.stepperLine {
+  position: absolute;
+  left: 12.5px;
+  top: 26px;
+  width: 1px;
+  height: 28px;
+  background: var(--color-n300);
+  transition: background 250ms var(--ease-ui);
+}
+
+.stepperLine[data-done] {
+  background: var(--color-success);
+}
+
+.trustList {
+  list-style: none;
+  margin: 0;
+  padding: 24px 0 0;
+  border-top: 1px solid rgba(11, 11, 11, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trustList li {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--color-n500);
+}
+
+/* --- content panel --------------------------------------------------------- */
+.panel {
+  padding: 40px var(--pad) 96px 24px;
+  min-width: 0;
+}
+
+.stepHeader {
+  margin-bottom: 32px;
+}
+
+.stepCount {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-n500);
+}
+
+.stepTitle {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -0.017em;
+  line-height: 1.1;
+}
+
+.sectionTitle {
+  margin: 40px 0 4px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(11, 11, 11, 0.1);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.stepDesc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-n700);
+  max-width: 52ch;
+}
+
+/* --- fields ------------------------------------------------------------- */
+.field {
+  margin-top: 22px;
+}
+
+.field:first-of-type {
+  margin-top: 0;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.req {
+  color: var(--color-ochre-700);
+}
+
+.fieldHint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--color-n500);
+}
+
+.fieldError {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--color-error);
+}
+
+.field[data-error] .fieldLabel {
+  color: var(--color-error);
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Both fields in a row start on the same line (the second one used to drop 22px). */
+.fieldRow > .field {
+  margin-top: 0;
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="tel"],
+.field select {
+  width: 100%;
+  border: 0;
+  border-bottom: 1.4px solid rgba(11, 11, 11, 0.22);
+  background: transparent;
+  padding: 10px 2px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  color: var(--color-ink);
+  border-radius: 0;
+  transition: border-color 160ms var(--ease-ui);
+}
+
+.field[data-error] input,
+.field[data-error] select {
+  border-color: var(--color-error);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--color-ochre-700);
+}
+
+.selectWrap {
+  position: relative;
+  display: block;
+}
+
+.selectWrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 22px;
+  cursor: pointer;
+}
+
+.selectWrap::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 44%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.4px solid var(--color-n700);
+  border-bottom: 1.4px solid var(--color-n700);
+  transform: translateY(-60%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* --- card-style radio/checkbox options ------------------------------------
+   Emil: buttons must feel responsive to press — `:active { scale(0.97) }`
+   on the label itself, and the checked state reads from a real transform
+   on the marker (never a colour swap alone). */
+.cardOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardOptions[data-cols="2"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cardOpt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(11, 11, 11, 0.14);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-ui), background 160ms var(--ease-ui), transform 120ms var(--ease-ui);
+  font-size: 13.5px;
+  color: var(--color-n700);
+}
+
+.cardOpt:active {
+  transform: scale(0.98);
+}
+
+.cardOpt:hover {
+  border-color: rgba(136, 91, 32, 0.4);
+}
+
+.cardOpt[data-checked] {
+  border-color: var(--color-ochre-700);
+  background: rgba(136, 91, 32, 0.06);
+  color: var(--color-ink);
+}
+
+.cardOpt input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.cardMarker {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid rgba(11, 11, 11, 0.28);
+  display: grid;
+  place-items: center;
+  transition: border-color 160ms var(--ease-ui), background 160ms var(--ease-ui);
+}
+
+.cardMarker[data-shape="round"] {
+  border-radius: 50%;
+}
+
+.cardMarker[data-shape="square"] {
+  border-radius: 4px;
+}
+
+.cardOpt[data-checked] .cardMarker {
+  border-color: var(--color-ochre-700);
+  background: var(--color-ochre-700);
+}
+
+.cardMarker::after {
+  content: "";
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 120ms var(--ease-ui), transform 120ms var(--ease-ui);
+}
+
+.cardOpt[data-checked] .cardMarker[data-shape="round"]::after {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-cream);
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cardOpt[data-checked] .cardMarker[data-shape="square"]::after {
+  width: 5px;
+  height: 8px;
+  border: 1.5px solid var(--color-cream);
+  border-top: none;
+  border-left: none;
+  transform: rotate(40deg) scale(1) translateY(-1px);
+  opacity: 1;
+}
+
+.cardText {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.cardText small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--color-n500);
+}
+
+.cardOpt[data-checked] .cardText small {
+  color: var(--color-n700);
+}
+
+/* --- destination multi-select ----------------------------------------------
+   Same interaction language as components/enquiry/DateRangeField.module.css
+   — a bordered trigger, a popover anchored under it, a search field, a row
+   of removable badges. */
+.msWrap {
+  position: relative;
+}
+
+.msTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1.4px solid rgba(11, 11, 11, 0.22);
+  background: transparent;
+  padding: 10px 2px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-ui);
+}
+
+.msTrigger[data-empty] {
+  color: var(--color-n500);
+}
+
+.msTrigger[data-error] {
+  border-color: var(--color-error);
+}
+
+.msTrigger:hover,
+.msTrigger[aria-expanded="true"] {
+  border-color: var(--color-ochre-700);
+}
+
+.msChevron {
+  flex-shrink: 0;
+  color: var(--color-n500);
+  transition: transform 160ms var(--ease-ui);
+}
+
+.msChevron[data-open] {
+  transform: rotate(180deg);
+}
+
+.msDropdown {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(360px, 90vw);
+  background: var(--color-cream-050);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(11, 11, 11, 0.08), 0 24px 48px -20px rgba(11, 11, 11, 0.32);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  animation: msPop 160ms var(--ease-ui) forwards;
+}
+
+@keyframes msPop {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.msSearch {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(11, 11, 11, 0.1);
+  background: none;
+  padding: 12px 16px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: var(--color-ink);
+}
+
+.msSearch:focus {
+  outline: none;
+}
+
+.msList {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.msItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  padding: 10px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-n700);
+  text-align: left;
+  cursor: pointer;
+  transition: background 100ms var(--ease-ui);
+}
+
+.msItem:hover {
+  background: rgba(11, 11, 11, 0.04);
+}
+
+.msItem[data-selected] {
+  color: var(--color-ochre-700);
+  background: rgba(136, 91, 32, 0.06);
+}
+
+.msItemCheck {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid rgba(11, 11, 11, 0.24);
+  border-radius: 4px;
+  transition: border-color 140ms var(--ease-ui), background 140ms var(--ease-ui);
+}
+
+.msItem[data-selected] .msItemCheck {
+  background: var(--color-ochre-700);
+  border-color: var(--color-ochre-700);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  border-radius: 999px;
+  background: rgba(11, 11, 11, 0.05);
+  font-size: 12px;
+  color: var(--color-n700);
+}
+
+.badgeX {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--color-n500);
+  cursor: pointer;
+  transition: color 140ms var(--ease-ui);
+}
+
+.badgeX:hover {
+  color: var(--color-error);
+}
+
+/* --- insight callout ------------------------------------------------------- */
+.insight {
+  margin: 24px 0 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(136, 91, 32, 0.06);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--color-n700);
+}
+
+.insight strong {
+  color: var(--color-ochre-700);
+}
+
+/* --- result screens ---------------------------------------------------------
+   Same anatomy as EnquiryPage.module.css's own success state, kept
+   consistent across both forms on the site. */
+.result {
+  max-width: 480px;
+  padding: 24px 0;
+}
+
+.resultMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.resultMark[data-tone="gold"] {
+  background: rgba(136, 91, 32, 0.12);
+  color: var(--color-ochre-700);
+}
+
+.resultMark[data-tone="sage"] {
+  background: var(--color-savanna-200);
+  color: var(--color-savanna-900);
+}
+
+.resultTitle {
+  font-size: clamp(28px, 3.4vw, 38px);
+  letter-spacing: -0.017em;
+  line-height: 1.1;
+  margin: 0 0 12px;
+}
+
+.resultBody {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--color-n700);
+  margin: 0 0 24px;
+}
+
+.resultWarning {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--color-error);
+  margin: -8px 0 20px;
+}
+
+.resultCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-ui), box-shadow 200ms var(--ease-ui);
+  box-shadow: 0 2px 4px rgba(11, 11, 11, 0.2), 0 10px 20px -12px rgba(11, 11, 11, 0.5);
+}
+
+.resultCta:hover {
+  box-shadow: 0 3px 6px rgba(11, 11, 11, 0.24), 0 16px 28px -12px rgba(11, 11, 11, 0.6);
+}
+
+.resultCta:active {
+  transform: scale(0.97);
+}
+
+.resultNote {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--color-n500);
+}
+
+/* --- responsive ------------------------------------------------------------ */
+@media (max-width: 860px) {
+  .body {
+    display: block;
+  }
+
+  /* Back + Cancel + Continue already fill the width at this size — the
+     title wrapped to two lines fighting them for room, and Nav's own mark
+     right above already establishes what page this is. Dropped rather
+     than shrunk again; there was no size left to give it. */
+  .topBarTitle {
+    display: none;
+  }
+
+  .topBarActions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .stepper {
+    position: static;
+    padding: 24px var(--pad) 0;
+  }
+
+  .stepList {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 24px;
+  }
+
+  .stepperItem {
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 0;
+  }
+
+  .stepperLabel {
+    display: none;
+  }
+
+  .stepperLine {
+    left: 26px;
+    top: 12.5px;
+    width: calc(100% - 8px);
+    height: 1px;
+  }
+
+  .trustList {
+    display: none;
+  }
+
+  .panel {
+    padding: 0 var(--pad) 72px;
+  }
+
+  .fieldRow,
+  .cardOptions[data-cols="2"] {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msDropdown {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,104 @@
+/* ==========================================================================
+   PARTNERS — a quiet credibility line, not a section built to feel full.
+
+   CREAM, NOT GOLD — REPOSITIONED client brief, 16 Sept, merge of / and
+   /start (see Partners.tsx's own header for the full account of the move).
+   Ink measures 17.77 on cream (app/globals.css), the same pairing every
+   other cream section on the page already uses; no colour of its own is
+   needed beyond that.
+   ========================================================================== */
+
+.section {
+  position: relative;
+  background: var(--color-cream);
+  padding: clamp(40px, 7vh, 72px) var(--pad);
+}
+
+.inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 28px);
+  text-align: center;
+
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity var(--duration-editorial) var(--ease-editorial),
+    transform var(--duration-editorial) var(--ease-editorial);
+}
+
+.inner[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reuses the site's one kicker treatment (globals.css `.kicker`) rather than
+   a second small-caps label style — cream is a light ground, same as gold
+   was, which is the one condition that class already requires. */
+.label {
+  margin: 0;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-ink); /* 17.77 on cream */
+  flex: 0 0 auto;
+}
+
+.names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 40px);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(16px, 1.7vw, 22px);
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: clamp(32px, 8vh, 48px) var(--pad);
+  }
+
+  .inner {
+    flex-direction: column;
+    gap: clamp(10px, 3vh, 16px);
+  }
+
+  .names {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Two long names — one four words — must not overflow a phone. Letting
+     each wrap onto its own two lines beats forcing --font-display smaller
+     than the rest of the page ever goes. */
+  .name {
+    white-space: normal;
+    max-width: 88vw;
+    font-size: clamp(16px, 4.6vw, 19px);
+    line-height: 1.28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

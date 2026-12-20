@@ -1,8 +1,0 @@
-.page { background:#f7f4ed; color:#24251e; padding:0 6vw 8rem; }
-.page nav { display:flex; flex-wrap:wrap; gap:1.5rem; padding:2rem 0; border-bottom:1px solid #cbc8bb; }
-.page nav a:first-child { margin-right:auto; font-weight:800; }
-.page article { max-width:46rem; margin:5rem auto 0; font-size:1.1rem; line-height:1.65; }
-.page h1 { font:normal clamp(2.2rem,6vw,4.5rem)/1.1 Georgia,serif; color:#485031; }
-.page h2 { font-size:1.35rem; margin:2.4rem 0 .5rem; }
-.page a { color:inherit; text-decoration:underline; text-underline-offset:4px; }
-.page article a { display:inline-block; margin-top:2rem; }

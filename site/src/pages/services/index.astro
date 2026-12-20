@@ -1,6 +1,0 @@
----
-import Shell from '../../components/Shell.astro'
-import {travelServices} from '../../data/services'
----
-<Shell title="Travel services"><section class="wrap blockpad"><p class="tag">Travel services</p><h1>What can we handle?</h1>
-<div class="grid gap-10 md:grid-cols-2">{travelServices.map(s=><a class="border-t pt-6" href={'/services/'+s.slug}><h2>{s.title}</h2><p>{s.description}</p></a>)}</div></section></Shell>

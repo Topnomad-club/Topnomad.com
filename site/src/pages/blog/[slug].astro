@@ -1,7 +1,0 @@
----
-import Shell from '../../components/Shell.astro'
-import {stories} from '../../data/travel'
-export function getStaticPaths(){return stories.map(([slug,category,title,img,...body])=>({params:{slug},props:{category,title,img,body}}))}
-const {category,title,img,body}=Astro.props
----
-<Shell title={title} description={body[0]}><article class="wrap blockpad prose"><a href="/blog" class="tag">Blog / {category}</a><h1>{title}</h1><img class="mb-10 w-full" src={'/gpt_'+img+'.webp'} alt={title}/>{body.map(line=><p>{line}</p>)}</article></Shell>
