@@ -5,7 +5,7 @@ const titles=['Start with what you know','Passports and timing','How you like to
 const subtitles=['Give us the basics so we can route your enquiry to the right coordinator. No passport numbers needed yet.','Add every passport a traveller may use (for example, Nigerian and US). Leave out passport numbers—we only request documents after a coordinator confirms scope.','Helps us plan stays, pace, and contingencies around you.','Check your details and choose how to send your enquiry. This does not confirm a booking or charge you. We reply within 24 hours and quote in 24–72 hours.']
 ---
 <Shell title="Plan My Trip — Top Nomads" description="Tell us what you know—destination, dates, travellers, passport country/type. One coordinator, written contingency, quote in 24–72 hours.">
-<div class="ph-no-capture" id="planner"><b>African roots, global routes.　/　<span id="step"></span></b><progress max="4" value="1"></progress>
+<div class="ph-no-capture" id="planner"><b>African roots, global routes.<span id="step"></span></b><progress max="4" value="1"></progress>
 <div class="pair"><form id="plan" novalidate>
 {titles.map((title,i)=><section hidden={i!==0} data-step={i}><h1 tabindex="-1">{title}</h1><p>{subtitles[i]}</p>
 {i===0&&<>
@@ -32,3 +32,4 @@ const subtitles=['Give us the basics so we can route your enquiry to the right c
 <style is:global>
 #planner label,.combo{margin-top:18px}#planner section{min-width:0}#planner h1{font-size:clamp(36px,4vw,54px);outline:none}#planner .box{margin-top:25px}#planner summary{font-size:22px}#planner [aria-invalid=true]{border-color:#942f19}.options{background:white;border:1px solid #91897e;max-height:min(240px,34dvh);overflow:auto;position:relative;margin:-10px 0 15px}.options [role=option]{padding:12px;cursor:pointer;min-height:46px}.options [role=option]:hover,.options [aria-selected=true]{background:#3f4a3c;color:white}.options strong{display:block;padding:10px;background:#ede9dd}#planner .stats{font:15px/1.6 D}#planner input[type=date],#planner input[type=month]{min-height:52px;width:100%;appearance:none}#planner #errors{font-weight:bold}#planner .combo input{margin-bottom:12px}#planner .row{flex-wrap:wrap}#planner a.btn{text-align:center}
 </style>
+

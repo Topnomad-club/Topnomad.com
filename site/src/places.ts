@@ -9,7 +9,7 @@ export const display=(p:Place)=>[p.city,p.country].filter(Boolean).join(', ')
 const normalize=(v:string)=>v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 export function combo(host:HTMLElement,label:string,name:string,initial:Place,passport=false,allowUnknown=false){
  const priority=['NG','BJ','ET','GH','KE','ZA','TZ','EG','MA','RW','CN']
- const ordered=name.startsWith('destination')?[...priority.map(code=>countries.find(p=>p.code===code)!),...places.filter(p=>p.city||!priority.includes(p.code))]:places
+ const ordered=name.startsWith('destination')?[...priority.map(code=>countries.find(p=>p.code===code)!),...countries.filter(p=>!priority.includes(p.code)),...places.filter(p=>p.city)]:places
  const items=passport?countries:allowUnknown?[...[undecided,'Worldwide bespoke request (reviewed case by case)'].map(country=>({country,code:'',city:''})),...ordered]:ordered
  const caption=document.createElement('label'), input=document.createElement('input'),list=document.createElement('div')
  const id='list-'+name
@@ -55,4 +55,5 @@ export function combo(host:HTMLElement,label:string,name:string,initial:Place,pa
  }
  return ()=>{const p=find();return {country:p?.country||'',...p?.city?{city:p.city}:{}}}
 }
+
 
