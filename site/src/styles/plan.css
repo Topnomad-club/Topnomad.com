@@ -35,3 +35,19 @@ legend{font:700 clamp(30px,3vw,48px)/1.1 Raleway;letter-spacing:-.04em}
 .progress span{display:block;margin-bottom:4px}
 .pair{display:block}
 }
+
+.planner h2{font:700 24px/1.3 Raleway;margin:34px 0 10px}
+.planner button:not(.btn),#tourRead,#tourRead+a{color:#384527;text-decoration:underline;text-underline-offset:4px;font-size:15px;min-height:46px;display:inline-flex;align-items:center}
+.options{position:relative;overflow:auto;overscroll-behavior:contain;max-height:min(230px,35dvh);background:white;border:1px solid var(--line);padding:5px}
+.options [role=option]{padding:13px;min-height:48px;cursor:pointer;overflow-wrap:anywhere}
+.options [aria-selected=true],.options [role=option]:hover{background:#e9eddc}
+.counter{display:flex;align-items:center;gap:8px;margin-top:8px}
+.counter button{width:48px;justify-content:center;border:1px solid var(--olive);border-radius:50%;text-decoration:none!important;font-size:22px!important}
+.planner .counter input[type=number]{width:98px;margin:0;text-align:center}
+.planner select{max-width:100%;text-overflow:ellipsis}
+.planner :is(input,select){min-height:50px}
+.planner input[type=checkbox]{min-height:unset}
+.planner aside{max-height:calc(100dvh - 120px);overflow:auto}
+@media(max-width:800px){.planner aside{max-height:none}.planner .progress li{font-size:13px}.planner select{width:100%}.planner form{min-width:0}}
+
+.planner input::placeholder{color:#666559;opacity:1}.planner .options{scrollbar-gutter:stable}.planner .options [role=option]{touch-action:manipulation}

@@ -17,18 +17,18 @@ const faq=[
 ---
 <Shell home title="Private travel concierge">
 <section class="hero">
-<picture><source media="(max-width:650px)" srcset="/gpt_hero_environment_mobile.webp"/><img class="scene" fetchpriority="high" src="/gpt_hero_environment.webp" alt="Sunset over a coastal terrace and the sea"/></picture>
+<picture><source media="(max-width:650px)" sizes="100vw" srcset="/gpt_hero_environment_mobile-720.webp 720w, /gpt_hero_environment_mobile.webp 1122w"/><img class="scene" fetchpriority="high" src="/gpt_hero_environment.webp" alt="Sunset over a coastal terrace and the sea"/></picture>
 <div class="wrap intro">
 <div class="tag">African roots <i></i> Global routes</div>
 <h1>More being there.<br/>Less getting there.</h1>
-<p>Private travel across Africa and beyond. From the first visa question to the drive home, we handle the details.</p>
+<p>Specialists in Africa and China. Bespoke journeys worldwide. From visas to the ride home, your concierge handles the details.</p>
 <a class="btn light" href="/plan">Plan My Trip</a>
 </div>
 <div class="wrap herobase">
-<a href="#about" class="tag"><span>↓</span> Scroll to explore</a>
+<a href="#about" class="tag">Scroll to explore</a>
 <div class="slides flex items-center gap-4">
 <span id="count" aria-live="polite">01</span><div class="track"><i></i></div>03
-<button aria-label="Previous photograph">←</button><button aria-label="Next photograph">→</button></div></div>
+<button aria-label="Previous photograph"><svg width="22" height="22" class="mx-auto" aria-hidden="true"><path d="M15 4L8 11l7 7" stroke="currentColor" fill="none"/></svg></button><button aria-label="Next photograph"><svg width="22" height="22" class="mx-auto" aria-hidden="true"><path d="M7 4l7 7-7 7" stroke="currentColor" fill="none"/></svg></button></div></div>
 </section>
 <section id="about" class="wrap blockpad">
 <div class="split" data-reveal><div><p class="tag">About Top Nomads</p><h2>Africa is where our network runs deepest.</h2></div>
@@ -36,16 +36,16 @@ const faq=[
 <video controls playsinline preload="none" poster="/africa-3284.webp" aria-label="Watch our travel film about Africa"><source src="/africa-3289.mp4" media="(max-width:700px)" type="video/mp4"/><source src="/africa-3284.mp4" type="video/mp4"/></video>
 </section>
 <section class="sand blockpad"><div class="wrap"><p class="tag">How Top Nomads works</p>
-<div class="grid gap-9 md:grid-cols-3">{stages.map(([name,line,copy,photo],i)=><article data-reveal><h2>0{i+1} / {name}</h2><figure><img loading="lazy" src={'/gpt_'+photo+'.webp'} alt=""/></figure><h3>{line}</h3><p>{copy}</p></article>)}</div></div></section>
+<div class="grid gap-9 md:grid-cols-3">{stages.map(([name,line,copy,photo],i)=><article data-reveal><h2>0{i+1} / {name}</h2><figure><img loading="lazy" src={'/gpt_'+photo+'.webp'} alt={line}/></figure><h3>{line}</h3><p>{copy}</p></article>)}</div></div></section>
 <section id="journeys" class="wrap blockpad">
 <p class="tag">Ways to travel</p><h2 data-reveal>Journeys built around people.</h2>
-<div class="journeygrid grid gap-4 md:grid-cols-2">{journeys.map(([name,line,img])=><a href={'/plan?interest='+encodeURIComponent(name)}><img src={'/gpt_'+img+'.webp'} loading="lazy" alt=""/><div><h3>{name} ↗</h3><p>{line}</p></div></a>)}</div>
+<div class="journeygrid grid gap-4 md:grid-cols-2">{journeys.map(([name,line,img])=><a href={'/plan?interest='+encodeURIComponent(name)}><img src={'/gpt_'+img+'.webp'} loading="lazy" alt={name}/><div><h3>{name}</h3><p>{line}</p></div></a>)}</div>
 </section>
 <section class="dark blockpad"><div class="wrap"><p class="tag">Curated campaigns</p><h2 data-reveal>Some journeys are already taking shape.</h2><Campaigns/></div></section>
 <section class="partners wrap"><p class="tag">In good company</p>
 <strong>FCTA Tourism Department</strong><strong>Pan-African Psychology Union</strong><strong>Overseas Tourism Promotion Ambassador of Liaocheng</strong></section>
 <section class="olive blockpad"><div class="wrap"><p class="tag">Experience tiers</p><h2 data-reveal>Choose your experience.</h2>
-{tiers.map(([name,low,high,hint],i)=><a class="tier" href={'/plan?tier='+i}><h3>{name}</h3><p>{hint}</p><b>{!high&&'Above '}<Price amount={low}/>{high>0&&<> – <Price amount={high}/></>}</b><span>↗</span></a>)}
+{tiers.map(([name,low,high,hint],i)=><a class="tier" href={'/plan?tier='+i}><h3>{name}</h3><p>{hint}</p><b>{!high&&'Above '}<Price amount={low}/>{high>0&&<> – <Price amount={high}/></>}</b></a>)}
 <p class="note">Prices shown in <span data-code>USD</span> per person; final billing currency confirmed at quote.</p></div></section>
 <section class="wrap blockpad"><p class="tag">The Top Nomads blog</p><h2 data-reveal>Notes from the road.</h2><Stories/></section>
 <section id="faq" class="sand blockpad"><div class="wrap grid gap-12 md:grid-cols-[2fr_3fr]"><h2>Good to know.</h2><div>

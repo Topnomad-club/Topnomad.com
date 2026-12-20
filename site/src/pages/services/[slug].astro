@@ -4,5 +4,5 @@ import {travelServices} from '../../data/services'
 export function getStaticPaths(){return travelServices.map(s=>({params:{slug:s.slug},props:{s}}))}
 const {s}=Astro.props
 ---
-<Shell title={s.title} description={s.description}><section class="wrap blockpad"><a class="tag" href="/services">← Travel services</a><h1>{s.title}</h1>
-<div class="feature grid md:grid-cols-2 gap-10"><img src={s.image.replace('/images/','/').replace('.png','.webp')} alt=""/><div><p>{s.answer}</p><ul class="list-disc pl-5">{s.includes.map(i=><li>{i}</li>)}</ul><p>{s.prepare}</p><a href={'/plan?interest='+encodeURIComponent(s.title)} class="btn">Plan My Trip</a></div></div></section></Shell>
+<Shell title={s.title} description={s.description}><section class="wrap blockpad"><a class="tag" href="/services">Travel services</a><h1>{s.title}</h1>
+<div class="feature grid md:grid-cols-2 gap-10"><img src={s.image.replace('/images/','/').replace('.png','.webp')} alt={s.title}/><div><p>{s.answer}</p><ul class="list-disc pl-5">{s.includes.map(i=><li>{i}</li>)}</ul><p>{s.prepare}</p><a href={'/plan?interest='+encodeURIComponent(s.title)} class="btn">Plan My Trip</a></div></div></section></Shell>

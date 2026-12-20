@@ -2,8 +2,9 @@
 import '../styles/site.css'
 import {SITE_SOCIALS,SITE_CONTACT} from '../data/siteContact'
 import {rates} from '../data/travel'
-const {title,home=false,description='Private travel planning, visa assistance, flights, stays and in-country support across Africa and beyond.'}=Astro.props
+const {title,home=false,description=Astro.props.title+' from Top Nomads. Explore travel planning, trip options and concierge support across Africa and beyond.'}=Astro.props
 const links=[['Journeys','/#journeys'],['Campaigns','/campaigns'],['About','/#about'],['Blog','/blog']]
+const regions=[['Africa','/campaigns?region=africa'],['China & Asia','/campaigns?region=asia'],['Worldwide Bespoke','/plan?dest=Worldwide%20bespoke%20request']]
 const more=[['Travel services','/services'],['Academy','/academy'],['FAQ','/#faq']]
 const schema={'@context':'https://schema.org','@type':'TravelAgency',name:'Top Nomads',legalName:'Top Nomads Ltd',url:Astro.site,identifier:'RC 8835619',address:'47 Danaturu Crescent, Garki Mall',telephone:SITE_CONTACT.phone,email:SITE_CONTACT.email,sameAs:SITE_SOCIALS.map(s=>s.href)}
 ---
@@ -14,29 +15,34 @@ const schema={'@context':'https://schema.org','@type':'TravelAgency',name:'Top N
 <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/><link rel="icon" href="/gpt_mark_color.png"/>
 <link rel="preload" href="/gpt_raleway_variable.woff2" as="font" type="font/woff2" crossorigin/>
 <script type="application/ld+json" set:html={JSON.stringify(schema)}/>
-</head><body class:list={{home}} data-rates={JSON.stringify(rates)}>
+</head><body class:list={{home}} data-ga={process.env.NEXT_PUBLIC_GA_ID} data-rates={JSON.stringify(rates)}>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap flex items-center justify-between">
 <a class="logo" href="/" aria-label="Top Nomads home"><img src="/gpt_logo_h_color.png" alt="Top Nomads" width="148" height="56"/></a>
-<nav class="desktop flex gap-9">{links.map(([label,url])=><a href={url}>{label}</a>)}<a href="/academy">Academy</a></nav>
+<nav class="desktop flex items-center gap-5"><details class="regions"><summary>Destinations</summary><div>{regions.map(([label,url])=><a href={url}>{label}</a>)}</div></details>{links.map(([label,url])=><a href={url}>{label}</a>)}<a href="/academy">Academy</a></nav>
 <div class="flex items-center gap-5">
 <select aria-label="Display currency" class="currency">{Object.keys(rates).map(r=><option>{r}</option>)}</select>
 <a href="/plan" class="btn headcta">Plan My Trip</a>
 <button class="menu" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><i></i><i></i></button>
 </div></div></header>
 <dialog id="drawer"><div class="flex justify-between items-center"><a href="/">Top Nomads</a><button class="close" aria-label="Close menu">×</button></div>
-<nav>{[['Home','/'],...links,...more].map(([label,url])=><a href={url}>{label}</a>)}</nav><a href="/plan" class="btn">Plan My Trip</a></dialog>
+<nav>{[['Home','/'],...regions,...links,...more].map(([label,url])=><a href={url}>{label}</a>)}</nav><a href="/plan" class="btn">Plan My Trip</a></dialog>
 <main id="main"><slot/></main>
 {Astro.url.pathname.replaceAll('/','')!=='plan' && <section class="invitation"><div class="wrap"><p class="tag">Your next journey</p><h2>Where are we going?</h2><a class="btn light" href="/plan">Plan My Trip</a></div></section>}
+<aside id="consent" hidden aria-label="Optional analytics"><strong>Your privacy</strong><p>May we use Google Analytics and Microsoft Clarity to measure visits and record masked interactions? You can change your choice in the footer.</p><a href="/privacy">Privacy Policy</a><div><button data-choice="no">Decline</button><button data-choice="yes">Accept</button></div></aside>
+<script src="../analytics.ts"></script>
 <footer><div class="wrap"><div class="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
 <div><a href="/" class="logo"><img src="/gpt_logo_h_color.png" alt="Top Nomads home" width="150" height="56"/></a>
 <p>Top Nomads Ltd · RC 8835619<br/>47 Danaturu Crescent, Garki Mall</p>
 <a href="mailto:info@topnomads.club">{SITE_CONTACT.email}</a><a href="tel:+2349124868201">{SITE_CONTACT.phone}</a></div>
-<div><b>Explore</b>{[...links,...more].map(([label,url])=><a href={url}>{label}</a>)}</div>
+<div><b>Explore</b>{[...regions,...links,...more].map(([label,url])=><a href={url}>{label}</a>)}</div>
 <div><b>Follow</b>{SITE_SOCIALS.map(s=><a href={s.href}>{s.name}</a>)}</div>
-<div><b>Information</b><a href="/privacy">Privacy Policy</a><a href="/terms">Terms & Conditions</a><a href="/refund">Cancellation/Refund Policy</a><a href="/">Home</a></div></div>
-<div class="footline">© {new Date().getFullYear()} Top Nomads Ltd <a href="#main">Back to top ↑</a></div></div></footer>
+<div><b>Information</b><button id="privacySettings">Cookie settings</button><a href="/privacy">Privacy Policy</a><a href="/terms">Terms & Conditions</a><a href="/refund">Cancellation/Refund Policy</a><a href="/">Home</a></div></div>
+<div class="footline">© {new Date().getFullYear()} Top Nomads Ltd <a href="#main">Back to top</a></div></div></footer>
 <script>
+const regions=document.querySelector<HTMLDetailsElement>('.regions')!
+document.addEventListener('click',e=>{if(!regions.contains(e.target as Node))regions.open=false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&regions.open){regions.open=false;regions.querySelector('summary')!.focus()}})
 const head=document.querySelector('header')!
 function pin(){head.classList.toggle('pinned',scrollY>30)}
 pin();addEventListener('scroll',pin,{passive:true})
@@ -59,12 +65,4 @@ document.dispatchEvent(new Event('currencychange'))
 }
 currency.onchange=()=>{try{localStorage.setItem('tnCurrency',currency.value)}catch{}paint()}
 paint()
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- import('gsap').then(({gsap})=>{
- const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
- if(entry.isIntersecting){io.unobserve(entry.target);gsap.from(entry.target,{y:20,opacity:0,duration:.75,ease:'power2.out',clearProps:'all'})}
- }))
- document.querySelectorAll('[data-reveal]').forEach(el=>io.observe(el))
- })
-}
 </script></body></html>

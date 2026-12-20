@@ -3,8 +3,8 @@ import {trips} from '../data/travel'
 import Price from './Price.astro'
 ---
 <div class="cards grid gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-{trips.map(t=><article>
-<a href={'/campaigns/'+t.slug} class="block"><figure><img loading="lazy" src={t.art} alt=""/></figure>
+{trips.map(t=><article data-price={t.price} data-name={t.title} data-trip={t.slug}>
+<a href={'/campaigns/'+t.slug} class="block"><figure><img loading="lazy" src={t.art} srcset={t.art.replace('.webp','-720.webp')+' 720w, '+t.art+' 1600w'} sizes="(max-width: 767px) 92vw, (max-width: 1024px) 45vw, 30vw" width="1600" height="900" alt={t.heading+" · "+t.title}/></figure>
 <p class="meta">{t.date} · {t.duration}</p><h3>{t.title}</h3></a>
 <p>{t.slug==='china'?'Service fee from ':''}<Price amount={t.price}/>{t.slug==='china'?' · Embassy fees extra':' · Per person sharing'}</p>
 <a class="textlink" href={'/plan?trip='+t.slug}>Enquire about this trip</a></article>)}
