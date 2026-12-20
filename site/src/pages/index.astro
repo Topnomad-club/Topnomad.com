@@ -1,67 +1,19 @@
 ---
 import Shell from '../components/Shell.astro'
-import Price from '../components/Price.astro'
 import Campaigns from '../components/Campaigns.astro'
-import Stories from '../components/Stories.astro'
-import {journeys,tiers} from '../data/travel'
-const stages=[
-['Before','Start with what you know.','Tell us where you’re going, who’s coming and what a good day feels like. We research the route, prepare visa applications and find a stay that fits.','before_home_desktop'],
-['Between','We handle the connections.','Flights, drivers, transfers. We leave room between them and coordinate changes with the people meeting you.','between_flight_desktop'],
-['There','You travel at your pace.','Choose a guide, an unplanned morning or both. Your concierge stays within reach if something changes.','step_03_support_desktop']]
-const faq=[
-['Can I start without dates?','Yes. A rough season, a special occasion or a destination is enough. We can work out the timing together.'],
-['Can you help with a visa?','We help you prepare the paperwork and understand the process. The relevant authorities decide on timing and approval.'],
-['What if my family needs a slower pace?','Tell us about rest days, shorter drives or step-free access. We’ll check what’s available and agree the pace with you before booking.'],
-['Can you arrange travel for a delegation?','Yes. We coordinate arrivals, hotels, meeting transfers and departures with your group lead.'],
-['What if my plans change?','Contact your concierge. We check availability and supplier terms, then explain any costs before you choose how to proceed.']]
+import {journeys} from '../data/travel'
+const promises=[['One coordinator, 24/7 in-country','One accountable human, not a ticket queue.'],['Written contingency plan before travel','What happens if a flight, visa, driver or weather disrupts your plans.'],['Visa and passport pre-check','Reviewed against the passport(s) you are actually travelling with.'],['No forced group activities','No surprise changes without your consent.'],['Quote in 24–72 hours','Clear inclusions, clear currency, clear next step.']]
+const faq=[['Do I need to enter passport numbers?','No. Country and type first. Documents after your coordinator confirms scope.'],['Can you handle more than one passport?','Yes. Add every passport a traveller may use.'],['How fast do you reply?','Within 24 hours. Your quote arrives in 24–72 hours.'],['Can you handle more than one destination?','Yes, up to three countries per enquiry.'],['What about worldwide travel?','Africa and China are specialist lanes. Worldwide bespoke requests are reviewed case by case.']]
 ---
-<Shell home title="Private travel concierge">
-<section class="hero">
-<picture><source media="(max-width:650px)" sizes="100vw" srcset="/gpt_hero_environment_mobile-720.webp 720w, /gpt_hero_environment_mobile.webp 1122w"/><img class="scene" fetchpriority="high" src="/gpt_hero_environment.webp" alt="Sunset over a coastal terrace and the sea"/></picture>
-<div class="wrap intro">
-<div class="tag">African roots <i></i> Global routes</div>
-<h1>More being there.<br/>Less getting there.</h1>
-<p>Specialists in Africa and China. Bespoke journeys worldwide. From visas to the ride home, your concierge handles the details.</p>
-<a class="btn light" href="/plan">Plan My Trip</a>
-</div>
-<div class="wrap herobase">
-<a href="#about" class="tag">Scroll to explore</a>
-<div class="slides flex items-center gap-4">
-<span id="count" aria-live="polite">01</span><div class="track"><i></i></div>03
-<button aria-label="Previous photograph"><svg width="22" height="22" class="mx-auto" aria-hidden="true"><path d="M15 4L8 11l7 7" stroke="currentColor" fill="none"/></svg></button><button aria-label="Next photograph"><svg width="22" height="22" class="mx-auto" aria-hidden="true"><path d="M7 4l7 7-7 7" stroke="currentColor" fill="none"/></svg></button></div></div>
-</section>
-<section id="about" class="wrap blockpad">
-<div class="split" data-reveal><div><p class="tag">About Top Nomads</p><h2>Africa is where our network runs deepest.</h2></div>
-<p>Trusted people stay close to every journey. Plans, changes and details handled with local judgement. Support stays within reach while you’re there.</p></div>
-<video controls playsinline preload="none" poster="/africa-3284.webp" aria-label="Watch our travel film about Africa"><source src="/africa-3289.mp4" media="(max-width:700px)" type="video/mp4"/><source src="/africa-3284.mp4" type="video/mp4"/></video>
-</section>
-<section class="sand blockpad"><div class="wrap"><p class="tag">How Top Nomads works</p>
-<div class="grid gap-9 md:grid-cols-3">{stages.map(([name,line,copy,photo],i)=><article data-reveal><h2>0{i+1} / {name}</h2><figure><img loading="lazy" src={'/gpt_'+photo+'.webp'} alt={line}/></figure><h3>{line}</h3><p>{copy}</p></article>)}</div></div></section>
-<section id="journeys" class="wrap blockpad">
-<p class="tag">Ways to travel</p><h2 data-reveal>Journeys built around people.</h2>
-<div class="journeygrid grid gap-4 md:grid-cols-2">{journeys.map(([name,line,img])=><a href={'/plan?interest='+encodeURIComponent(name)}><img src={'/gpt_'+img+'.webp'} loading="lazy" alt={name}/><div><h3>{name}</h3><p>{line}</p></div></a>)}</div>
-</section>
-<section class="dark blockpad"><div class="wrap"><p class="tag">Curated campaigns</p><h2 data-reveal>Some journeys are already taking shape.</h2><Campaigns/></div></section>
-<section class="partners wrap"><p class="tag">In good company</p>
-<strong>FCTA Tourism Department</strong><strong>Pan-African Psychology Union</strong><strong>Overseas Tourism Promotion Ambassador of Liaocheng</strong></section>
-<section class="olive blockpad"><div class="wrap"><p class="tag">Experience tiers</p><h2 data-reveal>Choose your experience.</h2>
-{tiers.map(([name,low,high,hint],i)=><a class="tier" href={'/plan?tier='+i}><h3>{name}</h3><p>{hint}</p><b>{!high&&'Above '}<Price amount={low}/>{high>0&&<> – <Price amount={high}/></>}</b></a>)}
-<p class="note">Prices shown in <span data-code>USD</span> per person; final billing currency confirmed at quote.</p></div></section>
-<section class="wrap blockpad"><p class="tag">The Top Nomads blog</p><h2 data-reveal>Notes from the road.</h2><Stories/></section>
-<section id="faq" class="sand blockpad"><div class="wrap grid gap-12 md:grid-cols-[2fr_3fr]"><h2>Good to know.</h2><div>
-<details><summary>What does a trip cost?</summary><p>Canopy & Coast starts at <Price amount={75.45}/> per person for the entry-level tour. This is the tour price, not a deposit. Campaigns have separate prices. Your bespoke quote lists what’s included.</p></details>
-{faq.map(([q,answer])=><details><summary>{q}</summary><p>{answer}</p></details>)}</div></div></section>
-</Shell>
-<script>
-const photos=['hero_environment','campaign_morocco_cover','package_02_vietnam_cover']
-const desc=['Coastal terrace at sunset','An ornate Moroccan courtyard','Limestone islands in Vietnam']
-let n=0
-const el=document.querySelector<HTMLImageElement>('.scene')!
-document.querySelectorAll<HTMLButtonElement>('.slides button').forEach((btn,i)=>btn.onclick=()=>{
- n=(n+(i?1:2))%3
- document.querySelector('picture source')!.setAttribute('srcset','/gpt_'+photos[n]+(n===0?'_mobile':'')+'.webp')
- el.src='/gpt_'+photos[n]+'.webp'; el.alt=desc[n]
- document.querySelector('#count')!.textContent='0'+(n+1)
- document.querySelector<HTMLElement>('.track i')!.style.width=((n+1)*100/3)+'%'
-})
-</script>
+<Shell title="Top Nomads — Worldwide travel, handled." description="Risk-managed travel concierge specialising in Africa and China. One coordinator, passport pre-check, written contingency and a quote in 24–72 hours.">
+<section class="hero"><b>African roots, global routes.</b><h1>Worldwide travel, handled.</h1><p>We specialise in Africa and China and plan bespoke trips worldwide by request. One coordinator, a written backup plan and a quote in 24–72 hours.</p><a href="/plan" class="btn">Plan My Trip</a><small>No passport numbers needed to start. We reply within 24 hours.</small></section>
+<section id="about" class="section pair"><div><b>Risk-managed travel concierge</b><h2>Travel should feel handled, not managed.</h2><p>Most trips fail in the gaps: the visa that looked fine, the driver who did not show, the hotel that changed the room, the group itinerary that ignored your family. Top Nomads removes the gaps. We plan around your passport, your pace, and your purpose—across Africa, China, and worldwide by request.</p></div><aside><img class="pic" loading="lazy" alt="Airport pickup" src="/gpt_blog_homecoming.webp"/></aside></section>
+<section class="section pair"><h2>What “handled” means here.</h2><div>{promises.map(([title,text])=><div><h3>{title}</h3><p>{text}</p><hr/></div>)}</div></section>
+<section class="section"><h2>African roots, global routes.</h2><div class="cols">{[['Africa','West, East, North, and Southern Africa handled with local networks and in-country coordination.','/campaigns?region=africa'],['China & Asia','Business, sourcing, medical, education, and carefully paced travel with visa and language support.','/campaigns?region=asia'],['Worldwide Bespoke','Outside our specialist lanes, selected requests by review.','/plan?trip=bespoke']].map(([t,p,l])=><div><h3><a href={l}>{t}</a></h3>{p}</div>)}</div></section>
+<section id="journeys" class="section"><h2>Journeys built around people</h2><div class="cols">{journeys.map(([t,p,i])=><article class="story"><img loading="lazy" alt="" src={'/gpt_'+i+'.webp'}/><h3>{t}</h3>{p}</article>)}</div></section>
+<section class="section"><h2>Curated campaigns</h2><Campaigns/></section>
+<section class="section"><h2>Start with what you know. We handle the rest.</h2><div class="cols">{[['Tell us what you know','Destination, dates, travellers, passport(s). No passport numbers.'],['We build the plan','Route, visas, stays, drivers, transfers, contingency.'],['You travel handled','One coordinator reachable in-country. No surprises without consent.']].map(([t,p],i)=><article><b>0{i+1}</b><h3>{t}</h3>{p}</article>)}</div><a class="btn" href="/plan">Start your plan</a></section>
+<section class="dark line"><h2>Proof, not promises.</h2><p>Trusted by the FCTA Tourism Department, the Pan-African Psychology Union, and the Overseas Tourism Promotion Ambassador of Liaocheng.</p>Institutional trust built on handled movement, protocol, and discretion.</section>
+<section class="section"><h2>Top Nomads Academy</h2><p>Practical travel-readiness training for families, teams, and institutional travellers. We train; we do not certify. Assessment and accreditation sit with the relevant national body.</p><a href="/academy">Explore Academy</a></section>
+<section id="faq" class="section"><b>FAQ</b>{faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</section>
+<section class="section"><h2>More being there. Less getting there.</h2><p>Tell us what you know. We will tell you exactly what happens next.</p><a href="/plan" class="btn">Plan My Trip</a></section></Shell>

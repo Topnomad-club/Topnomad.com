@@ -1,19 +1,7 @@
 ---
 import Shell from '../../components/Shell.astro'
-import Price from '../../components/Price.astro'
-import {trips,usd} from '../../data/travel'
-import {CHINA_OFFERS} from '../../data/chinaOffers'
-export function getStaticPaths(){return trips.map(t=>({params:{slug:t.slug},props:{t}}))}
-const {t}=Astro.props, china=t.slug==='china'
+import {routes} from '../../data/routes'
+export function getStaticPaths(){return routes.map(r=>({params:{slug:r.slug},props:{r}}))}
+const {r}=Astro.props
 ---
-<Shell title={t.title} description={t.description}><section class="wrap blockpad">
-<a class="tag" href="/campaigns">Curated campaigns</a>
-<h1>{t.title}</h1><div class="feature grid gap-10 md:grid-cols-2"><img src={t.photo} srcset={t.photo.replace('.webp','-720.webp')+' 720w, '+t.photo+' 1500w'} sizes="(max-width:767px) 92vw, 45vw" alt={t.title+" · "+t.heading}/><div>
-<p class="tag">{t.date} · {t.duration}</p><h2>{t.heading}</h2><p>{t.description}</p>
-{china?<p>Visa service fees only. Embassy fees are extra. The embassy makes all visa decisions. Final billing currency confirmed at quote.</p>:<>
-<h3><Price amount={t.price}/> per person sharing</h3>
-<p>Includes return flights, accommodation, visa assistance and tours. Exact dates and availability are confirmed on request.</p>
-{t.price===usd(6500000)&&<p>Full payment by 31 December 2026. Please review the <a href="/refund">visa refusal policy</a>.</p>}
-<p class="note">Prices shown in <span data-code>USD</span> per person; final billing currency confirmed at quote.</p></>}
-<a class="btn" href={'/plan?trip='+t.slug}>Enquire about this trip</a></div></div>
-{china&&CHINA_OFFERS.map(item=><a class="tier" href={'/plan?trip=china&interest='+encodeURIComponent(item.title)}><h3>{item.title}</h3><p>{item.summary}</p><b><Price amount={usd(item.price)}/></b></a>)}</section></Shell>
+<Shell title={r.name+' — '+r.place} description={r.description}><a href="/campaigns">All campaigns</a><div class="pair section"><section><b>{r.place} · {r.days} days</b><h1>{r.name}</h1><p>{r.description}</p><small data-price class="mb-5"></small><a class="btn" href={'/plan?trip='+r.slug}>Enquire about this trip</a></section><aside><img class="pic" src={'/gpt_'+r.img+'.webp'} alt={r.name}/></aside></div><h2>A family trip, priced together.</h2><div class=pair><section><div class=box><b>Example quote — not a live offer</b><h2>2 adults + 2 children</h2><div class=row>Family total<strong><span data-price></span></strong></div><div class=row>Per person equivalent<strong><span data-price></span></strong></div><hr><small>Example figures awaiting operations approval.</small><small><span data-note></span></small></div><h3>Included</h3>Transfers, stays, drivers, a coordinator and 24-hour in-country support.<h3>Separate costs</h3>Visas, insurance, personal spending and optional extras.<h3>What changes the price?</h3>Season, visa complexity, route, hotel tier, shared or private transfers and pace.<h3>Still to confirm</h3>Dates, passport country and type, availability and final itinerary.</section><aside><div class=dark><b>Airport pickup　 /　 Example flow</b><h2>Where do we meet?</h2><svg viewBox="0 0 320 80"><path d="M25 21H288" stroke="#dfc390" stroke-dasharray="5 4"/><circle cx="25" cy="21" r="15" fill="#eddbb6"/><text x="25" y="26" text-anchor="middle">1</text><text x="25" y="64" text-anchor="middle" fill="white" font-size="13">Arrivals</text><circle cx="155" cy="21" r="15" fill="#eddbb6"/><text x="155" y="26" text-anchor="middle">2</text><text x="155" y="64" text-anchor="middle" fill="white" font-size="13">Meeting point</text><circle cx="288" cy="21" r="15" fill="#eddbb6"/><text x="288" y="26" text-anchor="middle">3</text><text x="288" y="64" text-anchor="middle" fill="white" font-size="13">Driver</text></svg>Before landing, you receive a meeting point and a coordinator’s number. If your flight changes, the coordinator reconfirms pickup with you.</div><div class=line><a class="btn" href={'/plan?trip='+r.slug}>Request your real quote</a></div><h3>What happens after you press send</h3><ol><li>Send your enquiry without passport numbers.</li><li>A coordinator replies within 24 hours.</li><li>We pre-check your passport and visa needs and confirm scope.</li><li>Within 24–72 hours of your enquiry, we share a written plan, contingency and quote.</li><li>Make revisions before paying a deposit.</li></ol></aside></div></Shell>

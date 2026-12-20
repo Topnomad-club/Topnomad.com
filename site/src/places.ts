@@ -1,20 +1,20 @@
 const codes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ')
 const names=new Intl.DisplayNames('en',{type:'region'})
 export const countries=codes.map(code=>({country:names.of(code)!,code,city:''})).sort((a,b)=>a.country.localeCompare(b.country,'en'))
-const cities='NG Abuja,Lagos,Port Harcourt,Kano,Ibadan,Enugu,Benin City,Calabar,Uyo,Asaba,Owerri|BJ Cotonou|GH Accra,Kumasi|KE Nairobi,Mombasa|ZA Johannesburg,Cape Town,Durban|GB London,Manchester,Birmingham|US New York,Atlanta,Chicago,Washington,Los Angeles,Houston,Miami,Dallas,San Francisco|CA Toronto,Vancouver,Montreal,Calgary|AE Dubai,Abu Dhabi|QA Doha|FR Paris|DE Frankfurt,Berlin|NL Amsterdam|CN Beijing,Shanghai,Guangzhou,Shenzhen,Liaocheng,Jinan|TH Bangkok,Phuket|VN Hanoi,Ho Chi Minh City|KH Phnom Penh,Siem Reap|MY Kuala Lumpur|SG Singapore|TZ Zanzibar,Dar es Salaam|EG Cairo,Giza|MA Marrakech,Casablanca|MX Cancún,Cabo San Lucas|TR Istanbul,Ankara|IN Delhi,Mumbai|JP Tokyo|AU Sydney,Melbourne|ES Madrid,Barcelona|IT Rome,Milan|RW Kigali|ET Addis Ababa|SN Dakar|UG Kampala|PT Lisbon|SA Riyadh,Jeddah|IE Dublin|ID Jakarta|CH Zurich|BR São Paulo|CI Abidjan'.split('|').flatMap(s=>s.slice(3).split(',').map(city=>({...countries.find(c=>c.code===s.slice(0,2))!,city})))
+const cities='NG Abuja,Lagos,Port Harcourt,Kano,Ibadan,Enugu,Benin City,Calabar,Uyo,Asaba,Owerri|BJ Cotonou|GH Accra,Kumasi|KE Nairobi,Mombasa|ZA Johannesburg,Cape Town,Durban|GB London,Manchester,Birmingham|US New York,Atlanta,Chicago,Washington,Los Angeles,Houston,Miami,Dallas,San Francisco|CA Toronto,Vancouver,Montreal,Calgary|AE Dubai,Abu Dhabi|QA Doha|FR Paris|DE Frankfurt,Berlin|NL Amsterdam|CN Beijing,Shanghai,Guangzhou,Shenzhen,Liaocheng,Jinan|TH Bangkok,Phuket|VN Hanoi,Ho Chi Minh City|KH Phnom Penh,Siem Reap|MY Kuala Lumpur|SG Singapore|TZ Zanzibar,Stone Town,Dar es Salaam|EG Cairo,Giza|MA Marrakech,Casablanca,Fez|MX Cancún,Cabo San Lucas|TR Istanbul,Ankara|IN Delhi,Mumbai|JP Tokyo|AU Sydney,Melbourne|ES Madrid,Barcelona|IT Rome,Milan|RW Kigali|ET Addis Ababa,Lalibela|SN Dakar|UG Kampala|PT Lisbon|SA Riyadh,Jeddah|IE Dublin|ID Jakarta|CH Zurich|BR São Paulo|CI Abidjan'.split('|').flatMap(s=>s.slice(3).split(',').map(city=>({...countries.find(c=>c.code===s.slice(0,2))!,city})))
 export const undecided='Still deciding / Help me choose'
 const places=[...countries,...cities].sort((a,b)=>(a.city||a.country).localeCompare(b.city||b.country,'en'))
 export type Place={country:string,city?:string}
 export const display=(p:Place)=>[p.city,p.country].filter(Boolean).join(', ')
 const normalize=(v:string)=>v.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 export function combo(host:HTMLElement,label:string,name:string,initial:Place,passport=false,allowUnknown=false){
- const priority=['NG','CN','GH','KE','ZA','TZ','EG','MA','RW','BJ']
+ const priority=['NG','BJ','ET','GH','KE','ZA','TZ','EG','MA','RW','CN']
  const ordered=name.startsWith('destination')?[...priority.map(code=>countries.find(p=>p.code===code)!),...places.filter(p=>p.city||!priority.includes(p.code))]:places
- const items=passport?countries:allowUnknown?[...[undecided,'Worldwide bespoke request'].map(country=>({country,code:'',city:''})),...ordered]:ordered
+ const items=passport?countries:allowUnknown?[...[undecided,'Worldwide bespoke request (reviewed case by case)'].map(country=>({country,code:'',city:''})),...ordered]:ordered
  const caption=document.createElement('label'), input=document.createElement('input'),list=document.createElement('div')
  const id='list-'+name
  caption.htmlFor=name;caption.textContent=label
- input.id=input.name=name;input.autocomplete='off';input.required=true;input.placeholder=passport?'Choose issuing country':'Choose a city or country'
+ input.id=input.name=name;input.autocomplete='off';input.required=true;input.placeholder=passport?'Search countries':'City or country'
  input.role='combobox';input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls',id)
  list.id=id;list.role='listbox';list.setAttribute('aria-label',label);list.className='options';list.hidden=true
  host.append(caption,input,list)
@@ -32,6 +32,7 @@ export function combo(host:HTMLElement,label:string,name:string,initial:Place,pa
  active=-1;input.removeAttribute('aria-activedescendant')
  list.replaceChildren(...results.map((p,i)=>{
  const o=document.createElement('div');o.id=id+'-'+i;o.role='option';o.textContent=display(p)+(p.code?' · '+p.code:'')
+ if(!query&&name.startsWith('destination')&&['NG','CN','AF'].includes(p.code)&&!p.city){const title=document.createElement('strong');title.textContent=p.code==='NG'?'Africa specialists':p.code==='CN'?'China & Asia specialists':'Other destinations · worldwide review';o.prepend(title)}
  o.onmousedown=e=>e.preventDefault();o.onclick=()=>choose(i);return o
  }))
  if(!results.length)list.textContent='No match. Try the country name.'
@@ -54,3 +55,4 @@ export function combo(host:HTMLElement,label:string,name:string,initial:Place,pa
  }
  return ()=>{const p=find();return {country:p?.country||'',...p?.city?{city:p.city}:{}}}
 }
+

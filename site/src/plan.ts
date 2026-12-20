@@ -1,235 +1,180 @@
-import {SITE_CONTACT} from './data/siteContact'
-import {combo,countries,display,undecided,type Place} from './places'
-import {tours} from './data/tours'
-import {track,sourceLine} from './analytics'
-const form=document.querySelector<HTMLFormElement>('#plan')!
-const get=(id:string)=>document.getElementById(id)!
-const field=(name:string)=>form.elements.namedItem(name) as HTMLInputElement
-const select=(name:string)=>form.elements.namedItem(name) as HTMLSelectElement
-const panes=[...form.querySelectorAll<HTMLFieldSetElement>('form > fieldset')]
-const params=new URLSearchParams(location.search)
-const slug=params.get('trip')||params.get('campaign')||''
-const initialTier=params.get('tier')||''
-const interest=(params.get('interest')||'').slice(0,170)
-const dest=params.getAll('dest').join(', ').slice(0,90)
-const key='tn:concierge:v2:'+JSON.stringify([slug,interest,dest,initialTier])
-const labels:Record<string,string>={trip:'Selected trip',destinations:'Destinations',leavingFrom:'Leaving from',timing:'Travel dates',travelFlexibility:'Date flexibility',travelStartDate:'Start date',travelEndDate:'End date',travellers:'Number of travellers',passports:'Passports',profile:'Traveller profile',tier:'Experience tier',stay:'Stay preference',splitDetails:'Stay split',support:'Services',interest:'Interests',notes:'Comfort preferences',fullname:'Full name',email:'Email',contact:'Preferred contact',phone:'Phone'}
-let step=0,message=''
-const types={ordinary:'Ordinary/Standard',official:'Official/Service',diplomatic:'Diplomatic',emergency:'Emergency/Travel Document',other:'Other'}
-type Passport={country:string,type:keyof typeof types|''}
-const origin=combo(get('origin'),'Leaving from (required)','leavingFrom', {country:''})
-let stops:Array<()=>Place>=[],docs:Array<()=>Passport>=[]
-function group(pass:boolean,items:any[]){
- const root=get(pass?'passports':'destinations')
- root.replaceChildren()
- if(pass)docs=[];else stops=[]
- items.forEach((p,i)=>{
- const row=document.createElement('div'),left=document.createElement('div')
- root.append(row);row.append(left)
- const read=combo(left,pass?'Passport Country '+(i+1):'Destination '+(i+1),(pass?'country':'destination')+i,p,pass,!pass&&!i&&items.length===1)
+import {combo,display} from './places'
+import {track,submit,enabled} from './analytics'
+const $=(id:string)=>document.getElementById(id)!
+const f=$('plan') as HTMLFormElement
+const field=(n:string)=>f.elements.namedItem(n) as HTMLInputElement
+const val=(n:string)=>field(n).value.trim()
+const label=(n:string)=>(field(n) as unknown as HTMLSelectElement).selectedOptions[0]?.textContent||''
+const types=['Ordinary / Standard','Official / Service','Diplomatic','Emergency / Travel Document','Other']
+const key='tn:staging-trip-v1'
+const old=JSON.parse(sessionStorage.getItem(key)||'{}')
+const q=new URLSearchParams(location.search).get('trip')
+const names=['travellers','trip','timing','start','end','stay','split','comfort','notes','fullname','email','phone']
+let step=old.step||0,id=old.id||crypto.randomUUID().slice(0,8),lastField='',saved=false,busy=false
+const clock=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
+function dates(){
+ const mode=val('timing'),month=mode==='month'
+ $('dates').hidden=!mode||mode==='undecided'
+ $('fromLabel').textContent=month?'Earliest month':'Start date'
+ $('toLabel').textContent=month?'Latest month (optional)':'End date'
+ for(const name of ['start','end']){
+ const input=field(name);input.type=month?'month':'date';input.min=clock().slice(0,month?7:10)
+ }
+ if(val('start'))field('end').min=val('start')
+}
+for(const n of names){if(n==='start')dates();if(old.values?.[n]!=null)field(n).value=old.values[n]}
+field('permission').checked=!!old.consent
+const origin=combo($('origin'),'Leaving from','leavingFrom',old.origin||{})
+let stops=old.stops||[{}],docs=old.passports||[{}]
+let readStops=[],readDocs=[]
+function record(event,props={}){track('plan_'+event,{step_number:step+1,...props})}
+function draw(){
+ for(const [group,items,pass] of [[$('destinations'),stops,false],[$('passports'),docs,true]] as const){
+ group.replaceChildren()
+ const readers=items.map((item,i)=>{
+ const host=document.createElement('div');group.append(host)
+ if(pass){const title=document.createElement('h3');title.textContent='Passport '+(i+1)+(i?'':' (Lead traveller)');host.append(title)}
+ const area=document.createElement('div');area.className='combo';host.append(area)
+ const read=combo(area,pass?'Passport Country':'Destination '+(i+1),(pass?'country':'destination')+i,item,pass,!pass&&!i)
  if(pass){
- row.className='pair'
- const label=document.createElement('label'),sel=document.createElement('select')
- label.textContent='Passport Type '+(i+1);sel.name='passport'+i;sel.required=true
- sel.add(new Option('Choose passport type',''))
- for(const [key,v] of Object.entries(types))sel.add(new Option(v,key))
- sel.value=p.type||'';label.append(sel);row.append(label)
- docs.push(()=>({country:read().country,type:sel.value as Passport['type']}))
- }else stops.push(read)
+ const l=document.createElement('label');l.textContent='Passport Type'
+ const s=document.createElement('select');s.name='passport'+i;s.required=true;s.add(new Option('Choose passport type',''));types.forEach(t=>s.add(new Option(t,t)));s.value=item.type||'';l.append(s);host.append(l)
+ }
  if(items.length>1){
- const button=document.createElement('button');button.type='button';button.textContent='Remove '+(pass?'passport ':'destination ')+(i+1)
- button.onclick=()=>{group(pass,(pass?docs:stops).map(f=>f()).filter((_,j)=>i!==j));update();get(pass?'addPassport':'addStop').focus({preventScroll:true})}
- root.append(button)
+ const b=document.createElement('button');b.type='button';b.className='link';b.textContent='Remove '+(pass?'passport ':'destination ')+(i+1)
+ b.onclick=()=>{sync();(pass?docs:stops).splice(i,1);record((pass?'passport':'destination')+'_remove');draw();update();$(pass?'addPassport':'addStop').focus()};host.append(b)
  }
+ return read
  })
-}
-const blank={country:''}
-function appendRow(pass:boolean){
- const items=(pass?docs:stops).map(f=>f())
- if(!pass&&items.length>=3)return
- group(pass,[...items,blank]);update();field((pass?'country':'destination')+items.length).focus()
-}
-get('addPassport').onclick=()=>appendRow(true)
-get('addStop').onclick=()=>appendRow(false)
-form.querySelectorAll<HTMLButtonElement>('.counter button').forEach((b,i)=>b.onclick=()=>{const t=field('travellers');i?t.stepUp():t.stepDown();update()})
-const flex=()=>field('travelFlexibility').value
-const start=field('travelStartDate'),end=field('travelEndDate')
-function dateMode(){
- const monthly=flex()==='month'||flex()==='flexible'
- const hide=get('dates').hidden=!flex()||flex()==='still_deciding'
- const now=new Date(),today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
- for(const [i,d] of [start,end].entries()){
- d.type=monthly?'month':'date';d.disabled=hide;d.required=!hide&&(!i||!monthly)
- d.previousElementSibling!.textContent=monthly?(i?'Through month (optional)':'Starting month'):(i?'End date':'Start date')
- d.min=today.slice(0,monthly?7:10)
+ if(pass)readDocs=readers;else readStops=readers
  }
- if(start.value>start.min)end.min=start.value
+ $('addStop').hidden=stops.length>=3;$('addPassport').hidden=docs.length>=4
+}
+function sync(){
+ stops=readStops.map(fn=>fn())
+ docs=readDocs.map((fn,i)=>({...fn(),type:val('passport'+i)}))
+}
+function route(){
+ const list=(field('trip') as unknown as HTMLSelectElement).selectedOptions[0]?.dataset.stops
+ stops=list?list.split('|').map(country=>({country})):val('trip')==='help'?[{country:'Still deciding / Help me choose'}]:[{}]
+ draw()
+}
+if(q&&q!==old.values?.trip&&Array.from(f.querySelectorAll('[name=trip] option')).some((e:HTMLOptionElement)=>e.value===q)){
+ field('trip').value=q;step=0;id=crypto.randomUUID().slice(0,8);field('permission').checked=false;route()
+}else draw()
+for(const pass of [true,false])$(pass?'addPassport':'addStop').onclick=()=>{
+ sync();const list=pass?docs:stops;if(list.length>=(pass?4:3))return
+ list.push({});draw();record((pass?'passport':'destination')+'_add');update();$((pass?'country':'destination')+(list.length-1)).focus()
 }
 function timing(){
- if(get('dates').hidden)return flex()?'Still deciding':''
- const month=flex()!=='exact'
- const dates=[start.value,end.value].filter(Boolean).map(s=>new Date(s+(month?'-01':'')+'T12:00').toLocaleDateString('en-GB',{day:month?undefined:'numeric',month:month?'long':'short',year:'numeric'}))
- return dates.length?dates.join(' – ')+(month?' ('+(flex()==='month'?'approximate':'flexible')+')':''):''
+ if(!val('timing')||val('timing')==='undecided')return 'Still deciding'
+ const month=val('timing')==='month'
+ const fmt=(s:string)=>s?new Date(s+(month?'-01':'')+'T12:00').toLocaleDateString('en-GB',{day:month?undefined:'numeric',month:month?'long':'short',year:'numeric'}):''
+ return [fmt(val('start')),fmt(val('end'))].filter(Boolean).join(' – ')+' · Flexibility: '+label('timing')
 }
-function chooseTrip(){
- const codes=select('trip').selectedOptions[0]?.dataset.codes
- group(false,codes?codes.split(' ').map(c=>countries.find(p=>p.code===c)):[{country:field('trip').value==='help'?undecided:''}])
-}
-function state(){
- const answers=new FormData(form)
- return {step,answers:Object.fromEntries([...new Set(answers.keys())].map(k=>[k,answers.getAll(k)])),selectedTrip:field('trip').value,travellers:Number(field('travellers').value),destinations:stops.map(f=>f()),passports:docs.map(f=>f()),leavingFrom:origin(),travelFlexibility:flex(),...(flex()==='exact'?{travelStartDate:start.value,travelEndDate:end.value}:!start.disabled?{travelMonthRange:[start.value,end.value].filter(Boolean).join('/')}:{} )}
-}
-function restore(){
- group(true,[blank])
- if([...select('trip').options].some(o=>o.value===slug))field('trip').value=slug
- chooseTrip()
- if(dest&&!slug)field('destination0').value=dest
- field('interest').value=interest
- if(['0','1','2'].includes(initialTier))field('tier').value=initialTier
- try{
- const saved=JSON.parse(sessionStorage.getItem(key)||'null')
- if(!saved||!saved.answers)return
- group(true,saved.passports);group(false,saved.destinations.slice(0,3))
- field('travelFlexibility').value=saved.travelFlexibility;dateMode()
- for(const input of form.querySelectorAll<HTMLInputElement>('input,select,textarea')){
- const list=saved.answers[input.name]||[]
- if(input.type==='checkbox')input.checked=list.includes(input.value)
- else input.value=list[0]||''
- }
- step=[0,1,2,3].includes(saved.step)?saved.step:0
- for(let i=0;i<step;i++)if(!validate(i,false)){step=i;break}
- document.dispatchEvent(new Event('restored'));track('plan_draft_restored')
- }catch{get('draft').textContent='Draft storage is unavailable in this browser.'}
-}
-let timer=0
-function save(){
- try{sessionStorage.setItem(key,JSON.stringify(state()));clearTimeout(timer);timer=window.setTimeout(()=>track('plan_draft_saved'),800)}
- catch{get('draft').textContent='Draft storage is unavailable in this browser.'}
+function blocks(){
+ return ['Selected trip: '+(val('trip')?label('trip'):'Still deciding')+'\nDestinations: '+stops.map(display).join('; ')+'\nLeaving from: '+display(origin()),
+ 'Travellers: '+val('travellers')+'\nPassports: '+docs.map(p=>[p.country,p.type].filter(Boolean).join(' — ')).join('; ')+'\nTiming: '+timing(),
+ 'Accommodation: '+val('stay')+(!$('hybrid').hidden&&val('split')?' · Hybrid split: '+val('split'):'')+'\nPreferred comfort: '+val('comfort')+'\nNotes: '+(val('notes')||'None')]
 }
 function update(){
- dateMode()
- get('split').hidden=field('splitDetails').disabled=field('stay').value!=='mix'
- if(field('splitDetails').disabled)field('splitDetails').value=''
- get('addStop').hidden=stops.length>=3||[undecided,'Worldwide bespoke request'].includes(stops[0]().country)
- get('dateHint').textContent=timing()||'Choose exact dates or a month. You can also decide later.'
- const opt=select('trip').selectedOptions[0],tour=tours.find(t=>t[0]===opt.value)
- get('tripInfo').textContent=tour?tour[4]:opt.dataset.codes?'We’ve added the countries for this trip. You can adjust your stops below.':opt.value==='help'?'Choose a destination later with your concierge.':'Start from scratch or choose a tour to fill in your stops.'
- const link=get('tourRead') as HTMLAnchorElement
- link.href=tour?'/campaigns#'+opt.value:opt.dataset.codes?'/campaigns/'+opt.value:'/campaigns#tours'
- link.textContent=opt.dataset.codes?'Read about this trip':'Read about these tours'
- paint();save()
+ sync();dates()
+ $('hybrid').hidden=!val('stay').startsWith('Hybrid')
+ const link=$('tourRead') as HTMLAnchorElement
+ link.href=(field('trip') as unknown as HTMLSelectElement).selectedOptions[0]?.dataset.stops?'/campaigns/'+val('trip'):'/campaigns'
+ link.textContent=link.href.endsWith('/campaigns')?'Read about these tours':'Read about this trip'
+ $('summary').textContent=blocks().join('\n\n')
+ sessionStorage.setItem(key,JSON.stringify({step,id,origin:origin(),stops,passports:docs,values:Object.fromEntries(names.map(n=>[n,field(n).value])),consent:field('permission').checked}))
 }
-function rows(el:HTMLElement,keys:string[]){
- el.replaceChildren()
- const s=state()
- const v:Record<string,string>={...Object.fromEntries(Object.entries(s.answers).map(([k,v])=>[k,v.join(', ').trim()])),trip:select('trip').selectedOptions[0].text+(s.selectedTrip?' ('+s.selectedTrip+')':''),destinations:s.destinations.map(display).filter(Boolean).join('; '),leavingFrom:display(s.leavingFrom),timing:timing(),passports:s.passports.map(p=>[p.country,p.type&&types[p.type]].filter(Boolean).join(' — ')).filter(Boolean).join('; '),stay:select('stay').selectedOptions[0].text,tier:field('tier').value?select('tier').selectedOptions[0].text:''}
- const result:string[]=[]
- for(const k of keys){
- if(['travelFlexibility','travelStartDate','travelEndDate'].includes(k))continue
- const val=v[k]
- if(!val&&(el.id==='review'||k==='splitDetails'))continue
- const dt=document.createElement('dt'),dd=document.createElement('dd')
- dt.textContent=labels[k];dd.textContent=val||'To be decided'
- el.append(dt,dd);result.push(labels[k]+': '+val)
- }
- return result
-}
-
-function paint(){
- const code=document.querySelector<HTMLSelectElement>('.currency')!.value
- const rate=JSON.parse(document.body.dataset.rates!)[code]
- const fmt=(amount:string)=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(amount)*rate)
- for(const o of select('tier').querySelectorAll<HTMLOptionElement>('[data-low]')){
- const {low,high,name}=o.dataset
- o.text=name+' · '+(high==='0'?'Above '+fmt(low!):fmt(low!)+' – '+fmt(high!))+' '+code
- }
- get('hint').textContent=select('tier').selectedOptions[0]?.dataset.hint||'Per person. Final billing currency confirmed at quote.'
- rows(get('summary'),['trip','destinations','leavingFrom','timing','travellers','passports','tier','stay','splitDetails'])
+function show(focus=true){
+ $('errors').textContent='';lastField=''
+ f.querySelectorAll<HTMLElement>('[data-step]').forEach((s,i)=>s.hidden=i!==step)
+ $('step').textContent='Step '+(step+1)+' of 4';document.querySelector('progress')!.value=step+1
+ $('next').hidden=step===3;$('back').hidden=!step;$('send').hidden=step!==3
+ $('next').textContent=step===2?'Review trip →':'Continue →'
+ update()
  if(step===3){
- message=['Hello Top Nomads, please help me plan this journey.',...rows(get('review'),Object.keys(labels)),sourceLine(),'You may contact me about this request.'].join('\n')
+ $('review').replaceChildren()
+ blocks().forEach((text,i)=>{
+ const title=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('button')
+ title.textContent=['Journey','Travellers, passports & timing','Comfort'][i];p.className='stats';p.textContent=text;b.type='button';b.textContent='Edit step '+(i+1);b.onclick=()=>{step=i;show()};$('review').append(title,p,b)
+ })
  }
+ if(focus){f.querySelector<HTMLElement>('section:not([hidden]) h1')!.focus({preventScroll:true});window.scrollTo(0,0)}
+ record('step_view',{step_name:['Journey','Passports and timing','Comfort','Review'][step]})
 }
-function validate(index:number,show=true){
- const errors:string[]=[]
- let first:HTMLInputElement|undefined
- for(const input of panes[index].querySelectorAll<HTMLInputElement>('input,select,textarea')){
- let error=''
- if(input.name==='phone')input.required=field('contact').value!=='Email'
- if(!input.validity.valid||input.required&&!input.value.trim())error='Check '+(labels[input.name]||'contact permission').toLowerCase()+'.'
- if(input.name.startsWith('country')&&!docs[Number(input.name.slice(7))]().country)error='Choose the passport country from the list.'
- if(input.name.startsWith('passport')&&!input.value)error='Select a Passport Type.'
- if(input.name.startsWith('destination')&&!stops[Number(input.name.slice(11))]().country)error='Select destination '+(Number(input.name.slice(11))+1)+' from the list.'
- if(input.name==='leavingFrom'&&!origin().country)error='Select your departure city or country from the list.'
- if(input===start&&start.value&&start.value<start.min)error='Choose a date today or later.'
- if(input===end&&!end.disabled&&end.value&&end.value<start.value)error='The end cannot be before the start.'
- if(input.disabled)continue
- if(input.name==='phone'&&input.value&&input.value.replace(/\D/g,'').length<7)error='Enter a valid phone number.'
- if(error){
- errors.push(error);first??=input
- if(show){track('plan_validation_error',{field_name:input.name,error_reason:error});input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','errors')}
+function error(n,msg){
+ $('errors').textContent=msg
+ const input=field(n);input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','errors');input.focus({preventScroll:true})
+ input.scrollIntoView({block:'center'})
+ const note=document.createElement('small');note.className='err';note.textContent=msg;input.closest('label,.combo')?.before(note)
+ record('validation_error',{field_name:n,reason:'invalid_or_missing'})
+ return false
+}
+function validate(channel){
+ f.querySelectorAll('.err').forEach(e=>e.remove());$('errors').textContent=''
+ if(step===0){
+ if(!val('travellers')||!field('travellers').validity.valid)return error('travellers',+val('travellers')>20?'Enter up to 20 travellers.':'Enter at least 1 traveller.')
+ if(!val('trip'))return error('trip','Choose a trip or select "Help me choose / customise a trip".')
+ if(!origin().country)return error('leavingFrom','Select or enter your departure city/country.')
+ for(let i=0;i<stops.length;i++)if(!stops[i].country)return error('destination'+i,'Choose a destination, or select "Still deciding / Help me choose".')
  }
+ if(step===1){
+ for(let i=0;i<docs.length;i++){
+ if(!docs[i].country)return error('country'+i,'Choose the issuing country for each passport.')
+ if(!docs[i].type)return error('passport'+i,'Choose a passport type for each passport.')
  }
- if(show){get('errors').textContent=errors.join(' ');first?.focus()}
- return !errors.length
-}
-function render(move=true){
- panes.forEach((pane,i)=>pane.hidden=i!==step)
- document.querySelectorAll('.progress li').forEach((li,i)=>li.setAttribute('aria-current',i===step?'step':'false'))
- get('back').hidden=!step;get('next').hidden=step===3
- get('next').textContent=step===2?'Review enquiry':'Continue'
- get('errors').textContent=''
- update()
- document.dispatchEvent(new CustomEvent("planview",{detail:step+1}))
- if(move){
- const heading=panes[step].querySelector('legend')!
- heading.tabIndex=-1;heading.focus({preventScroll:true})
- document.querySelector('.progress')!.scrollIntoView({block:'start',behavior:'instant'})
+ const m=val('timing'),a=val('start'),b=val('end')
+ if(!m)return error('timing','Select a start and end date, or choose "Still deciding".')
+ if(m!=='undecided'){
+ if(!a||!field('start').validity.valid)return error('start',m==='month'?'Choose an approximate month and year.':'Select a start and end date, or choose "Still deciding".')
+ if(!b&&m!=='month')return error('end','Select a start and end date, or choose "Still deciding".')
+ if(b&&b<a)return error('end','End date must be on or after start date.')
+ }}
+ if(step===3){
+ if(!val('fullname'))return error('fullname','Enter your name.')
+ if(!/^\S+@[^@\s]+\.[^@\s]+$/.test(val('email'))||!field('email').validity.valid)return error('email','Enter a valid email address.')
+ if(channel==='whatsapp'&&!/^\+?\d{7,15}$/.test(val('phone').replace(/[ ()-]/g,'')))return error('phone','Enter a valid phone/WhatsApp number for WhatsApp handoff.')
+ if(!field('permission').checked)return error('permission','Please confirm consent to submit.')
  }
+ return true
 }
-select('trip').onchange=()=>{chooseTrip();update()}
-form.oninput=e=>{
- const input=e.target as HTMLElement
- input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')
- get('errors').textContent=''
- if(input===field('travelFlexibility'))start.value=end.value=''
- update()
+let timer
+f.oninput=e=>{
+ const t=e.target as HTMLInputElement
+ t.removeAttribute('aria-invalid');f.querySelectorAll('.err').forEach(e=>e.remove());$('errors').textContent=''
+ if(saved){id=crypto.randomUUID().slice(0,8);saved=false}
+ if(t.name==='timing'){field('start').value='';field('end').value=''}
+ if(t.name==='trip'){sync();route();record('tour_select',{trip_slug:val('trip')})}
+ if(t.name==='stay')record('accommodation_select',{selection_type:t.value.startsWith('Hybrid')?'hybrid':'single'})
+ update();clearTimeout(timer);timer=setTimeout(()=>record('draft_saved'),500)
 }
-form.onsubmit=e=>{e.preventDefault();if(step<3&&validate(step)){track('plan_step_complete',{step_number:step+1});step++;render()}}
-get('back').onclick=()=>{if(step){step--;render()}}
-get('clear').onclick=()=>{
- if(!confirm('Clear this trip draft?'))return
- try{sessionStorage.removeItem(key)}catch{}
- form.reset();step=0;group(true,[blank]);chooseTrip();get('draft').textContent='Draft cleared. New answers will be saved in this tab.';form.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));render(false);sessionStorage.removeItem(key);window.scrollTo(0,0)
-}
-for(const method of ['whatsapp','email']){
- get(method==='email'?'emailLink':'whatsapp').onclick=()=>{
- const p={handoff_method:method}
- track('plan_submit_start',p);track('outbound_click',{channel:method})
+f.onchange=()=>update()
+f.addEventListener('focusin',e=>{const n=(e.target as HTMLInputElement).name;if(n){lastField=n;record('field_focus',{field_name:n})}})
+f.addEventListener('optionsopen',e=>record('dropdown_open',{field_name:(e.target as HTMLInputElement).name}))
+f.addEventListener('pointerdown',e=>{if(e.target instanceof HTMLSelectElement)record('dropdown_open',{field_name:e.target.name})})
+$('back').onclick=()=>{if(step&&!busy){step--;show()}}
+$('clear').onclick=()=>{if(!busy){sessionStorage.removeItem(key);location.replace('/plan')}}
+$('edit').onclick=()=>($('result') as HTMLDialogElement).close()
+f.onsubmit=async e=>{
+ e.preventDefault();if(busy)return
+ const channel=(e.submitter as HTMLButtonElement)?.value||'email'
+ update();if(!validate(channel))return
+ if(step<3){record('step_complete');step++;show();return}
+ const text=['Top Nomads — Trip Enquiry',...blocks(),'Name: '+val('fullname'),'Email: '+val('email'),'WhatsApp/Phone: '+(val('phone')||'Not provided'),'Currency view: '+(localStorage.currency||'USD'),'Source/UTM: '+(sessionStorage.source||'Not shared'),'Draft ID: '+id,'Consent: Yes'].join('\n')
+ const url=channel==='email'?'mailto:info@topnomads.club?subject=Trip%20Enquiry&body='+encodeURIComponent(text):'https://wa.me/2349124868201?text='+encodeURIComponent(text)
+ busy=true;record('submit_start',{handoff:channel});$('errors').textContent='Preparing enquiry…'
  try{
- const body=encodeURIComponent(message)
- if(method==='email')location.href='mailto:'+SITE_CONTACT.email+'?subject=Travel%20enquiry&body='+body
- else{
- const target=window.open('about:blank','_blank')
- if(!target)throw Error()
- target.opener=null;target.location.href=SITE_CONTACT.whatsapp+'?text='+body
- }
- track('plan_submit_success',{...p,status:'draft_open_requested'})
- get('delivery').textContent='Send the draft in your app. If it didn’t open, copy the enquiry below.'
- }catch{track('plan_submit_failed',p);get('delivery').textContent='Unable to open your app. Copy the enquiry instead.'}
- }
+ await submit('plan',{id,name:val('fullname'),email:val('email'),consent:true,stops:stops.map(display),passports:docs,origin:display(origin()),trip:val('trip'),timing:timing(),travellers:Number(val('travellers'))})
+ saved=true;record('step_complete');record('submit_success',{handoff:channel});$('errors').textContent=''
+ $('outcome').textContent=(channel==='email'?'Email':'WhatsApp')+' preview · Test reference saved. No booking, charge or message has been made.'
+ $('result').querySelector('pre')!.textContent=decodeURIComponent(url.split(channel==='email'?'&body=':'?text=')[1])
+ ;($('result') as HTMLDialogElement).showModal()
+ }catch{record('submit_fail',{handoff:channel});$('errors').textContent='We couldn’t save that just now. Your draft is still safe in this browser tab. Please try again.'}
+ finally{busy=false}
 }
-get('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(message);get('delivery').textContent='Copied to clipboard.'}
- catch{get('delivery').textContent='Select the review text to copy it.'}
-}
-const send=document.querySelector<HTMLButtonElement>('#send')
-if(send)send.onclick=async()=>{
- track('plan_submit_start',{handoff_method:'api'});send.disabled=true
- try{const response=await fetch('/api/enquire',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,email:field('email').value})})
- if(!response.ok||!(await response.json()).sent)throw Error()
- track('plan_submit_success',{handoff_method:'api'});get('delivery').textContent='Enquiry received. Thank you.'
- sessionStorage.removeItem(key)
- }catch{track('plan_submit_failed',{handoff_method:'api'});send.disabled=false;get('delivery').textContent='Delivery could not be confirmed. Please use WhatsApp or your email app.'}
-}
-document.addEventListener('currencychange',paint)
-document.addEventListener('consentchange',paint);restore();render(false)
+function start(){record('start');if(old.id)record('draft_restored')}
+if(enabled())start()
+document.addEventListener('measure',()=>{start();show(false)})
+addEventListener('pagehide',()=>{if(!saved)record('abandon',{last_step:step+1,last_field:lastField})})
+show(false)
