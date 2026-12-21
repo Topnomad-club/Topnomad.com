@@ -1,0 +1,74 @@
+.section {
+  position: relative;
+  z-index: 62;
+  padding: clamp(64px, 8vw, 112px) 0;
+  overflow: clip;
+  color: var(--gpt-ink);
+  background: #e5e8dc;
+  background: color-mix(in srgb, var(--gpt-savanna) 12%, var(--gpt-cream));
+}
+.inner { width: min(1200px, calc(100% - 112px)); margin: 0 auto; }
+.eyebrow { margin: 0 0 38px; font-size: 14px; font-weight: 500; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 42px; }
+.heading { margin: 0; font-size: clamp(30px, 3.15vw, 44px); line-height: 1.17; font-weight: 400; letter-spacing: -.025em; }
+.mask { display: block; overflow: clip; }
+.mask > span { display: block; }
+.mask:first-child { font-family: var(--font-raleway), Arial, sans-serif; letter-spacing: -.035em; }
+.controls { display: flex; gap: 9px; padding-top: 2px; }
+.controls button {
+  width: 46px; height: 46px; display: grid; place-items: center; flex: 0 0 auto;
+  padding: 0; border: 1.5px solid currentColor; border-radius: 50%; color: inherit;
+  background: transparent; cursor: pointer;
+  transition: color 180ms, background-color 180ms, transform 160ms var(--gpt-ease-out);
+}
+.controls svg { width: 24px; height: 24px; }
+.controls button:active { transform: scale(.95); }
+.controls button:disabled { opacity: .35; cursor: default; }
+.controls button:focus-visible, .viewport:focus-visible { outline: 2px solid var(--gpt-ink); outline-offset: 5px; }
+.viewport { overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x mandatory; }
+.track { display: flex; position: relative; gap: clamp(32px, 4.5vw, 64px); }
+.slide {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .85fr);
+  gap: clamp(20px, 2vw, 28px); flex: 0 0 74%; min-width: 0; scroll-snap-align: start;
+}
+.slide[data-blog-clone] { display: none; }
+.photo { overflow: hidden; align-self: start; aspect-ratio: 1.25; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.copy h3 { margin: 0; font-size: clamp(19px, 1.7vw, 24px); font-weight: 500; line-height: 1.22; letter-spacing: -.025em; }
+.excerpt { margin: clamp(22px, 3.5vw, 48px) 0 28px; font-size: 16px; line-height: 1.55; color: #4b5144; }
+.meta { display: flex; flex-wrap: wrap; gap: 12px; margin: auto 0 0; font-size: 13px; line-height: 1.5; }
+.meta span:last-child { color: #555b4c; }
+.section[data-enhanced="true"] .viewport { overflow: hidden; scroll-snap-type: none; touch-action: pan-y; }
+.section[data-enhanced="true"] .slide[data-blog-clone] { display: grid; }
+.section[data-enhanced="true"] .track { will-change: transform; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .controls button:not(:disabled):hover { color: var(--gpt-cream); background: var(--gpt-ink); }
+}
+@media (max-width: 1100px) {
+  .inner { width: calc(100% - 64px); }
+  .slide { flex-basis: 86%; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .section { padding: 60px 0 64px; }
+  .inner { width: calc(100% - 40px); }
+  .eyebrow { margin-bottom: 28px; }
+  .header { display: block; margin-bottom: 30px; }
+  .heading { font-size: clamp(29px, 7.8vw, 40px); }
+  .controls { margin-top: 24px; }
+  .track { gap: 20px; }
+  .slide { flex-basis: 91%; grid-template-columns: minmax(0, 1fr); gap: 22px; align-content: start; }
+  .photo { aspect-ratio: 1.32; }
+  .copy h3 { font-size: 23px; line-height: 1.25; }
+  .excerpt { margin: 20px 0 24px; }
+  .meta { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header { margin-bottom: 32px; }
+  .controls { display: none; }
+  .viewport { overflow: visible; scroll-snap-type: none; }
+  .track { display: grid; gap: 44px; transform: none !important; will-change: auto !important; }
+  .slide { width: 100%; }
+  .slide[data-blog-clone], .section[data-enhanced="true"] .slide[data-blog-clone] { display: none; }
+}

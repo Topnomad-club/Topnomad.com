@@ -1,0 +1,162 @@
+{
+  "checks": [
+    {
+      "width": 360,
+      "name": "menu focus Escape and anchors"
+    },
+    {
+      "width": 360,
+      "name": "campaign chooser actions pause play"
+    },
+    {
+      "width": 360,
+      "name": "FAQ single disclosure layout"
+    },
+    {
+      "width": 360,
+      "name": "catalogue two columns and opening actions"
+    },
+    {
+      "width": 360,
+      "name": "filters sort and focus return"
+    },
+    {
+      "width": 360,
+      "name": "gallery drag inspect Escape focus"
+    },
+    {
+      "width": 360,
+      "name": "four stage trip"
+    },
+    {
+      "width": 390,
+      "name": "menu focus Escape and anchors"
+    },
+    {
+      "width": 390,
+      "name": "campaign chooser actions pause play"
+    },
+    {
+      "width": 390,
+      "name": "FAQ single disclosure layout"
+    },
+    {
+      "width": 390,
+      "name": "catalogue two columns and opening actions"
+    },
+    {
+      "width": 390,
+      "name": "filters sort and focus return"
+    },
+    {
+      "width": 390,
+      "name": "gallery drag inspect Escape focus"
+    },
+    {
+      "width": 390,
+      "name": "four stage trip"
+    },
+    {
+      "width": 390,
+      "name": "four stage visa"
+    },
+    {
+      "width": 390,
+      "name": "four stage tour"
+    },
+    {
+      "width": 390,
+      "name": "four stage service"
+    },
+    {
+      "width": 390,
+      "name": "four stage group"
+    },
+    {
+      "width": 430,
+      "name": "menu focus Escape and anchors"
+    },
+    {
+      "width": 430,
+      "name": "campaign chooser actions pause play"
+    },
+    {
+      "width": 430,
+      "name": "FAQ single disclosure layout"
+    },
+    {
+      "width": 430,
+      "name": "catalogue two columns and opening actions"
+    },
+    {
+      "width": 430,
+      "name": "filters sort and focus return"
+    },
+    {
+      "width": 430,
+      "name": "gallery drag inspect Escape focus"
+    },
+    {
+      "width": 430,
+      "name": "four stage trip"
+    }
+  ],
+  "errors": [],
+  "failures": [
+    {
+      "width": 360,
+      "name": "blog controls and autoplay",
+      "message": "locator.getAttribute: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#blog').locator('[data-blog-track]')\u001b[22m\n"
+    },
+    {
+      "width": 360,
+      "name": "search no results contextual recovery",
+      "message": "locator.tap: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Clear search' })\u001b[22m\n"
+    },
+    {
+      "width": 360,
+      "name": "catalogue sales gallery return focus scroll",
+      "message": "locator.scrollIntoViewIfNeeded: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#gpt-trip-card-thailand-malaysia-singapore')\u001b[22m\n"
+    },
+    {
+      "width": 390,
+      "name": "blog controls and autoplay",
+      "message": "locator.getAttribute: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#blog').locator('[data-blog-track]')\u001b[22m\n"
+    },
+    {
+      "width": 390,
+      "name": "search no results contextual recovery",
+      "message": "locator.tap: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Clear search' })\u001b[22m\n"
+    },
+    {
+      "width": 390,
+      "name": "catalogue sales gallery return focus scroll",
+      "message": "locator.scrollIntoViewIfNeeded: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#gpt-trip-card-thailand-malaysia-singapore')\u001b[22m\n"
+    },
+    {
+      "width": 390,
+      "name": "four stage campaign",
+      "message": "locator.fill: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[role=\"combobox\"]')\u001b[22m\n\u001b[2m    - locator resolved to <input readonly value=\"\" type=\"text\" role=\"combobox\" autocomplete=\"off\" aria-invalid=\"false\" aria-expanded=\"false\" aria-controls=\"_r_0_\" aria-autocomplete=\"list\" id=\"gpt_plan_destination\" aria-describedby=\"gpt_plan_destination_hint\" placeholder=\"Three countries chosen. Remove one to change.\"/>\u001b[22m\n\u001b[2m    - fill(\"Nigeria\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not editable\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not editable\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    20 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m       - element is not editable\u001b[22m\n\u001b[2m     - retrying fill action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+    },
+    {
+      "width": 390,
+      "name": "four stage unsure",
+      "message": "locator.tap: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('option', { name: 'Nigeria', exact: true }).getByRole('button')\u001b[22m\n"
+    },
+    {
+      "width": 430,
+      "name": "blog controls and autoplay",
+      "message": "locator.getAttribute: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#blog').locator('[data-blog-track]')\u001b[22m\n"
+    },
+    {
+      "width": 430,
+      "name": "search no results contextual recovery",
+      "message": "locator.tap: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Clear search' })\u001b[22m\n"
+    },
+    {
+      "width": 430,
+      "name": "catalogue sales gallery return focus scroll",
+      "message": "locator.scrollIntoViewIfNeeded: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#gpt-trip-card-thailand-malaysia-singapore')\u001b[22m\n"
+    }
+  ]
+}

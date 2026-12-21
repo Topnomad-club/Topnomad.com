@@ -1,0 +1,3 @@
+# Allow crawlers to read the deployment's X-Robots-Tag: noindex header.
+User-agent: *
+Allow: /

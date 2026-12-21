@@ -1,0 +1,14 @@
+{
+  "mode": "motion",
+  "checks": [
+    "mobile settled promise and reversible scroll",
+    "phone to tablet desktop and back without transform leakage",
+    "deep refresh #journeys",
+    "deep refresh #curated-tours",
+    "deep refresh .gpt-process",
+    "deep refresh #top-nomad-standard",
+    "deep refresh #where-next"
+  ],
+  "failures": [],
+  "errors": []
+}

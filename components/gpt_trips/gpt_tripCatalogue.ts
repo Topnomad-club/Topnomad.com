@@ -1,6 +1,7 @@
-import { campaigns, type Campaign } from "@/lib/gpt_campaigns";
-import { convertedAmount, type CurrencyPricing } from "@/lib/gpt_currency";
-import { APPLY_COUNTRIES } from "@/lib/content";
+import type { Campaign as GalleryCampaign } from "@/data/gpt_campaigns";
+import { campaigns, type Campaign } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import { convertedAmount, type CurrencyPricing } from "@/data/gpt_currency";
+import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 
 export const TRIP_REGIONS = ["Africa", "Asia", "Europe", "North America", "South America", "Oceania"] as const;
 export const TRIP_COUNTRIES = Array.from(new Set(campaigns.flatMap((trip) => trip.countries ?? []))).sort();
@@ -11,6 +12,18 @@ export type TripFilters = { q: string; countries: string[]; regions: string[]; m
 export const EMPTY_TRIP_FILTERS: TripFilters = { q: "", countries: [], regions: [], min: "", max: "", sort: "recommended" };
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const amount = (value: string) => /^\d{1,12}(?:\.\d{1,6})?$/.test(value) ? value : "";
+
+/** Recognize complete country names, never guess a destination from a partial word. */
+export function tripEnquiryCountries(filters: TripFilters): string[] {
+  if (filters.countries.length) return filters.countries.slice(0, 3);
+  const query = normalize(filters.q).replace(/^(?:(?:a )?trip(?:s)?|travel|holiday(?:s)?|vacation(?:s)?)\s+(?:to\s+|in\s+)?/, "");
+  if (!query) return [];
+  const exact = ALL_COUNTRIES.find((country) => normalize(country) === query);
+  if (exact) return [exact];
+  const parts = query.split(/\s*(?:,|&|\band\b)\s*/);
+  const countries = parts.map((part) => ALL_COUNTRIES.find((country) => normalize(country) === part));
+  return countries.every((country): country is string => Boolean(country)) ? Array.from(new Set(countries)).slice(0, 3) : [];
+}
 
 export function parseTripFilters(params: URLSearchParams): TripFilters {
   const unique = (name: string, allowed: readonly string[]) => Array.from(new Set(params.getAll(name))).filter((value) => allowed.includes(value));
@@ -34,6 +47,7 @@ export function tripFilterParams(filters: TripFilters): URLSearchParams {
 }
 
 export function tripBudgetError(filters: TripFilters): string {
+  if ([filters.min, filters.max].some((value) => value && !amount(value))) return "Enter a valid non-negative budget of up to 12 digits.";
   return filters.min && filters.max && Number(filters.min) > Number(filters.max) ? "Minimum budget must not exceed maximum budget." : "";
 }
 
@@ -57,3 +71,24 @@ export function filterTrips(filters: TripFilters, inventory: readonly Campaign[]
     : filters.sort === "price-high" ? b.price - a.price
       : filters.sort === "month" ? (a.departureMonths?.[0] ?? 13) - (b.departureMonths?.[0] ?? 13) : 0);
 }
+
+export function galleryForTrip(trip: Campaign): GalleryCampaign {
+  const seen = new Set<string>();
+  const gallery = trip.journey.flatMap((card) => {
+    if (!card.image || seen.has(card.image.src)) return [];
+    seen.add(card.image.src);
+    return [{ id: `${trip.slug}-${card.id}`, src: card.image.src, title: card.title, alt: card.image.alt,
+      aspectRatio: card.image.src === trip.hero.src ? trip.hero.width / trip.hero.height
+        : card.image.src.includes("singapore_journey") ? 346 / 578 : card.image.src.includes("thailand_journey") ? 335 / 597 : 1672 / 941,
+      illustrative: card.image.alt.startsWith("AI-generated"),
+    }];
+  });
+  return {
+    slug: trip.slug, title: trip.title, titleLines: trip.titleLines, statement: trip.promise,
+    summary: trip.introduction, dateLabel: trip.dateLabel, coverImage: trip.hero.src,
+    coverSrcSet: "", coverAlt: trip.hero.alt, coverPosition: "center", gallery,
+    detailsHref: `/campaigns/${trip.slug}`,
+  };
+}
+
+export const TRIP_GALLERIES = campaigns.map(galleryForTrip);

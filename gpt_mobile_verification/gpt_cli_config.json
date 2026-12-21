@@ -1,0 +1,17 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "launchOptions": {
+      "executablePath": "/usr/bin/chromium-browser",
+      "headless": true,
+      "args": ["--no-sandbox", "--disable-dev-shm-usage"]
+    },
+    "contextOptions": {
+      "viewport": { "width": 390, "height": 844 },
+      "isMobile": true,
+      "hasTouch": true,
+      "deviceScaleFactor": 1
+    }
+  },
+  "outputDir": "gpt_mobile_verification"
+}

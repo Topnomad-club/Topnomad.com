@@ -1,0 +1,366 @@
+[
+  {
+    "width": 360,
+    "rebuilds": 56,
+    "samples": [
+      {
+        "selector": ".gpt-jt-track",
+        "before": {
+          "y": 4099,
+          "h": 16619
+        },
+        "after": {
+          "y": 4099,
+          "h": 16619
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-hr",
+        "before": {
+          "y": 8893,
+          "h": 16619
+        },
+        "after": {
+          "y": 8893,
+          "h": 16619
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-process",
+        "before": {
+          "y": 11705,
+          "h": 16619
+        },
+        "after": {
+          "y": 11705,
+          "h": 16619
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#top-nomad-standard",
+        "before": {
+          "y": 12332,
+          "h": 16619
+        },
+        "after": {
+          "y": 12332,
+          "h": 16619
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#faq",
+        "before": {
+          "y": 12815,
+          "h": 16619
+        },
+        "after": {
+          "y": 12815,
+          "h": 16619
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#blog",
+        "before": {
+          "y": 13829,
+          "h": 16619
+        },
+        "after": {
+          "y": 13829,
+          "h": 16619
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#where-next",
+        "before": {
+          "y": 14635,
+          "h": 16619
+        },
+        "after": {
+          "y": 14048,
+          "h": 16619
+        },
+        "jump": -587
+      }
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "rebuilds": 56,
+    "samples": [
+      {
+        "selector": ".gpt-jt-track",
+        "before": {
+          "y": 4099,
+          "h": 16650
+        },
+        "after": {
+          "y": 4099,
+          "h": 16650
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-hr",
+        "before": {
+          "y": 8893,
+          "h": 16650
+        },
+        "after": {
+          "y": 8893,
+          "h": 16650
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-process",
+        "before": {
+          "y": 11705,
+          "h": 16650
+        },
+        "after": {
+          "y": 11705,
+          "h": 16650
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#top-nomad-standard",
+        "before": {
+          "y": 12333,
+          "h": 16650
+        },
+        "after": {
+          "y": 12333,
+          "h": 16650
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#faq",
+        "before": {
+          "y": 12838,
+          "h": 16650
+        },
+        "after": {
+          "y": 12838,
+          "h": 16650
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#blog",
+        "before": {
+          "y": 13858,
+          "h": 16650
+        },
+        "after": {
+          "y": 13858,
+          "h": 16650
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#where-next",
+        "before": {
+          "y": 14688,
+          "h": 16650
+        },
+        "after": {
+          "y": 14200,
+          "h": 16650
+        },
+        "jump": -488
+      }
+    ],
+    "errors": []
+  },
+  {
+    "width": 430,
+    "rebuilds": 56,
+    "samples": [
+      {
+        "selector": ".gpt-jt-track",
+        "before": {
+          "y": 4066,
+          "h": 16597
+        },
+        "after": {
+          "y": 4066,
+          "h": 16597
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-hr",
+        "before": {
+          "y": 8860,
+          "h": 16597
+        },
+        "after": {
+          "y": 8860,
+          "h": 16597
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-process",
+        "before": {
+          "y": 11678,
+          "h": 16597
+        },
+        "after": {
+          "y": 11678,
+          "h": 16597
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#top-nomad-standard",
+        "before": {
+          "y": 12314,
+          "h": 16597
+        },
+        "after": {
+          "y": 12314,
+          "h": 16597
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#faq",
+        "before": {
+          "y": 12849,
+          "h": 16597
+        },
+        "after": {
+          "y": 12849,
+          "h": 16597
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#blog",
+        "before": {
+          "y": 13820,
+          "h": 16597
+        },
+        "after": {
+          "y": 13820,
+          "h": 16597
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#where-next",
+        "before": {
+          "y": 14656,
+          "h": 16597
+        },
+        "after": {
+          "y": 14421,
+          "h": 16597
+        },
+        "jump": -235
+      }
+    ],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "rebuilds": 0,
+    "samples": [
+      {
+        "selector": ".gpt-jt-track",
+        "before": {
+          "y": 4474,
+          "h": 25920
+        },
+        "after": {
+          "y": 4474,
+          "h": 25920
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-hr",
+        "before": {
+          "y": 13474,
+          "h": 25920
+        },
+        "after": {
+          "y": 13474,
+          "h": 25920
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-process",
+        "before": {
+          "y": 16747,
+          "h": 25920
+        },
+        "after": {
+          "y": 16747,
+          "h": 25920
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#top-nomad-standard",
+        "before": {
+          "y": 21427,
+          "h": 25920
+        },
+        "after": {
+          "y": 21427,
+          "h": 25920
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#faq",
+        "before": {
+          "y": 22567,
+          "h": 25920
+        },
+        "after": {
+          "y": 22567,
+          "h": 25920
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#blog",
+        "before": {
+          "y": 23403,
+          "h": 25920
+        },
+        "after": {
+          "y": 23403,
+          "h": 25920
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#where-next",
+        "before": {
+          "y": 24265,
+          "h": 25920
+        },
+        "after": {
+          "y": 24265,
+          "h": 25920
+        },
+        "jump": 0
+      }
+    ],
+    "errors": []
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "project": "Top Nomad V2",
+  "direction": "cinematic editorial travel concierge",
+  "font": "Raleway",
+  "colors": {
+    "cream": "#F6F3ED",
+    "ink": "#0B0B0B",
+    "savanna": "#505E38",
+    "terracotta": "#A35C39",
+    "ochre": "#B3772A",
+    "gold": "#C6A66E",
+    "sage": "#B5A78C"
+  },
+  "hero": {
+    "layout": "editorial overlap",
+    "image": "gpt_hero_environment.webp",
+    "copyPanel": false,
+    "ctaShape": "pill",
+    "entrance": "Four distinct Top Nomad marks unfold, then a conic wipe reveals the photograph"
+  },
+  "decisions": [
+    "Match the approved sketch: wordmark at upper left, links and circular menu grouped at upper right.",
+    "Anchor the two-line headline in the upper-left third; do not add a kicker, text panel, or CTA arrow treatment.",
+    "Use four clearly separated complete Top Nomad marks with Loading directly beneath them, followed by the bottom-left conic wipe and dual-color headline reveal.",
+    "The wipe reveals the photographic hero directly; do not insert a full-screen ASCII state.",
+    "Keep the upper-right navigation legible over the architecture with a faint cream pill backing.",
+    "The Plan My Trip pill uses a terracotta fill sweep on pointer hover and a 0.97 press scale for feedback.",
+    "On desktop, the burger expands a single horizontal navigation pill using clip-path rather than opening a dropdown.",
+    "On mobile, the environment remains full-height and the editorial copy sits directly in the lower-left negative space without a panel or solid cream section.",
+    "The hero uses the complete horizontal color logo lockup, not a standalone black wordmark.",
+    "Africa Section 2 uses the selected On-the-Ground Notes direction with contained film and restrained scroll-copy rising from below.",
+    "Section 04 ends as a continuous ink-black handoff: its final image blacks out, the full viewport joins it, and that same black field becomes the Section 05 entrance.",
+    "Section 06 continues from Section 05 on a cream main field and restricts section background surfaces to cream #F6F3ED and ink #0B0B0B; no third background color, tint, gradient, glass or image-derived panel fill is permitted.",
+    "Campaign sales templates retain the approved Journey Deck composition and add native destination-only requests with separate-quote clarity, WhatsApp custom-trip actions and the shared black footer. The exact homepage horizontal logo links home; the latest user request permits a quiet contextual Back control opposite it, retaining internal entry filters, scroll and focus. No archive notice or All trips / Back home button row. Italic heading lines and the month label have distinct spacing. Confirmed new-package prices are per person; never prorate them for a single destination.",
+    "Trips uses the selected Departure Edit: a photographic editorial featured opening followed immediately by a searchable catalogue, three columns on desktop and two at 360/390px. Mobile feature has a full-viewport minimum, not a pin. Preserve both View trip and Explore gallery, URL filters and reading-position return. Three current packages cost NGN 6,500,000 per person; month windows are not confirmed dated departures."
+  ]
+}

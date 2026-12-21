@@ -1,0 +1,8 @@
+.layers { pointer-events: none; }
+.cover { position: fixed; inset: 0; z-index: 80; visibility: hidden; pointer-events: none; }
+.canvas, .fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.canvas { display: none; }
+.fallback { background: var(--gpt-cream); clip-path: inset(100% 0 0 0); }
+.cover[data-renderer="webgl"] .canvas { display: block; }
+.cover[data-renderer="webgl"] .fallback { display: none; }
+@media (prefers-reduced-motion: reduce) { .layers { display: none; } }

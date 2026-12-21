@@ -1,0 +1,13 @@
+{
+  "mode": "fallback",
+  "checks": [
+    "nojs homepage readable without pins or loader",
+    "nojs FAQ native interaction and complete blog",
+    "nojs complete static sales deck",
+    "reduced homepage readable without pins or loader",
+    "reduced FAQ native interaction and complete blog",
+    "reduced complete static sales deck"
+  ],
+  "failures": [],
+  "errors": []
+}

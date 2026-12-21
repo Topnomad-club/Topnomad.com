@@ -1,0 +1,13 @@
+{
+  "mode": "galleries",
+  "checks": [
+    "thailand-malaysia-singapore viewer close Escape resize focus",
+    "thailand-cambodia-vietnam viewer close Escape resize focus",
+    "cancun-cabo-san-lucas viewer close Escape resize focus",
+    "china viewer close Escape resize focus",
+    "turkey viewer close Escape resize focus",
+    "gambia viewer close Escape resize focus"
+  ],
+  "failures": [],
+  "errors": []
+}

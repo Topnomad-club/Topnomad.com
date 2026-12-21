@@ -1,0 +1,94 @@
+[
+  {
+    "width": 372,
+    "height": 662,
+    "frames": [
+      "journey 0.1",
+      "journey 0.16",
+      "journey 0.22",
+      "journey 0.28",
+      "journey 0.36",
+      "journey 0.41",
+      "journey 0.47",
+      "journey 0.52",
+      "journey 0.64",
+      "journey 0.72",
+      "journey 0.79",
+      "journey 0.64",
+      "journey 0.47",
+      "journey 0.27",
+      "people start",
+      "people selection",
+      "process",
+      "campaign",
+      "trips",
+      "plan action"
+    ],
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "frames": [
+      "journey 0.1",
+      "journey 0.16",
+      "journey 0.22",
+      "journey 0.28",
+      "journey 0.36",
+      "journey 0.41",
+      "journey 0.47",
+      "journey 0.52",
+      "journey 0.64",
+      "journey 0.72",
+      "journey 0.79",
+      "journey 0.64",
+      "journey 0.47",
+      "journey 0.27",
+      "people start",
+      "people selection",
+      "process",
+      "campaign",
+      "trips",
+      "plan action"
+    ],
+    "errors": []
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "frames": [
+      "journey 0.1",
+      "journey 0.16",
+      "journey 0.22",
+      "journey 0.28",
+      "journey 0.36",
+      "journey 0.41",
+      "journey 0.47",
+      "journey 0.52",
+      "journey 0.64",
+      "journey 0.72",
+      "journey 0.79",
+      "journey 0.64",
+      "journey 0.47",
+      "journey 0.27",
+      "people start",
+      "people selection",
+      "process",
+      "campaign",
+      "trips",
+      "plan action"
+    ],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "frames": [
+      "journey 0.3",
+      "journey 0.49",
+      "journey 0.62",
+      "journey 0.82"
+    ],
+    "errors": []
+  }
+]

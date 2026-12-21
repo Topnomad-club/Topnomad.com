@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "width": 430,
+      "name": "menu focus Escape and anchors"
+    },
+    {
+      "width": 430,
+      "name": "campaign chooser actions pause play"
+    },
+    {
+      "width": 430,
+      "name": "FAQ single disclosure layout"
+    },
+    {
+      "width": 430,
+      "name": "blog controls and autoplay"
+    },
+    {
+      "width": 430,
+      "name": "catalogue two columns and opening actions"
+    },
+    {
+      "width": 430,
+      "name": "search no results contextual recovery"
+    },
+    {
+      "width": 430,
+      "name": "filters sort and focus return"
+    },
+    {
+      "width": 430,
+      "name": "country chips budget validation slider recovery"
+    },
+    {
+      "width": 430,
+      "name": "catalogue sales gallery return focus scroll"
+    },
+    {
+      "width": 430,
+      "name": "gallery drag inspect Escape focus"
+    },
+    {
+      "width": 430,
+      "name": "four stage trip"
+    }
+  ],
+  "errors": [],
+  "failures": []
+}

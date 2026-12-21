@@ -1,0 +1,425 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - region "Our deepest ground." [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e7]:
+          - heading "Our deepest ground." [level=2] [ref=e8]
+          - paragraph [ref=e9]:
+            - generic [ref=e10]: Africa is where our
+            - strong [ref=e11]: network runs deepest.
+            - generic [ref=e12]: Trusted people stay close
+            - generic [ref=e13]: to every journey.
+            - generic [ref=e14]: Plans, changes and details
+            - generic [ref=e15]:
+              - text: handled with
+              - strong [ref=e16]: local judgement.
+            - strong [ref=e17]: Support stays within reach
+            - generic [ref=e18]: while you're there.
+        - region [ref=e20]:
+          - status "Preparing Top Nomads" [ref=e21]:
+            - paragraph [ref=e24]:
+              - generic [ref=e25]: L
+              - generic [ref=e26]: O
+              - generic [ref=e27]: A
+              - generic [ref=e28]: D
+              - generic [ref=e29]: I
+              - generic [ref=e30]: "N"
+              - generic [ref=e31]: G
+          - img "A private coastal terrace looking across the sea toward a mountainous horizon" [ref=e32]
+          - generic [ref=e33]:
+            - link "Top Nomads home" [ref=e34] [cursor=pointer]:
+              - /url: "#top"
+              - img "Top Nomads" [ref=e35]
+            - button "Open navigation" [ref=e37] [cursor=pointer]
+          - heading [level=1] [ref=e41]
+          - generic:
+            - paragraph: Explore Top Nomads
+            - generic:
+              - link "Trips":
+                - /url: /campaigns
+              - link "Services":
+                - /url: "#services"
+              - link "About":
+                - /url: "#about"
+            - generic:
+              - link "Africa":
+                - /url: "#africa"
+                - generic [aria-hidden]: ↗
+              - link "Curated tours":
+                - /url: "#curated-tours"
+                - generic [aria-hidden]: ↗
+              - link "How it works":
+                - /url: "#how-it-works"
+                - generic [aria-hidden]: ↗
+            - link "Plan My Trip":
+              - /url: /plan
+    - region "Campaign Spotlights" [ref=e45]:
+      - generic [ref=e46]:
+        - generic [ref=e47]:
+          - heading "Campaign Spotlights" [level=2] [ref=e48]
+          - group [ref=e49]:
+            - generic "Browse campaigns" [ref=e50] [cursor=pointer]
+        - generic [ref=e53]:
+          - article [ref=e55]:
+            - generic [ref=e56]:
+              - img "Singapore's Marina Bay waterfront and lotus-shaped museum in the evening light." [ref=e60]
+              - heading "Thailand, Malaysia & Singapore" [level=3] [ref=e61]:
+                - generic [ref=e63]:
+                  - generic [ref=e64]:
+                    - generic [ref=e65]: T
+                    - generic [ref=e66]: h
+                    - generic [ref=e67]: a
+                    - generic [ref=e68]: i
+                    - generic [ref=e69]: l
+                    - generic [ref=e70]: a
+                    - generic [ref=e71]: "n"
+                    - generic [ref=e72]: d
+                    - generic [ref=e73]: ","
+                  - generic [ref=e74]:
+                    - generic [ref=e75]: M
+                    - generic [ref=e76]: a
+                    - generic [ref=e77]: l
+                    - generic [ref=e78]: a
+                    - generic [ref=e79]: "y"
+                    - generic [ref=e80]: s
+                    - generic [ref=e81]: i
+                    - generic [ref=e82]: a
+                - generic [ref=e84]:
+                  - generic [ref=e85]: "&"
+                  - generic [ref=e87]:
+                    - generic [ref=e88]: S
+                    - generic [ref=e89]: i
+                    - generic [ref=e90]: "n"
+                    - generic [ref=e91]: g
+                    - generic [ref=e92]: a
+                    - generic [ref=e93]: p
+                    - generic [ref=e94]: o
+                    - generic [ref=e95]: r
+                    - generic [ref=e96]: e
+            - generic [ref=e97]:
+              - paragraph [ref=e99]: 11 days. Three destinations.
+              - paragraph [ref=e101]: February 2027 · Group trip
+              - paragraph [ref=e103]: Five days in Thailand, one in Malaysia and five in Singapore. One considered journey.
+              - generic [ref=e105]:
+                - link "View trip" [ref=e106] [cursor=pointer]:
+                  - /url: /campaigns/thailand-malaysia-singapore
+                - link "Explore gallery" [ref=e109] [cursor=pointer]:
+                  - /url: /campaigns/thailand-malaysia-singapore/gallery
+          - 'button "Next campaign: China" [ref=e110] [cursor=pointer]':
+            - generic [ref=e111]: China
+          - group "Campaign navigation" [ref=e114]:
+            - button "Previous campaign" [ref=e115] [cursor=pointer]
+            - button "Pause campaign slideshow" [ref=e119] [cursor=pointer]
+            - button "Next campaign" [ref=e122] [cursor=pointer]
+        - paragraph [ref=e125]
+    - generic [ref=e128]:
+      - region "The whole journey, handled." [ref=e130]:
+        - generic [ref=e134]:
+          - heading "The whole journey, handled." [level=2] [ref=e135]
+          - paragraph [ref=e138]:
+            - generic [ref=e139]: From the first question to the final arrival, one team keeps every part moving together.
+        - generic [aria-hidden] [ref=e141]:
+          - generic [ref=e142]: BEFORE
+          - generic [aria-hidden] [ref=e143]: ↓
+          - generic [ref=e144]: BETWEEN
+          - generic [aria-hidden] [ref=e145]: ↓
+          - generic [ref=e146]: THERE
+        - generic [ref=e147]:
+          - article [ref=e148]:
+            - generic:
+              - heading "BEFORE" [level=3]
+              - paragraph:
+                - generic: Visas, research, itinerary planning and bookings.
+          - article [ref=e149]:
+            - generic:
+              - heading "BETWEEN" [level=3]
+              - paragraph:
+                - generic: Flights, drivers, transfers and check-ins.
+          - article [ref=e150]:
+            - generic:
+              - heading "THERE" [level=3]
+              - paragraph:
+                - generic: Stays, curated local experiences, reachable support and changes handled.
+        - paragraph
+      - region "Curated African Tours" [ref=e152]:
+        - generic [ref=e153]:
+          - heading "Curated African Tours" [level=2] [ref=e154]
+          - generic [ref=e157]:
+            - link "Explore African Tours" [ref=e158] [cursor=pointer]:
+              - /url: /plan?type=tour
+            - link "Create a Custom Tour" [ref=e160] [cursor=pointer]:
+              - /url: /plan?type=trip&region=africa
+        - list [ref=e162]:
+          - listitem [ref=e163]
+          - listitem [ref=e167]:
+            - img "Travellers crossing a suspended walkway through a dense green forest canopy" [ref=e169]
+          - listitem [ref=e170]:
+            - img "Hands selecting richly patterned textiles in a market" [ref=e172]
+          - listitem [ref=e173]:
+            - img "A traveller pausing beside a canal, stone bridge and traditional waterside buildings" [ref=e175]
+          - listitem [ref=e176]:
+            - img "A quiet road leading toward a monumental rock formation beneath an open sky" [ref=e178]
+    - region "Every journey starts with a reason." [ref=e179]:
+      - generic [ref=e180]:
+        - generic [ref=e181]:
+          - paragraph [ref=e182]: Journeys built around people
+          - heading "Every journey starts with a reason." [level=2] [ref=e183]:
+            - generic [ref=e185]: Every journey starts with a reason.
+          - paragraph [ref=e186]: Wherever the journey begins, we shape the details around the people taking it.
+        - generic "Reasons people travel" [ref=e187]:
+          - generic [ref=e188]: 01 Time away
+          - generic [ref=e189]: 02 Going home
+          - generic [ref=e190]: 03 More than one stop
+          - generic [ref=e191]: 04 An occasion that matters
+          - generic [ref=e192]: 05 Travelling together
+          - generic [ref=e193]: 06 Extra coordination
+        - generic [ref=e194]:
+          - article [ref=e195]:
+            - img "Traveller walking through a sunlit historic courtyard." [ref=e197]
+            - generic [ref=e198]:
+              - paragraph [ref=e199]: "01"
+              - heading "Time away" [level=3] [ref=e200]
+              - paragraph [ref=e201]: A change of pace, shaped around how you want to spend it.
+          - article [ref=e202]:
+            - img "Two travellers arriving at a home in the evening light." [ref=e204]
+            - generic [ref=e205]:
+              - paragraph [ref=e206]: "02"
+              - heading "Going home" [level=3] [ref=e207]
+              - paragraph [ref=e208]: A return home. A chance to reconnect with the people who matter most.
+          - article [ref=e209]:
+            - img "A traveller coordinating several routes with a map and laptop." [ref=e211]
+            - generic [ref=e212]:
+              - paragraph [ref=e213]: "03"
+              - heading "More than one stop" [level=3] [ref=e214]
+              - paragraph [ref=e215]: Several places, held together as one considered journey.
+          - article [ref=e216]:
+            - img "A traveller looking across a city before an important gathering." [ref=e218]
+            - generic [ref=e219]:
+              - paragraph [ref=e220]: "04"
+              - heading "An occasion that matters" [level=3] [ref=e221]
+              - paragraph [ref=e222]: Travel arranged around the moment, the people and everything it takes to arrive.
+          - article [ref=e223]:
+            - img "A small group boarding a coach together." [ref=e225]
+            - generic [ref=e226]:
+              - paragraph [ref=e227]: "05"
+              - heading "Travelling together" [level=3] [ref=e228]
+              - paragraph [ref=e229]: The moving parts coordinated so the group can move together.
+          - article [ref=e230]:
+            - img "A driver waiting beside a vehicle at an airport pickup point." [ref=e232]
+            - generic [ref=e233]:
+              - paragraph [ref=e234]: "06"
+              - heading "Extra coordination" [level=3] [ref=e235]
+              - paragraph [ref=e236]: More details to hold, with clear planning and reachable support throughout.
+        - paragraph [ref=e238]: Tell us what brings you there.
+    - region "You tell us where. We handle the how." [ref=e239]:
+      - generic [ref=e240]:
+        - generic [ref=e242]:
+          - paragraph [ref=e244]: How Top Nomads works
+          - heading "You tell us where. We handle the how." [level=2] [ref=e245]:
+            - generic [ref=e246]: You tell us where.
+            - generic [ref=e248]: We handle the how.
+          - paragraph [ref=e251]: A clear brief becomes a considered journey, with every detail researched, checked and held together.
+        - list [ref=e252]:
+          - listitem [ref=e253]:
+            - generic [ref=e254]:
+              - paragraph [ref=e256]: "01"
+              - generic [ref=e257]:
+                - heading "Start with your journey" [level=3] [ref=e259]
+                - paragraph [ref=e261]: Tell us where you want to go, when you plan to travel and what matters most.
+            - img "Three Black women travellers moving through a bright terminal with rolling luggage." [ref=e264]
+          - listitem [ref=e265]:
+            - generic [ref=e266]:
+              - paragraph [ref=e268]: "02"
+              - generic [ref=e269]:
+                - heading "We build the plan" [level=3] [ref=e271]
+                - paragraph [ref=e273]: We research, coordinate and vet the details, then prepare a clear quote.
+            - img "Two Black African coordinators researching together around a map, laptop and notebook." [ref=e276]
+          - listitem [ref=e277]:
+            - generic [ref=e278]:
+              - paragraph [ref=e280]: "03"
+              - generic [ref=e281]:
+                - heading "Travel with support" [level=3] [ref=e283]
+                - paragraph [ref=e285]: Your bookings are checked and someone stays reachable while you are away.
+            - img "A Black African local coordinator waiting beside a prepared transfer vehicle at a hotel arrival point." [ref=e288]
+    - region "The standard behind every journey." [ref=e290]:
+      - generic [ref=e291]:
+        - heading "The standard behind every journey." [level=2] [ref=e292]:
+          - generic [aria-hidden] [ref=e294]: The standard behind
+          - generic [aria-hidden] [ref=e296]: every journey.
+        - generic [ref=e297]:
+          - generic [ref=e298]:
+            - heading "Vetted & local" [level=3] [ref=e299]:
+              - generic [aria-hidden] [ref=e301]: Vetted & local
+            - paragraph [ref=e302]:
+              - generic [aria-hidden] [ref=e304]: Trusted partners and a team on the ground
+              - generic [aria-hidden] [ref=e306]: everywhere we operate.
+          - generic [ref=e307]:
+            - heading "Responsive" [level=3] [ref=e308]:
+              - generic [aria-hidden] [ref=e310]: Responsive
+            - paragraph [ref=e311]:
+              - generic [aria-hidden] [ref=e313]: Fast replies before you travel, and someone
+              - generic [aria-hidden] [ref=e315]: reachable while you are there.
+          - generic [ref=e316]:
+            - heading "Done for you" [level=3] [ref=e317]:
+              - generic [aria-hidden] [ref=e319]: Done for you
+            - paragraph [ref=e320]:
+              - generic [aria-hidden] [ref=e322]: Research, bookings and quality control
+              - generic [aria-hidden] [ref=e324]: handled on our side, not yours.
+        - generic [ref=e325]:
+          - heading "We work with" [level=3] [ref=e326]:
+            - generic [aria-hidden] [ref=e328]: We work with
+          - list [ref=e329]:
+            - listitem [ref=e330]:
+              - paragraph [ref=e331]:
+                - generic [aria-hidden] [ref=e333]: FCTA Tourism Department
+            - listitem [ref=e334]:
+              - paragraph [ref=e335]:
+                - generic [aria-hidden] [ref=e337]: Pan-African Psychology
+                - generic [aria-hidden] [ref=e339]: Union
+            - listitem [ref=e340]:
+              - paragraph [ref=e341]:
+                - generic [aria-hidden] [ref=e343]: Overseas Tourism Promotion
+                - generic [aria-hidden] [ref=e345]: Ambassador of Liaocheng
+        - figure [ref=e346]:
+          - img "An arriving traveller welcomed by an on-the-ground coordinator, with a second team member holding the journey details." [ref=e348]
+    - region "Your questions, answered" [ref=e349]:
+      - generic [ref=e350]:
+        - generic [ref=e351]:
+          - heading "Your questions, answered" [level=2] [ref=e352]:
+            - generic [ref=e353]: Your questions,
+            - generic [ref=e355]: answered
+          - paragraph [ref=e357]: Everything you need to know before starting your journey.
+        - generic [ref=e358]:
+          - group [ref=e359]:
+            - generic "What actually happens after I get in touch?" [ref=e360] [cursor=pointer]
+            - paragraph [ref=e363]: "You tell us the dates, group size and the sort of thing you want to see: a conversation, not a form. From there we check every partner, drive every route and see every stay before it reaches your itinerary, then come back with a real, priced plan."
+          - group [ref=e364]:
+            - generic "Do you help with visas and paperwork?" [ref=e365] [cursor=pointer]
+          - group [ref=e368]:
+            - generic "Can I change my dates once something is booked?" [ref=e369] [cursor=pointer]
+          - group [ref=e372]:
+            - generic "Are your tours a fixed price, or do I need to ask for a quote?" [ref=e373] [cursor=pointer]
+          - group [ref=e376]:
+            - generic "Does the Top Nomads Academy certify our staff?" [ref=e377] [cursor=pointer]
+          - group [ref=e380]:
+            - generic "Who do you work with?" [ref=e381] [cursor=pointer]
+    - region "What we’re learning on the ground." [ref=e384]:
+      - generic [ref=e385]:
+        - paragraph [ref=e386]: From the Blog
+        - generic [ref=e387]:
+          - heading "What we’re learning on the ground." [level=2] [ref=e388]:
+            - generic [ref=e389]: What we’re learning
+            - generic [ref=e391]: on the ground.
+          - group "Blog preview controls" [ref=e393]:
+            - button "Previous blog preview" [ref=e394] [cursor=pointer]
+            - button "Next blog preview" [ref=e397] [cursor=pointer]
+        - generic "Three journal previews" [ref=e400]:
+          - generic [ref=e401]:
+            - article "1 of 3" [ref=e402]:
+              - img "A Lagos street seen from a moving car in early evening light." [ref=e404]
+              - generic [ref=e405]:
+                - heading "A weekend in Lagos, for people who hate wasting a weekend" [level=3] [ref=e406]
+                - paragraph [ref=e407]: Two days, planned tightly enough to see the city properly and loosely enough that it still feels like a weekend.
+                - paragraph [ref=e408]:
+                  - generic [ref=e409]: Lagos
+                  - generic [ref=e410]: Guide
+            - article [aria-hidden] [ref=e411]:
+              - generic [ref=e414]:
+                - heading [level=3] [ref=e415]: "Coming home: what to expect on your first trip back"
+                - paragraph [ref=e416]: The parts nobody warns you about, and the ones that make the whole thing worth arranging in the first place.
+                - paragraph [ref=e417]:
+                  - generic [ref=e418]: Diaspora
+                  - generic [ref=e419]: Essay
+            - article [aria-hidden] [ref=e420]:
+              - generic [ref=e423]:
+                - heading [level=3] [ref=e424]: Planning a delegate leisure day that people actually enjoy
+                - paragraph [ref=e425]: What to lock a month out, what to leave open, and the one thing that quietly decides whether the day works.
+                - paragraph [ref=e426]:
+                  - generic [ref=e427]: Organisers
+                  - generic [ref=e428]: Checklist
+            - article [aria-hidden] [ref=e429]:
+              - generic [ref=e431]:
+                - heading [level=3] [ref=e432]: A weekend in Lagos, for people who hate wasting a weekend
+                - paragraph [ref=e433]: Two days, planned tightly enough to see the city properly and loosely enough that it still feels like a weekend.
+                - paragraph [ref=e434]:
+                  - generic [ref=e435]: Lagos
+                  - generic [ref=e436]: Guide
+            - article [aria-hidden] [ref=e437]:
+              - generic [ref=e439]:
+                - heading [level=3] [ref=e440]: "Coming home: what to expect on your first trip back"
+                - paragraph [ref=e441]: The parts nobody warns you about, and the ones that make the whole thing worth arranging in the first place.
+                - paragraph [ref=e442]:
+                  - generic [ref=e443]: Diaspora
+                  - generic [ref=e444]: Essay
+        - status [ref=e445]
+    - region "Where next?" [ref=e447]:
+      - generic [ref=e448]:
+        - img "An aircraft wing above sunlit clouds at sunset." [ref=e450]
+        - generic [ref=e451]:
+          - heading "Where next?" [level=2] [ref=e453]
+          - paragraph [ref=e454]:
+            - generic [aria-hidden] [ref=e456]: Tell us where you want to go. We
+            - generic [aria-hidden] [ref=e458]: will handle what it takes to get you
+            - generic [aria-hidden] [ref=e460]: there well.
+          - generic [ref=e462]:
+            - link "Plan My Trip" [ref=e463] [cursor=pointer]:
+              - /url: /plan
+            - link "Discuss your trip" [ref=e464] [cursor=pointer]:
+              - /url: /plan
+  - contentinfo "Top Nomads footer" [ref=e465]:
+    - generic [ref=e466]:
+      - list "Follow Top Nomads" [ref=e467]:
+        - listitem [ref=e468]:
+          - link "Instagram (opens a new tab)" [ref=e469] [cursor=pointer]:
+            - /url: https://www.instagram.com/topnomadsclub/?hl=en
+            - generic [ref=e475]: Instagram
+            - generic [aria-hidden] [ref=e476]: ↗
+        - listitem [ref=e477]:
+          - link "Facebook (opens a new tab)" [ref=e478] [cursor=pointer]:
+            - /url: https://www.facebook.com/share/1DVVZpCFpr/?mibextid=wwXIfr
+            - generic [ref=e485]: Facebook
+            - generic [aria-hidden] [ref=e486]: ↗
+        - listitem [ref=e487]:
+          - link "LinkedIn (opens a new tab)" [ref=e488] [cursor=pointer]:
+            - /url: https://www.linkedin.com/company/topnomadsclub
+            - generic [ref=e497]: LinkedIn
+            - generic [aria-hidden] [ref=e498]: ↗
+        - listitem [ref=e499]:
+          - link "YouTube (opens a new tab)" [ref=e500] [cursor=pointer]:
+            - /url: https://www.youtube.com/channel/UCmrIweg7jXTPG8lwX44tr-A
+            - generic [ref=e505]: YouTube
+            - generic [aria-hidden] [ref=e506]: ↗
+      - navigation "Footer sitemap" [ref=e507]:
+        - list [ref=e508]:
+          - listitem [ref=e509]:
+            - link "Trips" [ref=e510] [cursor=pointer]:
+              - /url: /campaigns
+          - listitem [ref=e511]:
+            - link "Campaigns" [ref=e512] [cursor=pointer]:
+              - /url: "#campaign-spotlights"
+          - listitem [ref=e513]:
+            - link "Our standard" [ref=e514] [cursor=pointer]:
+              - /url: "#top-nomad-standard"
+          - listitem [ref=e515]:
+            - link "Contact" [ref=e516] [cursor=pointer]:
+              - /url: mailto:info@topnomads.club
+          - listitem [ref=e517]:
+            - link "Enquire" [ref=e518] [cursor=pointer]:
+              - /url: /plan
+      - generic [ref=e519]:
+        - heading "Hear from us, without starting an enquiry." [level=2] [ref=e520]
+        - paragraph [ref=e521]: Travel news and future departures. No commitment.
+        - link "Request updates by email" [ref=e522] [cursor=pointer]:
+          - /url: mailto:info@topnomads.club?subject=Newsletter%20request&body=Hello%20Top%20Nomad%2C%0A%0APlease%20send%20me%20your%20travel%20news%20and%20campaign%20updates.%0A
+          - text: Request updates by email
+          - generic [aria-hidden] [ref=e523]: ↗
+        - paragraph [ref=e524]: Opens your email app to request updates.
+      - generic [ref=e525]:
+        - paragraph [ref=e526]: RC 8835619 · 47 Danaturu Crescent, Garki Mall
+        - paragraph [ref=e527]: Top Nomads © 2026. Handled, not booked.
+        - link "Back to the top" [ref=e528] [cursor=pointer]:
+          - /url: "#top"
+          - text: Back to the top
+          - generic [aria-hidden] [ref=e529]: ↑
+  - button "Open Next.js Dev Tools" [ref=e535] [cursor=pointer]
+  - alert [ref=e539]

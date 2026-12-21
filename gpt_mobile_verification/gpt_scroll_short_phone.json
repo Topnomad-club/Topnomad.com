@@ -1,0 +1,93 @@
+[
+  {
+    "width": 375,
+    "rebuilds": 0,
+    "samples": [
+      {
+        "selector": ".gpt-jt-track",
+        "before": {
+          "y": 3277,
+          "h": 13939
+        },
+        "after": {
+          "y": 3277,
+          "h": 13939
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-hr",
+        "before": {
+          "y": 7066,
+          "h": 13939
+        },
+        "after": {
+          "y": 7066,
+          "h": 13939
+        },
+        "jump": 0
+      },
+      {
+        "selector": ".gpt-process",
+        "before": {
+          "y": 9329,
+          "h": 13939
+        },
+        "after": {
+          "y": 9329,
+          "h": 13939
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#top-nomad-standard",
+        "before": {
+          "y": 9968,
+          "h": 13939
+        },
+        "after": {
+          "y": 9968,
+          "h": 13939
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#faq",
+        "before": {
+          "y": 10462,
+          "h": 13939
+        },
+        "after": {
+          "y": 10462,
+          "h": 13939
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#blog",
+        "before": {
+          "y": 11479,
+          "h": 13939
+        },
+        "after": {
+          "y": 11479,
+          "h": 13939
+        },
+        "jump": 0
+      },
+      {
+        "selector": "#where-next",
+        "before": {
+          "y": 12296,
+          "h": 13939
+        },
+        "after": {
+          "y": 12296,
+          "h": 13939
+        },
+        "jump": 0
+      }
+    ],
+    "errors": []
+  }
+]

@@ -1,0 +1,75 @@
+import { TRIP_GALLERIES } from "@/components/gpt_trips/gpt_tripCatalogue";
+
+export type CampaignGalleryImage = {
+  id: string;
+  src: string;
+  alt: string;
+  title: string;
+  aspectRatio: number;
+  illustrative?: boolean;
+};
+
+export type Campaign = {
+  slug: string;
+  title: string;
+  titleLines: string[];
+  statement: string;
+  summary: string;
+  dateLabel?: string;
+  coverImage: string;
+  coverSrcSet: string;
+  coverAlt: string;
+  coverPosition: string;
+  gallery: CampaignGalleryImage[];
+  detailsHref?: string;
+};
+
+function cover(name: string, width = 1536) {
+  return {
+    coverImage: "/images/gpt_spotlight_" + name + "_1536.webp",
+    coverSrcSet: [640, 960, width].map((size, index) =>
+      "/images/gpt_spotlight_" + name + "_" + (index === 2 ? 1536 : size) + ".webp " + size + "w",
+    ).join(", "),
+  };
+}
+
+// China is a services campaign with its own offer catalogue.
+export const CHINA_CAMPAIGN = {
+  slug: "china",
+  title: "China",
+  titleLines: ["China"],
+  statement: "Your next move starts here.",
+  summary: "Explore Top Nomads’ China services for business, leisure and education.",
+  detailsHref: "/campaigns/china",
+  ...cover("china_campaign"),
+  coverAlt: "Illustrative portrait of a traveller in a Chinese temple courtyard.",
+  coverPosition: "66% 46%",
+  gallery: [{
+    id: "china-campaign-welcome",
+    src: "/images/gpt_spotlight_china_campaign_1536.webp",
+    alt: "AI-generated illustrative portrait of a traveller in a Chinese temple courtyard.",
+    title: "A China journey",
+    aspectRatio: 1.5,
+    illustrative: true,
+  }, {
+    id: "china-great-wall",
+    src: "/images/gpt_spotlight_china_v2_1536.webp",
+    alt: "AI-generated illustrative image of the Great Wall and mountain ridges, not a photograph of a Top Nomads trip.",
+    title: "The Great Wall, China",
+    aspectRatio: 1.5,
+    illustrative: true,
+  }],
+} satisfies Campaign;
+
+export const CAMPAIGNS: readonly Campaign[] = [
+  ...TRIP_GALLERIES.map((trip) => trip.slug === "thailand-malaysia-singapore" ? {
+    ...trip,
+    titleLines: ["Thailand, Malaysia", "& Singapore"],
+    ...cover("singapore"),
+    coverAlt: "Singapore's Marina Bay waterfront and lotus-shaped museum in the evening light.",
+    coverPosition: "62% 54%",
+  } : trip),
+  CHINA_CAMPAIGN,
+];
+
+export const ACTIVE_CAMPAIGN = CAMPAIGNS[0];

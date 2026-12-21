@@ -1,0 +1,177 @@
+{
+  "mode": "probe",
+  "cases": [
+    {
+      "width": 390,
+      "height": 844,
+      "name": "hero",
+      "url": "/",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "africa",
+      "url": "/",
+      "scrollY": 1604,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "campaign",
+      "url": "/",
+      "scrollY": 2819,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "campaign_actions",
+      "url": "/",
+      "scrollY": 3028,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "acts",
+      "url": "/",
+      "scrollY": 5442,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "tours",
+      "url": "/",
+      "scrollY": 4294,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "people",
+      "url": "/",
+      "scrollY": 3972,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "process",
+      "url": "/",
+      "scrollY": 9676,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "trust",
+      "url": "/",
+      "scrollY": 12224,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "trust_photo",
+      "url": "/",
+      "scrollY": 12874,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "faq",
+      "url": "/",
+      "scrollY": 13444,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "blog",
+      "url": "/",
+      "scrollY": 13671,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "closing",
+      "url": "/",
+      "scrollY": 14501,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "footer",
+      "url": "/",
+      "scrollY": 15483,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "trips",
+      "url": "/campaigns",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "catalogue",
+      "url": "/campaigns",
+      "scrollY": 1100,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-malaysia-singapore_hero",
+      "url": "/campaigns/thailand-malaysia-singapore",
+      "scrollY": 0,
+      "viewport": 472,
+      "documentWidth": 472,
+      "brokenImages": []
+    }
+  ],
+  "errors": [],
+  "failedRequests": []
+}

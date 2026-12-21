@@ -1,0 +1,37 @@
+{
+  "mode": "routes",
+  "checks": [
+    "native full-trip CTA covered qualification and source return",
+    "native destination GET form retains single-destination context",
+    "route commits happen under full cover",
+    "cross-page section navigation enters the target"
+  ],
+  "failures": [],
+  "errors": [],
+  "routeEvidence": [
+    {
+      "from": "/campaigns/thailand-malaysia-singapore",
+      "to": "/plan",
+      "phase": "covered",
+      "covered": true
+    },
+    {
+      "from": "/plan",
+      "to": "/campaigns/thailand-malaysia-singapore",
+      "phase": "covered",
+      "covered": true
+    },
+    {
+      "from": "/campaigns/thailand-malaysia-singapore",
+      "to": "/plan",
+      "phase": "covered",
+      "covered": true
+    },
+    {
+      "from": "/plan",
+      "to": "/campaigns/thailand-malaysia-singapore",
+      "phase": "covered",
+      "covered": true
+    }
+  ]
+}

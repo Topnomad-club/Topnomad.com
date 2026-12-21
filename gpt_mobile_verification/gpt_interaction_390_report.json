@@ -1,0 +1,74 @@
+{
+  "checks": [
+    {
+      "width": 390,
+      "name": "menu focus Escape and anchors"
+    },
+    {
+      "width": 390,
+      "name": "campaign chooser actions pause play"
+    },
+    {
+      "width": 390,
+      "name": "FAQ single disclosure layout"
+    },
+    {
+      "width": 390,
+      "name": "blog controls and autoplay"
+    },
+    {
+      "width": 390,
+      "name": "catalogue two columns and opening actions"
+    },
+    {
+      "width": 390,
+      "name": "search no results contextual recovery"
+    },
+    {
+      "width": 390,
+      "name": "filters sort and focus return"
+    },
+    {
+      "width": 390,
+      "name": "country chips budget validation slider recovery"
+    },
+    {
+      "width": 390,
+      "name": "catalogue sales gallery return focus scroll"
+    },
+    {
+      "width": 390,
+      "name": "gallery drag inspect Escape focus"
+    },
+    {
+      "width": 390,
+      "name": "four stage trip"
+    },
+    {
+      "width": 390,
+      "name": "four stage visa"
+    },
+    {
+      "width": 390,
+      "name": "four stage campaign"
+    },
+    {
+      "width": 390,
+      "name": "four stage tour"
+    },
+    {
+      "width": 390,
+      "name": "four stage service"
+    },
+    {
+      "width": 390,
+      "name": "four stage group"
+    },
+    {
+      "width": 390,
+      "name": "four stage unsure"
+    }
+  ],
+  "errors": [],
+  "failures": []
+}

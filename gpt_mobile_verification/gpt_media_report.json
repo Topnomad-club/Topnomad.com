@@ -1,0 +1,16 @@
+{
+  "mode": "media",
+  "checks": [
+    "phone hero requests enough pixels for portrait cover",
+    "Journey film plays only during its visible intro",
+    "portrait People media uses cover-by-height resolution",
+    "later FAQ rows are readable before reaching the top third",
+    "Africa source follows live breakpoint changes"
+  ],
+  "failures": [],
+  "errors": [],
+  "heroSource": "http://127.0.0.1:3178/_next/image?url=%2Fimages%2Fgpt_hero_environment_mobile.webp&w=560&q=78",
+  "peopleSource": "http://127.0.0.1:3178/_next/image?url=%2Fimages%2Fgpt_reason_01_main_placeholder.png&w=1024&q=78",
+  "tabletVideo": "http://127.0.0.1:3178/video/gpt_africa_film_desktop.mp4",
+  "phoneVideo": "http://127.0.0.1:3178/video/gpt_africa_film_mobile.mp4"
+}

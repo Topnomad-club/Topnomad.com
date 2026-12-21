@@ -1,0 +1,33 @@
+{
+  "mode": "sales",
+  "checks": [
+    "thailand-malaysia-singapore settled card 0",
+    "thailand-malaysia-singapore settled card 1",
+    "thailand-malaysia-singapore settled card 2",
+    "thailand-malaysia-singapore settled card 3",
+    "thailand-malaysia-singapore reverse and deep refresh",
+    "thailand-cambodia-vietnam settled card 0",
+    "thailand-cambodia-vietnam settled card 1",
+    "thailand-cambodia-vietnam settled card 2",
+    "thailand-cambodia-vietnam settled card 3",
+    "thailand-cambodia-vietnam reverse and deep refresh",
+    "cancun-cabo-san-lucas settled card 0",
+    "cancun-cabo-san-lucas settled card 1",
+    "cancun-cabo-san-lucas settled card 2",
+    "cancun-cabo-san-lucas reverse and deep refresh"
+  ],
+  "failures": [],
+  "errors": [],
+  "thailand-malaysia-singapore_reload": {
+    "before": 1529,
+    "after": 1529
+  },
+  "thailand-cambodia-vietnam_reload": {
+    "before": 1532,
+    "after": 1532
+  },
+  "cancun-cabo-san-lucas_reload": {
+    "before": 1504,
+    "after": 1504
+  }
+}

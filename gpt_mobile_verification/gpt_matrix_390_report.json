@@ -1,0 +1,327 @@
+{
+  "mode": "matrix",
+  "cases": [
+    {
+      "width": 390,
+      "height": 844,
+      "name": "hero",
+      "url": "/",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "africa",
+      "url": "/",
+      "scrollY": 1604,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "campaign",
+      "url": "/",
+      "scrollY": 2819,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "campaign_actions",
+      "url": "/",
+      "scrollY": 3028,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "acts",
+      "url": "/",
+      "scrollY": 5577,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "tours",
+      "url": "/",
+      "scrollY": 7805,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "people",
+      "url": "/",
+      "scrollY": 10690,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "process",
+      "url": "/",
+      "scrollY": 16019,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "trust",
+      "url": "/",
+      "scrollY": 17722,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "trust_photo",
+      "url": "/",
+      "scrollY": 18372,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "faq",
+      "url": "/",
+      "scrollY": 19078,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "blog",
+      "url": "/",
+      "scrollY": 20149,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "closing",
+      "url": "/",
+      "scrollY": 20979,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "footer",
+      "url": "/",
+      "scrollY": 22095,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "trips",
+      "url": "/campaigns",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "catalogue",
+      "url": "/campaigns",
+      "scrollY": 844,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-malaysia-singapore_hero",
+      "url": "/campaigns/thailand-malaysia-singapore",
+      "scrollY": 0,
+      "viewport": 472,
+      "documentWidth": 472,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-malaysia-singapore_deck",
+      "url": "/campaigns/thailand-malaysia-singapore",
+      "scrollY": 1360,
+      "viewport": 472,
+      "documentWidth": 472,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-malaysia-singapore_handled",
+      "url": "/campaigns/thailand-malaysia-singapore",
+      "scrollY": 5469,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-malaysia-singapore_gallery",
+      "url": "/campaigns/thailand-malaysia-singapore/gallery",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-cambodia-vietnam_hero",
+      "url": "/campaigns/thailand-cambodia-vietnam",
+      "scrollY": 0,
+      "viewport": 472,
+      "documentWidth": 472,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-cambodia-vietnam_deck",
+      "url": "/campaigns/thailand-cambodia-vietnam",
+      "scrollY": 1373,
+      "viewport": 472,
+      "documentWidth": 472,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-cambodia-vietnam_handled",
+      "url": "/campaigns/thailand-cambodia-vietnam",
+      "scrollY": 5508,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "thailand-cambodia-vietnam_gallery",
+      "url": "/campaigns/thailand-cambodia-vietnam/gallery",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "cancun-cabo-san-lucas_hero",
+      "url": "/campaigns/cancun-cabo-san-lucas",
+      "scrollY": 0,
+      "viewport": 472,
+      "documentWidth": 472,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "cancun-cabo-san-lucas_deck",
+      "url": "/campaigns/cancun-cabo-san-lucas",
+      "scrollY": 1350,
+      "viewport": 472,
+      "documentWidth": 472,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "cancun-cabo-san-lucas_handled",
+      "url": "/campaigns/cancun-cabo-san-lucas",
+      "scrollY": 4468,
+      "viewport": 398,
+      "documentWidth": 398,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "cancun-cabo-san-lucas_gallery",
+      "url": "/campaigns/cancun-cabo-san-lucas/gallery",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "china_gallery",
+      "url": "/campaigns/china/gallery",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "turkey_gallery",
+      "url": "/campaigns/turkey/gallery",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "gambia_gallery",
+      "url": "/campaigns/gambia/gallery",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "name": "plan",
+      "url": "/plan",
+      "scrollY": 0,
+      "viewport": 390,
+      "documentWidth": 390,
+      "brokenImages": []
+    }
+  ],
+  "errors": [],
+  "failedRequests": []
+}
