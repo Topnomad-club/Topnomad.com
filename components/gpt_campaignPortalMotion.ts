@@ -77,5 +77,7 @@ export function changeCampaign(outgoing: HTMLElement, incoming: HTMLElement, mas
     timeline.to(preview.querySelector("img"), { xPercent: -12, opacity: 0, duration: .25, ease: "power3.inOut", overwrite: true }, .78);
     timeline.to(preview.querySelector("span"), { yPercent: -55, opacity: 0, duration: .25, ease: "power3.inOut", overwrite: true }, .78);
   }
+  // Keep the assigned curved reveal, but settle phone gestures promptly.
+  if (window.matchMedia("(max-width: 700px)").matches) timeline.timeScale(2.5);
   return timeline;
 }

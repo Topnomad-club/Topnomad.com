@@ -9,6 +9,7 @@ import CampaignGlyph from "../gpt_CampaignGlyph";
 import { campaigns, campaignFormContext } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { track } from "@/components/gpt_analytics/gpt_Analytics";
+import { capturePosthog, getAnalyticsContext } from "@/components/gpt_analytics/gpt_posthogClient";
 import { SITE_CONTACT, SITE_SOCIALS } from "@/data/gpt_siteContact";
 import { useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
 import JourneyRibbon from "./gpt_JourneyRibbon";
@@ -79,9 +80,14 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const revealTimer = useRef(0);
   const navigation = useRef<HTMLDivElement>(null);
   const company = useRef<HTMLInputElement>(null);
+  const formViewed = useRef(false);
+  const formStarted = useRef(false);
+  const lastTrackedStep = useRef("");
+  const submitAttempts = useRef(0);
   const dirty = Object.values(draft.branches).some((branch) => branch && Object.entries(branch).some(([field, value]) => !["campaign", "tour", "service"].includes(field) && Boolean(Array.isArray(value) ? value.length : value))) || Boolean(contact.name || contact.email || contact.phone);
   const requestContext = path === "campaign" && textAnswer(answers, "campaignSelection") ? { ...context, destination: textAnswer(answers, "campaignSelection") } : context;
   const request: PlanRequest | undefined = path ? { path, answers, contact, context: requestContext, company: "" } : undefined;
+  const analyticsCampaign = path === "campaign" ? campaigns.find(item => item.title === textAnswer(answers, "campaign"))?.slug ?? "custom" : "custom";
   const fullText = request ? requestText(request) : "";
 
   useEffect(() => {
@@ -103,6 +109,22 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, receipt]);
   useEffect(() => () => { motion.current?.kill(); window.clearTimeout(advanceTimer.current); window.clearTimeout(revealTimer.current); }, []);
+  useEffect(() => {
+    if (restoredKey !== key || receipt) return;
+    const properties = { form: "plan_your_trip", request_type: path, stage, screen, campaign: analyticsCampaign };
+    if (!formViewed.current) { formViewed.current = true; capturePosthog("plan_form_viewed", properties); }
+    const step = `${screen}:${path}:${stage}`;
+    if (lastTrackedStep.current !== step) {
+      lastTrackedStep.current = step;
+      capturePosthog("plan_step_viewed", properties);
+    }
+  }, [restoredKey, key, receipt, path, stage, screen, analyticsCampaign]);
+
+  function markStarted(requestType: PathId | "" = path) {
+    if (formStarted.current) return;
+    formStarted.current = true;
+    capturePosthog("plan_form_started", { form: "plan_your_trip", request_type: requestType, stage, screen });
+  }
 
   function move(next: Partial<Draft>, direction = 1, immediate = false) {
     if (locked.current || sending) return;
@@ -130,6 +152,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
 
   function change(key: string, value: string | string[]) {
     if (!path) return;
+    markStarted();
     const picked = key === "campaign" ? campaigns.find((item) => item.title === value) : undefined;
     setDraft((current) => ({ ...current, branches: { ...current.branches, [path]: { ...current.branches[path], [key]: value, ...(picked ? { timing: picked.dateLabel, destination: [...(picked.countries ?? [])], campaignSelection: "full-journey" } : {}) } } }));
     const field = fieldsFor(path, stage, { ...answers, [key]: value }).find((item) => item.id === key);
@@ -147,7 +170,8 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     if (error) next[field.id] = error; else delete next[field.id];
     setErrors(next);
   }
-  function showErrors(next: Errors) {
+  function showErrors(next: Errors, errorStage = stage) {
+    capturePosthog("plan_validation_failed", { form: "plan_your_trip", request_type: path, stage: errorStage, screen, error_count: Object.keys(next).length, field_ids: Object.keys(next) });
     setErrors(next);
     requestAnimationFrame(() => {
       const id = Object.keys(next)[0];
@@ -164,6 +188,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     if (screen === "arrival") { move({ screen: "details" }); return; }
     const next = stage === 2 ? validateContact(contact) : path ? validateFields(fieldsFor(path, stage, answers), answers) : { path: "Please choose a request type." };
     if (Object.keys(next).length) { showErrors(next); return; }
+    capturePosthog("plan_step_completed", { form: "plan_your_trip", request_type: path, stage, screen, campaign: analyticsCampaign });
     move({ stage: Math.min(stage + 1, 3), highest: Math.max(draft.highest, stage + 1) });
   }
   function back() {
@@ -176,7 +201,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
       const check = index === 2 ? validateContact(contact) : validateFields(fieldsFor(path, index, answers), answers);
       if (Object.keys(check).length) {
         move({ stage: index, screen: "details" }, -1, true);
-        showErrors(check);
+        showErrors(check, index);
         return false;
       }
     }
@@ -188,6 +213,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     move({ stage: target, screen: path ? "details" : "choose" }, target < stage ? -1 : 1);
   }
   function choose(selected: PathId) {
+    markStarted(selected);
     setDraft((current) => ({ ...current, path: selected, highest: selected === current.path ? current.highest : 0 }));
     setErrors({});
   }
@@ -229,17 +255,26 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     if (!request || receipt || locked.current || sending) return;
     if (!recoverInvalid()) return;
     locked.current = true; setSending(true); setDeliveryError("");
+    const telemetry = getAnalyticsContext();
+    const startedAt = performance.now();
+    capturePosthog("plan_submit_attempted", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, retry: submitAttempts.current++ > 0 });
     startTransition(async () => {
       try {
-        const result = await submitPlan({ ...request, company: company.current?.value ?? "" });
+        const result = await submitPlan({ ...request, company: company.current?.value ?? "", telemetry });
         if (result.ok) {
           if (result.delivered) memoryDrafts.delete(key);
           setReceipt(result.reference);
           setQualified(result.qualified); setDelivered(result.delivered); setWhatsapp(result.whatsappUrl ?? "");
           track("lead_submit", { form: "plan_your_trip", routing: result.qualified ? "qualified" : "declined", budget_tier: textAnswer(answers, "budget"), request_type: path });
           requestAnimationFrame(() => heading.current?.focus());
-        } else setDeliveryError(result.message);
-      } catch { setDeliveryError("We could not confirm delivery. Your request is still here. Please try again, copy your details, or email us."); }
+        } else {
+          capturePosthog("plan_submit_failed", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, reason: "rejected", duration_ms: performance.now() - startedAt });
+          setDeliveryError(result.message);
+        }
+      } catch {
+        capturePosthog("plan_submit_failed", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, reason: "network", duration_ms: performance.now() - startedAt });
+        setDeliveryError("We could not confirm delivery. Your request is still here. Please try again, copy your details, or email us.");
+      }
       finally { locked.current = false; setSending(false); }
     });
   }
@@ -310,7 +345,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
               </fieldset> : stage < 2 && path ? <>
                 {path === "campaign" && <p className={styles.fieldHint}>Campaign dates and availability are confirmed by the team. No place is reserved at this stage.</p>}
                 <PlanFields fields={fieldsFor(path, stage, answers)} answers={answers} errors={errors} change={change} blur={blur} />
-              </> : stage === 2 ? <PlanContact contact={contact} errors={errors} setErrors={setErrors} change={(key, value) => setDraft((current) => ({ ...current, contact: { ...current.contact, [key]: value } }))} /> : request && <>
+              </> : stage === 2 ? <PlanContact contact={contact} errors={errors} setErrors={setErrors} change={(key, value) => { markStarted(); setDraft((current) => ({ ...current, contact: { ...current.contact, [key]: value } })); }} /> : request && <>
                 <div className={styles.review}>{reviewGroups(request, pricing).map((group) => <section key={group.title} aria-labelledby={`gpt_plan_review_${group.stage}`}>
                   <div className={styles.reviewHeading}><h2 id={`gpt_plan_review_${group.stage}`}>{group.title}</h2><PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => edit(group.stage)} aria-label={`Edit ${group.title.toLowerCase()}`}>Edit <Arrow /></PlanButton></div>
                   {group.rows.length ? <dl>{group.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl> : <p>No additional details. You can discuss this with the team.</p>}

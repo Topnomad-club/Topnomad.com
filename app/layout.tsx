@@ -4,6 +4,7 @@ import PageTransitionProvider from "@/components/gpt_PageTransitionProvider";
 import "./globals.css";
 import { Analytics } from "@/components/gpt_analytics/gpt_Analytics";
 import { CtaTracker } from "@/components/gpt_analytics/gpt_CtaTracker";
+import PostHogAnalytics from "@/components/gpt_analytics/gpt_PostHogAnalytics";
 import { JsonLd } from "@/components/gpt_seo/gpt_JsonLd";
 import { organizationJsonLd } from "@/data/gpt_seo";
 import { SITE_URL } from "@/data/gpt_indexing";
@@ -32,7 +33,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={raleway.variable}>
-      <body><Analytics /><CtaTracker /><JsonLd data={organizationJsonLd} /><PageTransitionProvider>{children}</PageTransitionProvider></body>
+      <body><Analytics /><PostHogAnalytics /><CtaTracker /><JsonLd data={organizationJsonLd} /><PageTransitionProvider>{children}</PageTransitionProvider></body>
     </html>
   );
 }

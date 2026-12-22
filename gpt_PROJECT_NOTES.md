@@ -573,3 +573,18 @@ height-only changes and refreshes on real width changes, eliminating a reproduce
 824px cumulative section-position jump. Desktop/no-JS use the native svh fallback.
 See `gpt_mobile_verification/gpt_PROCESS_MOBILE_REPAIR.md` for evidence and commands.
 The user authorized pushing the form repairs together with this mobile follow-up.
+
+## Package-value wording and mobile campaign swipes, 22 December 2026
+
+The owner confirmed transfers are included and should be in the shared package
+template. This supersedes earlier notes excluding transfers. All six current offers
+now include that service, including their detail descriptions and automatic diagrams.
+Catalogue and featured prices are introduced by “Flights, stays, tours & transfers”
+and “All for”, with restrained emphasis and no bullet list. The only visible em dash
+found in production copy was removed from the date-picker helper. See
+`gpt_mobile_verification/gpt_PACKAGE_VALUE_NOTES.md` for checks and captures.
+
+The preceding local swipe change extends mobile Campaign Spotlights gestures across
+the card, removes the congested preview title, moves navigation below the card, and
+preserves the curved reveal at a faster mobile time scale. See
+`gpt_mobile_verification/gpt_CAMPAIGN_SWIPE_NOTES.md`. Both follow-ups remain local.

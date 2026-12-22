@@ -8,11 +8,14 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "seo:audit": "node gpt_scripts/gpt_seo_audit.mjs",
-    "test:forms": "node --test gpt_scripts/gpt_forms.test.mjs components/gpt_plan/gpt_resend.test.mjs components/gpt_campaign_sales/gpt_campaignRequests.test.mjs components/gpt_trips/gpt_trips.test.mjs"
+    "test:forms": "node --test gpt_scripts/gpt_forms.test.mjs components/gpt_plan/gpt_resend.test.mjs components/gpt_campaign_sales/gpt_campaignRequests.test.mjs components/gpt_trips/gpt_trips.test.mjs",
+    "test:analytics": "node --test gpt_scripts/gpt_posthog.test.mjs"
   },
   "dependencies": {
     "gsap": "3.15.0",
     "next": "16.3.0",
+    "posthog-js": "^1.467.6",
+    "posthog-node": "^6.13.3",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -21,5 +24,8 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

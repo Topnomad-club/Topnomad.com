@@ -3,7 +3,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
-import { fieldsFor, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type PlanRequest, type PublicContext } from "./gpt_planConfig";
+import { captureFormServer } from "@/components/gpt_analytics/gpt_posthogServer";
+import { BOOKABLE_CAMPAIGNS, fieldsFor, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 
 type Result = { ok: true; reference: string; qualified: boolean; delivered: boolean; whatsappUrl?: string } | { ok: false; message: string };
 const attempts = new Map<string, { count: number; expires: number }>();
@@ -25,11 +26,16 @@ function safeAnswers(value: unknown): Answers | null {
 export async function submitPlan(input: unknown): Promise<Result> {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, message: "Please check your request and try again." };
   const raw = input as Record<string, unknown>;
+  const startedAt = Date.now();
+  const reject = (message: string, reason: "invalid_request" | "validation" | "rate_limit", errors: string[] = []) => {
+    captureFormServer(raw.telemetry, "plan_request_rejected", { form: "plan_your_trip", request_type: raw.path, reason, field_ids: errors, error_count: errors.length });
+    return { ok: false as const, message };
+  };
   // Bot traps never fabricate a received request.
   if (raw.company || !isPath(raw.path)) return { ok: false, message: "We could not send this request. Please contact us by email." };
   const answers = safeAnswers(raw.answers);
   const contact = safeAnswers(raw.contact);
-  if (!answers || !contact) return { ok: false, message: "Some answers could not be read. Please check your request." };
+  if (!answers || !contact) return reject("Some answers could not be read. Please check your request.", "invalid_request");
   const context: PublicContext = {};
   if (raw.context && typeof raw.context === "object") {
     for (const key of ["type", "campaign", "tour", "service", "region", "destination", "interest", "dest"] as const) {
@@ -38,7 +44,7 @@ export async function submitPlan(input: unknown): Promise<Result> {
     }
   }
   const errors = { ...validateFields(fieldsFor(raw.path, 0, answers), answers), ...validateFields(fieldsFor(raw.path, 1, answers), answers), ...validateContact(contact) };
-  if (Object.keys(errors).length) return { ok: false, message: "Please review your trip and contact details before sending." };
+  if (Object.keys(errors).length) return reject("Please review your trip and contact details before sending.", "validation", Object.keys(errors));
   // A bounded per-process abuse guard. A multi-instance deployment also needs an
   // upstream shared limiter; do not treat this as a distributed security service.
   const requestHeaders = await headers();
@@ -46,18 +52,24 @@ export async function submitPlan(input: unknown): Promise<Result> {
   const now = Date.now();
   for (const [key, value] of attempts) if (value.expires < now) attempts.delete(key);
   const attempt = attempts.get(identity) ?? { count: 0, expires: now + 600_000 };
-  if (attempt.count >= 5 || attempts.size >= 5000) return { ok: false, message: "There have been several attempts. Please wait a little, or send your request by email." };
+  if (attempt.count >= 5 || attempts.size >= 5000) return reject("There have been several attempts. Please wait a little, or send your request by email.", "rate_limit");
   attempts.set(identity, { ...attempt, count: attempt.count + 1 });
   const reference = `TN-${randomUUID().slice(0, 8).toUpperCase()}`;
   const request: PlanRequest = { path: raw.path, answers, contact, context, company: "" };
   const qualified = answers.budget !== "< $2k";
+  const analyticsCampaign = raw.path === "campaign" ? BOOKABLE_CAMPAIGNS.find(item => item.title === textAnswer(answers, "campaign"))?.id : undefined;
+  captureFormServer(raw.telemetry, "plan_request_validated", { form: "plan_your_trip", request_type: raw.path, campaign: analyticsCampaign, qualified });
   const text = requestText(request);
   const whatsappUrl = qualified ? `https://wa.me/2349124868201?text=${encodeURIComponent(text)}` : undefined;
   const outcome = { ok: true as const, reference, qualified, whatsappUrl };
+  const deliveryResult = (delivered: boolean, delivery_route: "primary" | "fallback" | "unavailable" | "failed", reason?: "not_configured" | "provider_failed") => {
+    captureFormServer(raw.telemetry, "plan_delivery_result", { form: "plan_your_trip", request_type: raw.path, campaign: analyticsCampaign, qualified, delivered, delivery_route, reason, duration_ms: Date.now() - startedAt });
+    return { ...outcome, delivered };
+  };
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error("Plan My Trip email is unavailable: RESEND_API_KEY is missing.", { reference });
-    return { ...outcome, delivered: false };
+    return deliveryResult(false, "unavailable", "not_configured");
   }
   const to = [process.env.TOP_NOMAD_FORMS_RECIPIENT || "topnomadsclub@gmail.com"];
   const details = `Request reference: ${reference}\nQualification: ${qualified ? "Qualified" : "Not qualified"}\n\n${text}`;
@@ -80,7 +92,7 @@ export async function submitPlan(input: unknown): Promise<Result> {
       subject: `Trip request ${reference}`,
       text: details,
     }, 9000);
-    return { ...outcome, delivered: true };
+    return deliveryResult(true, "primary");
   } catch {
     console.error("Plan My Trip primary notification failed; trying the fallback.", { reference });
   }
@@ -93,9 +105,9 @@ export async function submitPlan(input: unknown): Promise<Result> {
       subject: `Trip request ${reference}: primary email failed`,
       text: `The initial notification was not acknowledged. Check for the same reference before responding.\n\n${details}`,
     }, 3000);
-    return { ...outcome, delivered: true };
+    return deliveryResult(true, "fallback");
   } catch {
     console.error("Plan My Trip fallback notification also failed.", { reference });
-    return { ...outcome, delivered: false };
+    return deliveryResult(false, "failed", "provider_failed");
   }
 }

@@ -63,7 +63,7 @@ export default function DateRangeField({ id, value, change, blur, invalid, descr
   const setUndecided = (on: boolean) => change(on ? TIMING_UNDECIDED : "");
 
   const summary = undecided ? TIMING_UNDECIDED
-    : start ? `${formatRange(start, end)}${end && end !== start ? "" : " — tap another day for a range"}`
+    : start ? `${formatRange(start, end)}${end && end !== start ? "" : ". Tap another day for a range."}`
     : "No dates selected yet";
 
   return <div className={styles.dateField}>

@@ -15,7 +15,7 @@ export function CtaTracker() {
     };
     const onSubmit = (event: SubmitEvent) => {
       const form = event.target;
-      if (!(form instanceof HTMLFormElement) || new URL(form.action).pathname !== "/plan" || form.method !== "get") return;
+      if (!(form instanceof HTMLFormElement) || !form.getAttribute("action") || new URL(form.action).pathname !== "/plan" || form.method !== "get") return;
       const campaign = new FormData(form).get("campaign");
       track("cta_click", { location: window.location.pathname, campaign: typeof campaign === "string" && /^[a-z0-9-]{1,100}$/.test(campaign) ? campaign : "custom" });
     };

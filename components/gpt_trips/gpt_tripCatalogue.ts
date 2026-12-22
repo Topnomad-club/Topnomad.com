@@ -10,6 +10,15 @@ export const ALL_COUNTRIES = Array.from(new Set<string>([...TRIP_COUNTRIES, ...A
 export const TRIP_SORTS = ["recommended", "month", "price-low", "price-high"] as const;
 export type TripFilters = { q: string; countries: string[]; regions: string[]; min: string; max: string; sort: typeof TRIP_SORTS[number] };
 export const EMPTY_TRIP_FILTERS: TripFilters = { q: "", countries: [], regions: [], min: "", max: "", sort: "recommended" };
+
+/** Short package value statement, derived from the trip's confirmed services. */
+export function tripPackageInclusions(trip: Campaign): string {
+  if (!trip.inclusionsConfirmed) return "";
+  const labels = ([['flights', 'Flights'], ['hotels', 'stays'], ['tours', 'tours'], ['transfers', 'transfers']] as const)
+    .filter(([id]) => trip.services.some(service => service.id === id)).map(([, label]) => label);
+  if (labels.length < 2) return labels.join("");
+  return `${labels.slice(0, -1).join(", ")} & ${labels.at(-1)}`;
+}
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const amount = (value: string) => /^\d{1,12}(?:\.\d{1,6})?$/.test(value) ? value : "";
 

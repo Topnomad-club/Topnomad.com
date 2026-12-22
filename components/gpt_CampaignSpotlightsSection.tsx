@@ -29,7 +29,8 @@ export default function CampaignSpotlightsSection() {
   const lastChangeRef = useRef(0);
   const selectRef = useRef<(index: number, manual?: boolean, instant?: boolean) => void>(() => {});
   const swapRef = useRef<gsap.core.Timeline | null>(null);
-  const swipeRef = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swipeRef = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
+  const swipeClickUntilRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [enhanced, setEnhanced] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -152,7 +153,7 @@ export default function CampaignSpotlightsSection() {
       if (campaignCanAutoplay({ documentVisible: !document.hidden, visible: visibleRef.current,
         reduced: reducedRef.current, paused: manualPauseRef.current, hovered: hoverRef.current,
         focused: focusRef.current, explicitPlay: explicitPlayRef.current,
-        chooserOpen: false, busy: busyRef.current })
+        chooserOpen: false, busy: busyRef.current || Boolean(swipeRef.current) })
         && performance.now() - lastChangeRef.current >= CAMPAIGN_INTERVAL) {
         selectRef.current(activeRef.current + 1, false);
       }
@@ -177,16 +178,35 @@ export default function CampaignSpotlightsSection() {
   }
 
   function beginSwipe(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "mouse" || !event.isPrimary) return;
-    pause();
-    swipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    if (!event.isPrimary) { swipeRef.current = null; return; }
+    if (!enhanced || busyRef.current || transitioning || event.pointerType === "mouse" || !window.matchMedia("(max-width: 700px)").matches) return;
+    swipeRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: false };
+  }
+
+  function moveSwipe(event: PointerEvent<HTMLDivElement>) {
+    const start = swipeRef.current;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = Math.abs(event.clientX - start.x);
+    const dy = Math.abs(event.clientY - start.y);
+    if (!start.horizontal && dy > 10 && dy > dx) { swipeRef.current = null; return; }
+    if (!start.horizontal && dx > 10 && dx > dy * 1.35) {
+      start.horizontal = true;
+      pause();
+      // Capture only a horizontal drag. Capturing on pointerdown would retarget
+      // ordinary taps away from the trip links and next-preview button.
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (start.horizontal) swipeClickUntilRef.current = performance.now() + 400;
   }
 
   function endSwipe(event: PointerEvent<HTMLDivElement>) {
     const start = swipeRef.current;
     swipeRef.current = null;
     if (!start || start.id !== event.pointerId) return;
+    lastChangeRef.current = performance.now();
     const direction = classifySwipe(event.clientX - start.x, event.clientY - start.y);
+    if (start.horizontal || direction) swipeClickUntilRef.current = performance.now() + 400;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (direction) selectCampaign(activeRef.current + direction);
   }
 
@@ -216,7 +236,13 @@ export default function CampaignSpotlightsSection() {
           <a className={styles.collectionLink} id="gpt-campaign-all-trips" href="/campaigns" onClick={(event) => follow(event, "/campaigns", CAMPAIGNS[activeIndex].slug)}>View all trips <CampaignGlyph name="arrow" /></a>
         </header>
 
-        <div className={styles.stage} data-portal-stage>
+        <div className={styles.stage} data-portal-stage onPointerDown={beginSwipe} onPointerMove={moveSwipe} onPointerUp={endSwipe}
+          onPointerCancel={() => { swipeRef.current = null; }} onLostPointerCapture={event => {
+            if (event.target === event.currentTarget) swipeRef.current = null;
+          }}
+          onClickCapture={event => {
+            if (performance.now() < swipeClickUntilRef.current) { event.preventDefault(); event.stopPropagation(); }
+          }}>
           <svg className={styles.maskDefinitions} aria-hidden="true" focusable="false"><defs>
             <clipPath id="gpt-campaign-window-edge" clipPathUnits="objectBoundingBox">
               <path d="M.012,0 H.982 Q1,0 .999,.04 L.982,.96 Q.981,1 .966,1 H.012 Q0,1 0,.96 V.04 Q0,0 .012,0 Z" />
@@ -234,8 +260,7 @@ export default function CampaignSpotlightsSection() {
                 aria-hidden={enhanced && index !== activeIndex ? true : undefined}
                 inert={enhanced && (index !== activeIndex || busy) ? true : undefined}
                 aria-labelledby={"gpt-campaign-heading-" + entry.slug}>
-                <div className={styles.mainMedia} data-media-frame onPointerDown={beginSwipe} onPointerUp={endSwipe}
-                  onPointerCancel={() => { swipeRef.current = null; }}>
+                <div className={styles.mainMedia} data-media-frame>
                   <div className={styles.photoClip} style={{ clipPath: "url(#gpt-campaign-window-edge)" }}>
                   <div className={styles.curveReveal} data-cover-clip>
                     <div className={styles.photograph} data-cover-image>
@@ -287,10 +312,11 @@ export default function CampaignSpotlightsSection() {
             style={{ clipPath: "url(#gpt-campaign-peek-edge)" }}
             aria-label={"Next campaign: " + next.title} onClick={(event) => selectCampaign(activeIndex + 1, true, event.detail === 0)}>
             <img src={next.coverImage} srcSet={next.coverSrcSet} sizes="160px" alt="" style={{ objectPosition: next.coverPosition }} loading="lazy" draggable="false" />
-            <span key={next.slug}>{next.title}<CampaignGlyph name="arrow" /></span>
+            <span key={next.slug}><span className={styles.nextTitle}>{next.title}</span><CampaignGlyph name="arrow" /></span>
           </button>
 
         </div>
+          <p className={styles.swipeHint}>Swipe to explore</p>
           <div className={styles.controls} role="group" aria-label="Campaign navigation">
             <button {...CONTROL_ATTRIBUTES} aria-label="Previous campaign" disabled={busy || transitioning}
               onClick={(event) => selectCampaign(activeIndex - 1, true, event.detail === 0)}><span className={styles.reverseArrow}><CampaignGlyph name="arrow" /></span></button>

@@ -1,0 +1,38 @@
+[
+  {
+    "width": 320,
+    "reduced": false,
+    "forwardSwipe": "passed",
+    "reverseSwipe": "passed",
+    "verticalScroll": "passed",
+    "unclutteredPreview": "passed",
+    "controlsBelowCard": "passed",
+    "previewTap": "passed",
+    "tripLinkTap": "passed",
+    "errors": []
+  },
+  {
+    "width": 390,
+    "reduced": false,
+    "forwardSwipe": "passed",
+    "reverseSwipe": "passed",
+    "verticalScroll": "passed",
+    "unclutteredPreview": "passed",
+    "controlsBelowCard": "passed",
+    "previewTap": "passed",
+    "tripLinkTap": "passed",
+    "errors": []
+  },
+  {
+    "width": 430,
+    "reduced": true,
+    "forwardSwipe": "passed",
+    "reverseSwipe": "passed",
+    "verticalScroll": "passed",
+    "unclutteredPreview": "passed",
+    "controlsBelowCard": "passed",
+    "previewTap": "passed",
+    "tripLinkTap": "passed",
+    "errors": []
+  }
+]

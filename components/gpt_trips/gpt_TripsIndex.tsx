@@ -14,7 +14,7 @@ import CampaignGlyph from "../gpt_CampaignGlyph";
 import { usePageTransition } from "../gpt_PageTransitionProvider";
 import Footer from "../gpt_SiteFooter";
 import Nav from "./gpt_SiteNav";
-import { ALL_COUNTRIES, EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripEnquiryCountries, tripFilterParams, type TripFilters } from "./gpt_tripCatalogue";
+import { ALL_COUNTRIES, EMPTY_TRIP_FILTERS, TRIP_COUNTRIES, TRIP_REGIONS, filterTrips, parseTripFilters, tripBudgetError, tripEnquiryCountries, tripFilterParams, tripPackageInclusions, type TripFilters } from "./gpt_tripCatalogue";
 import styles from "./gpt_TripsIndex.module.css";
 import { observeTripCards } from "./gpt_cardReveal";
 import { readTripsReturn } from "./gpt_tripsReturn";
@@ -248,7 +248,11 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <p className={styles.date}>{featured.dateLabel}</p>
             <p className={styles.promise}>{featured.promise}</p>
             <p className={styles.description}>{featured.introduction}</p>
-            <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>{featured.priceBasis ?? "per person"}</span></p>
+            <div className={styles.packageOffer}>
+              <p className={styles.packageInclusions}>{tripPackageInclusions(featured)}</p>
+              <p className={styles.packagePriceLead}>All for</p>
+              <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>{featured.priceBasis ?? "per person"}</span></p>
+            </div>
             <p className={styles.availability}>Exact dates and availability on request.</p>
             {actionLinks(featured.slug, "featured")}
           </div>
@@ -289,7 +293,11 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           {results.map((trip) => <li key={trip.slug} data-trip-card={trip.slug}><article>
             <div className={styles.tripPhoto}><Image src={trip.hero.src} alt={trip.hero.alt} fill sizes={cardSizes} quality={78} /></div>
             <h3>{trip.title}</h3><p className={styles.cardDate}>{trip.dateLabel}</p><p className={styles.cardPromise}>{trip.days} days</p>
-            <p className={styles.cardPrice}><strong><Money amount={trip.price} /></strong><span>{trip.priceBasis ?? "per person"}</span></p>
+            <div className={styles.packageOffer}>
+              <p className={styles.packageInclusions}>{tripPackageInclusions(trip)}</p>
+              <p className={styles.packagePriceLead}>All for</p>
+              <p className={styles.cardPrice}><strong><Money amount={trip.price} /></strong><span>{trip.priceBasis ?? "per person"}</span></p>
+            </div>
             {actionLinks(trip.slug, "catalogue")}
           </article></li>)}
         </ul>

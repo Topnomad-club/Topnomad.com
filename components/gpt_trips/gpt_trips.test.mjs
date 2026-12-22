@@ -202,7 +202,8 @@ test("galleries use only distinct supplied images, accurate dimensions and prove
 });
 
 test("handled diagrams have one real icon and connector per service, for four or five inclusions", () => {
-  for (const campaign of [...sales.campaigns, ...sales.historicalCampaigns]) {
+  const withoutTransfers = { ...sales.campaigns[0], services: sales.campaigns[0].services.filter(service => service.id !== "transfers") };
+  for (const campaign of [...sales.campaigns, ...sales.historicalCampaigns, withoutTransfers]) {
     const html = renderToStaticMarkup(React.createElement(CampaignSalesPage, { campaign }));
     const diagram = html.match(/<div class="diagram"[\s\S]*?<p class="diagramResult"/)?.[0];
     assert.ok(diagram);
@@ -215,11 +216,29 @@ test("handled diagrams have one real icon and connector per service, for four or
     assert.equal((diagram.match(/data-campaign-connector="desktop"/g) ?? []).length, count);
     assert.equal((diagram.match(/data-campaign-connector="mobile"/g) ?? []).length, count);
     assert.doesNotMatch(diagram, /NaN|undefined/);
-    if (!campaign.archived) assert.doesNotMatch(diagram, />Transfers</);
+    if (campaign.services.some(service => service.id === "transfers")) assert.match(diagram, />Transfers</);
+    else assert.doesNotMatch(diagram, />Transfers</);
   }
   const css = readFileSync(resolve(site, "components/gpt_campaign_sales/gpt_CampaignSalesPage.module.css"), "utf8");
   assert.match(css, /repeat\(var\(--service-count\), minmax\(0, 1fr\)\)/);
   assert.match(css, /\.diagram\[data-service-count="4"\] \.serviceTile:nth-child\(n\) \{ grid-column: span 3/);
+});
+
+test("each package card explains the full package before its localized price", () => {
+  const html = renderToStaticMarkup(React.createElement(TripsIndex, { initialFilters: empty }));
+  for (const trip of sales.campaigns) {
+    assert.equal(catalogue.tripPackageInclusions(trip), "Flights, stays, tours & transfers");
+    assert.ok(trip.services.some(service => service.id === "transfers"));
+    assert.match(trip.handledDescription, /transfers/);
+    const card = html.slice(html.indexOf(`data-trip-card="${trip.slug}"`)).split("</article>")[0];
+    assert.match(card, /Flights, stays, tours &amp; transfers/);
+    assert.ok(card.indexOf("Flights, stays") < card.indexOf("All for"));
+    assert.ok(card.indexOf("All for") < card.indexOf('class="cardPrice"'));
+    assert.ok(card.includes(trip.priceBasis ?? "per person"));
+    assert.doesNotMatch(card, /—|&mdash;|&#8212;/);
+  }
+  assert.equal(catalogue.tripPackageInclusions({ ...sales.campaigns[0], inclusionsConfirmed: false }), "");
+  assert.equal(catalogue.tripPackageInclusions({ ...sales.campaigns[0], services: sales.campaigns[0].services.filter(service => service.id !== "transfers") }), "Flights, stays & tours");
 });
 
 test("spotlight title uses two controlled desktop lines with natural mobile word wrapping", () => {
@@ -243,7 +262,7 @@ test("spotlight title uses two controlled desktop lines with natural mobile word
   assert.doesNotMatch(css, /\.titleLine \{[^}]*white-space: nowrap/);
   assert.match(css, /\.campaignTitle \{[^}]*line-height: 1\.04/);
   assert.match(css, /\.controls \{[^}]*bottom: 6px/);
-  assert.match(css, /\.controls \{ position: static; grid-area: 1 \/ 1/);
+  assert.match(css, /\.controls \{ position: static; grid-area: 3 \/ 1/);
 });
 test("mobile source contract keeps two columns, readable facts, full-size actions and reduced-motion fallback", () => {
   const css = readFileSync(resolve(directory, "gpt_TripsIndex.module.css"), "utf8");

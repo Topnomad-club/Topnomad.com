@@ -108,9 +108,11 @@ const singaporeThailand: Campaign = {
 };
 
 // Inclusions, deadline and refund rule from the founder's Sales Pipeline sheet, Offers tab (read 30 Nov 2026).
+// Owner confirmed transfers are included in all current packages on 22 December 2026.
 const promoServices: Campaign["services"] = [
   { id: "flights", label: "Flights" }, { id: "visas", label: "Visas" },
   { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" },
+  { id: "transfers", label: "Transfers" },
 ];
 const coordination = {
   price: 6_500_000,
@@ -120,7 +122,7 @@ const coordination = {
   refundNote: "If a visa is refused, everything is refunded except the visa fee and the processing fee.",
   dateNote: "Exact dates and availability confirmed on request.",
   services: promoServices,
-  handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, visa processing, accommodation and tours. Your concierge plans the trip with you.",
+  handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, visa processing, accommodation, tours and transfers. Your concierge plans the trip with you.",
 };
 const destination = (id: string, title: string, days: number, surface: CampaignJourneyCard["surface"], src: string, alt: string): CampaignJourneyCard => ({
   id, kind: "destination", title, days, surface,
@@ -172,8 +174,8 @@ const multiDestinationCampaigns: readonly Campaign[] = [
     slug: "cancun-cabo-san-lucas", title: "Cancún & Cabo San Lucas",
     titleLines: ["Cancún &", "Cabo San Lucas"], dateLabel: "April 2027 · Group trip", departureMonths: [4],
     countries: ["Mexico"], region: "North America", days: 10,
-    services: [{ id: "flights", label: "Flights" }, { id: "visas", label: "Visa support" }, { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" }],
-    handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, Mexico visa application support, accommodation and tours. Your concierge plans the trip with you.",
+    services: [{ id: "flights", label: "Flights" }, { id: "visas", label: "Visa support" }, { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" }, { id: "transfers", label: "Transfers" }],
+    handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, Mexico visa application support, accommodation, tours and transfers. Your concierge plans the trip with you.",
     promise: "10 days. Two coastlines.",
     introduction: "Five days in Cancún and five in Cabo San Lucas. Two sides of Mexico, one journey.",
     hero: { src: "/images/gpt_package_03_cabo_cover.webp", alt: "AI-generated destination illustration of Cabo San Lucas's coastal arch and blue water. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },
@@ -229,12 +231,13 @@ export const featuredCampaigns: readonly Campaign[] = featuredWeekOffers.map(({ 
     journeyIntroduction: `Seven days in ${place}.`,
     inclusionsConfirmed: true,
     handledLead: "Your travel essentials are included.",
-    handledDescription: "The package includes return flights, hotel accommodation, visa processing and a full itinerary.",
+    handledDescription: "The package includes return flights, hotel accommodation, visa processing, a full itinerary and transfers.",
     services: [
       { id: "flights", label: "Return flights" },
       { id: "hotels", label: "Hotel accommodation" },
       { id: "visas", label: "Visa processing" },
       { id: "tours", label: "Full itinerary" },
+      { id: "transfers", label: "Transfers" },
     ],
   };
 });

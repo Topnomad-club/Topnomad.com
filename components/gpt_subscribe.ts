@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { captureFormServer } from "./gpt_analytics/gpt_posthogServer";
 
 export type SubscribeResult = { ok: true; message: string } | { ok: false; message: string };
 
@@ -18,11 +19,16 @@ async function acknowledged(response: Response): Promise<boolean> {
 export async function subscribe(input: unknown): Promise<SubscribeResult> {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, message: "Please check your email address and try again." };
   const raw = input as Record<string, unknown>;
+  const delivery = (delivered: boolean, delivery_route: "audience" | "team_request" | "unavailable" | "failed", reason?: string) =>
+    captureFormServer(raw.telemetry, "newsletter_delivery_result", { form: "newsletter", delivered, delivery_route, reason });
   // Bot trap: a filled honeypot never reports success it did not perform.
   if (raw.company) return { ok: false, message: "We could not add you just now. Please email us instead." };
 
   const email = typeof raw.email === "string" ? raw.email.trim() : "";
-  if (!email || email.length > 254 || !EMAIL.test(email)) return { ok: false, message: "Please enter a valid email address." };
+  if (!email || email.length > 254 || !EMAIL.test(email)) {
+    captureFormServer(raw.telemetry, "newsletter_request_rejected", { form: "newsletter", reason: "validation", field_ids: ["email"] });
+    return { ok: false, message: "Please enter a valid email address." };
+  }
 
   // Bounded per-process guard, matching gpt_submitPlan. A multi-instance
   // deployment still needs an upstream shared limiter.
@@ -31,11 +37,15 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
   const now = Date.now();
   for (const [entry, value] of attempts) if (value.expires < now) attempts.delete(entry);
   const attempt = attempts.get(identity) ?? { count: 0, expires: now + 600_000 };
-  if (attempt.count >= 5 || attempts.size >= 5000) return { ok: false, message: "There have been several attempts. Please wait a little and try again." };
+  if (attempt.count >= 5 || attempts.size >= 5000) {
+    captureFormServer(raw.telemetry, "newsletter_request_rejected", { form: "newsletter", reason: "rate_limit" });
+    return { ok: false, message: "There have been several attempts. Please wait a little and try again." };
+  }
   attempts.set(identity, { ...attempt, count: attempt.count + 1 });
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
+    delivery(false, "unavailable", "not_configured");
     console.error("Newsletter signup is unavailable: RESEND_API_KEY is missing.");
     return { ok: false, message: "Updates are not available right now. Please email us instead." };
   }
@@ -52,7 +62,10 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
       });
       // Resend treats an existing contact as a success; so do we, because
       // telling someone they are "already subscribed" leaks list membership.
-      if (await acknowledged(response)) return { ok: true, message: "You are on the list. We will be in touch." };
+      if (await acknowledged(response)) {
+        delivery(true, "audience");
+        return { ok: true, message: "You are on the list. We will be in touch." };
+      }
       console.error(`Newsletter audience signup failed: HTTP ${response.status}`);
     } catch {
       console.error("Newsletter audience signup failed to reach Resend.");
@@ -74,8 +87,10 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
       }),
     });
     if (!await acknowledged(response)) throw new Error("Signup notification was not acknowledged");
+    delivery(true, "team_request");
     return { ok: true, message: "Your signup request has been sent to our team. We will be in touch." };
   } catch {
+    delivery(false, "failed", "provider_failed");
     console.error("Newsletter fallback notification failed.");
     return { ok: false, message: "We could not add you just now. Please email us instead." };
   }

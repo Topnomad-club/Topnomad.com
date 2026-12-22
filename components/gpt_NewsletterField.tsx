@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { subscribe } from "./gpt_subscribe";
 import { SITE_CONTACT } from "@/data/gpt_siteContact";
+import { capturePosthog, getAnalyticsContext } from "./gpt_analytics/gpt_posthogClient";
 import styles from "./gpt_ClosingInvitation.module.css";
 import CampaignGlyph from "./gpt_CampaignGlyph";
 
@@ -21,12 +22,18 @@ export default function NewsletterField() {
     if (pending.current || state === "done") return;
     pending.current = true;
     setState("sending");
+    const telemetry = getAnalyticsContext();
+    capturePosthog("newsletter_submit_attempted", { form: "newsletter", attempt_id: telemetry?.attemptId });
     try {
-      const result = await subscribe({ email, company: company.current?.value ?? "" });
+      const result = await subscribe({ email, company: company.current?.value ?? "", telemetry });
       setMessage(result.message);
       if (result.ok) { setState("done"); setEmail(""); }
-      else setState("error");
+      else {
+        capturePosthog("newsletter_submit_failed", { form: "newsletter", attempt_id: telemetry?.attemptId, reason: "rejected" });
+        setState("error");
+      }
     } catch {
+      capturePosthog("newsletter_submit_failed", { form: "newsletter", attempt_id: telemetry?.attemptId, reason: "network" });
       setMessage("We could not confirm your signup. Please try again or email us instead.");
       setState("error");
     } finally {

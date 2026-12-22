@@ -56,7 +56,7 @@ test("the featured weeks have the confirmed shared-room price, terms, gallery an
     assert.match(html, /₦3,000,000<\/span><\/strong><span>per person sharing/);
     assert.match(html, /April 2027/);
     assert.match(html, /Instalments available/);
-    assert.match(html, /return flights, hotel accommodation, visa processing and a full itinerary/);
+    assert.match(html, /return flights, hotel accommodation, visa processing, a full itinerary and transfers/);
     assert.match(html, new RegExp(`type=campaign&amp;campaign=${slug}`));
     assert.doesNotMatch(html, /Prefer one destination|31 December 2026|deposit|visa is refused/);
     const gallery = await page(`/campaigns/${slug}/gallery`);

@@ -180,6 +180,11 @@
 .cardPrice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding-top: 14px; margin-bottom: 0; }
 .cardPrice strong { font-family: var(--trip-serif); font-size: 30px; font-weight: 400; letter-spacing: -.025em; white-space: nowrap; }
 .cardPrice > span { font-size: 1rem; }
+.packageOffer { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgb(80 94 56 / 24%); }
+.page .packageInclusions { max-width: 34ch; color: var(--gpt-savanna); font-size: 15px; line-height: 1.5; font-weight: 600; text-wrap: pretty; }
+.page .packagePriceLead { margin-top: 12px; color: #494a40; font-size: 12px; line-height: 1.4; letter-spacing: .04em; font-weight: 600; }
+.packageOffer :is(.cardPrice, .price) { padding-top: 2px; }
+.packageOffer :is(.cardPrice, .price) strong { font-weight: 600; }
 .grid .actions { margin-top: auto; padding-top: 20px; }
 .grid .actions > a { flex: 1 1 130px; padding-inline: 12px; gap: 10px; }
 .catalogue .collectionNote { max-width: 80ch; margin-top: 40px; color: #494a40; font-size: .875rem; line-height: 1.6; }
@@ -263,6 +268,9 @@
   .cardPrice { padding-top: 12px; gap: 0; flex-direction: column; }
   .cardPrice strong { font-size: clamp(22px,6vw,27px); letter-spacing: -.025em; }
   .cardPrice span { font-size: 1rem; }
+  .packageOffer { margin-top: 14px; padding-top: 12px; }
+  .page .packageInclusions { font-size: 14px; line-height: 1.5; }
+  .page .packagePriceLead { margin-top: 10px; }
   .grid .actions { flex-direction: column; gap: 8px; padding-top: 16px; }
   .grid .actions > a { flex: none; width: 100%; min-height: 46px; padding: 10px 8px; font-size: .8125rem; gap: 6px; }
   .grid .actions svg { display: none; }

@@ -1,4 +1,5 @@
 import Script from "next/script";
+import { capturePosthog } from "./gpt_posthogClient";
 
 /* ==========================================================================
    GA4 — "GA4 ready", and honest about it (client brief, 16 Sept, for the
@@ -73,6 +74,7 @@ declare global {
 }
 
 export function track(event: string, params?: Record<string, unknown>) {
+  capturePosthog(event, params);
   try {
     if (typeof window === "undefined") return;
     if (typeof window.gtag !== "function") return;

@@ -1,0 +1,250 @@
+[
+  {
+    "width": 360,
+    "packages": [
+      {
+        "slug": "zanzibar",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "egypt",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "morocco",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "thailand-malaysia-singapore",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "thailand-cambodia-vietnam",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "cancun-cabo-san-lucas",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      }
+    ],
+    "noPageOverflow": true,
+    "noEmDashes": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "packages": [
+      {
+        "slug": "zanzibar",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "egypt",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "morocco",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "thailand-malaysia-singapore",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "thailand-cambodia-vietnam",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "cancun-cabo-san-lucas",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      }
+    ],
+    "noPageOverflow": true,
+    "noEmDashes": true,
+    "errors": []
+  },
+  {
+    "width": 430,
+    "packages": [
+      {
+        "slug": "zanzibar",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "egypt",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "morocco",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "thailand-malaysia-singapore",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "thailand-cambodia-vietnam",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "cancun-cabo-san-lucas",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 14,
+        "overflow": false,
+        "ordered": true
+      }
+    ],
+    "noPageOverflow": true,
+    "noEmDashes": true,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "packages": [
+      {
+        "slug": "zanzibar",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 15,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "egypt",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 15,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "morocco",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦3,000,000per person sharing",
+        "font": 15,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "thailand-malaysia-singapore",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 15,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "thailand-cambodia-vietnam",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 15,
+        "overflow": false,
+        "ordered": true
+      },
+      {
+        "slug": "cancun-cabo-san-lucas",
+        "copy": "Flights, stays, tours & transfers",
+        "lead": "All for",
+        "price": "₦6,500,000per person",
+        "font": 15,
+        "overflow": false,
+        "ordered": true
+      }
+    ],
+    "noPageOverflow": true,
+    "noEmDashes": true,
+    "errors": []
+  }
+]
