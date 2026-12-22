@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import gsap from "gsap";
+import posthog from "posthog-js";
 import type { Campaign, CampaignGalleryImage } from "@/data/gpt_campaigns";
 import { usePageTransition } from "./gpt_PageTransitionProvider";
 import CampaignGlyph from "./gpt_CampaignGlyph";
@@ -206,6 +207,7 @@ export default function CampaignGallery({ campaign }: { campaign: Campaign }) {
     const selection = { image, rect: tile.getBoundingClientRect(), animate: !keyboard };
     viewerRef.current = selection;
     setViewer(selection);
+    posthog.capture("gallery_image_opened", { campaign: campaign.slug, image_id: image.id });
   }
 
   const illustrative = campaign.gallery.some((image) => image.illustrative);

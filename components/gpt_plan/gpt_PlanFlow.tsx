@@ -4,6 +4,7 @@ import { startTransition, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import gsap from "gsap";
+import posthog from "posthog-js";
 import TransitionLink from "../gpt_TransitionLink";
 import CampaignGlyph from "../gpt_CampaignGlyph";
 import { campaigns, campaignFormContext } from "../gpt_campaign_sales/gpt_salesCampaigns";
@@ -159,11 +160,13 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     if (busy || sending) return;
     if (screen === "choose") {
       if (!path) { showErrors({ path: "Please choose what you would like us to handle." }); return; }
+      posthog.capture("plan_step_completed", { step: "request_type", request_type: path });
       move({ screen: "details" }); return;
     }
     if (screen === "arrival") { move({ screen: "details" }); return; }
     const next = stage === 2 ? validateContact(contact) : path ? validateFields(fieldsFor(path, stage, answers), answers) : { path: "Please choose a request type." };
     if (Object.keys(next).length) { showErrors(next); return; }
+    posthog.capture("plan_step_completed", { step: ["your_trip", "what_you_need", "contact"][stage], request_type: path });
     move({ stage: Math.min(stage + 1, 3), highest: Math.max(draft.highest, stage + 1) });
   }
   function back() {
@@ -211,7 +214,10 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   function chooseAndContinue(selected: PathId) {
     choose(selected);
     window.clearTimeout(advanceTimer.current);
-    advanceTimer.current = window.setTimeout(() => move({ screen: "details" }), 240);
+    advanceTimer.current = window.setTimeout(() => {
+      posthog.capture("plan_step_completed", { step: "request_type", request_type: selected });
+      move({ screen: "details" });
+    }, 240);
   }
   function revealContinue() {
     if (!window.matchMedia("(max-width: 780px)").matches) return;
@@ -238,14 +244,20 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
           setQualified(result.qualified); setDelivered(result.delivered); setWhatsapp(result.whatsappUrl ?? "");
           track("lead_submit", { form: "plan_your_trip", routing: result.qualified ? "qualified" : "declined", budget_tier: textAnswer(answers, "budget"), request_type: path });
           requestAnimationFrame(() => heading.current?.focus());
-        } else setDeliveryError(result.message);
-      } catch { setDeliveryError("We could not confirm delivery. Your request is still here. Please try again, copy your details, or email us."); }
+        } else {
+          posthog.capture("plan_request_failed", { request_type: path, reason: "rejected" });
+          setDeliveryError(result.message);
+        }
+      } catch {
+        posthog.capture("plan_request_failed", { request_type: path, reason: "unconfirmed" });
+        setDeliveryError("We could not confirm delivery. Your request is still here. Please try again, copy your details, or email us.");
+      }
       finally { locked.current = false; setSending(false); }
     });
   }
   async function copyRequest() {
     if (locked.current || !recoverInvalid()) return;
-    try { await navigator.clipboard.writeText(fullText); setCopyState("Request copied. Paste it into your email or WhatsApp conversation."); }
+    try { await navigator.clipboard.writeText(fullText); posthog.capture("plan_details_copied", { request_type: path }); setCopyState("Request copied. Paste it into your email or WhatsApp conversation."); }
     catch { setShowCopy(true); setCopyState("Select and copy the request below."); }
   }
 
@@ -275,7 +287,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
               <p className={styles.notice} role="status">We could not confirm the email notification. {qualified ? "You can send the checked details through WhatsApp below." : `Please email ${SITE_CONTACT.email} if you need help.`}</p>
               <PlanButton className={styles.textButton} type="button" onClick={() => { setReceipt(""); requestAnimationFrame(() => heading.current?.focus()); }}>Review and retry email <Arrow /></PlanButton>
             </>}
-            {qualified && whatsapp && <a className={styles.primary} href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_handoff", { request_type: path, budget_tier: textAnswer(answers, "budget") })}>Continue on WhatsApp <Arrow /></a>}
+            {qualified && whatsapp && <a className={styles.primary} href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => { const properties = { request_type: path, budget_tier: textAnswer(answers, "budget") }; track("whatsapp_handoff", properties); posthog.capture("whatsapp_handoff", properties); }}>Continue on WhatsApp <Arrow /></a>}
             {!qualified && <>
               <a className={styles.primary} href={SITE_CONTACT.newsletterHref}>Join the newsletter <Arrow /></a>
               <p className={styles.fieldHint}>Opens your email app to request newsletter updates.</p>

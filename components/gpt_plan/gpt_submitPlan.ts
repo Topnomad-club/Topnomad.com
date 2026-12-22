@@ -2,8 +2,10 @@
 
 import { createHash, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
-import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
-import { fieldsFor, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type PlanRequest, type PublicContext } from "./gpt_planConfig";
+import { APPLY_BUDGETS, APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
+import { captureServerEvent } from "@/components/gpt_analytics/gpt_posthogServer";
+import { logServerOutcome } from "@/components/gpt_analytics/gpt_posthogLogger";
+import { fieldsFor, isPath, requestText, resolveContext, textAnswer, validateContact, validateFields, type Answers, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 
 type Result = { ok: true; reference: string; qualified: boolean; delivered: boolean; whatsappUrl?: string } | { ok: false; message: string };
 const attempts = new Map<string, { count: number; expires: number }>();
@@ -54,10 +56,23 @@ export async function submitPlan(input: unknown): Promise<Result> {
   const text = requestText(request);
   const whatsappUrl = qualified ? `https://wa.me/2349124868201?text=${encodeURIComponent(text)}` : undefined;
   const outcome = { ok: true as const, reference, qualified, whatsappUrl };
+  // Fixed choices and known slugs only: never contact details or free text.
+  const analytics = {
+    form: "plan_your_trip",
+    request_type: request.path,
+    routing: qualified ? "qualified" : "declined",
+    budget_tier: APPLY_BUDGETS.find((tier) => tier.value === answers.budget)?.value,
+    campaign: resolveContext(context).campaign?.id,
+  };
+  async function finish(delivered: boolean): Promise<Result> {
+    logServerOutcome(requestHeaders, delivered ? "info" : "error", delivered ? "Plan request notification delivered" : "Plan request notification not delivered", { request_type: analytics.request_type, routing: analytics.routing, delivered });
+    await captureServerEvent(requestHeaders, "lead_submit", { ...analytics, delivered });
+    return { ...outcome, delivered };
+  }
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error("Plan My Trip email is unavailable: RESEND_API_KEY is missing.", { reference });
-    return { ...outcome, delivered: false };
+    return finish(false);
   }
   const to = [process.env.TOP_NOMAD_FORMS_RECIPIENT || "topnomadsclub@gmail.com"];
   const details = `Request reference: ${reference}\nQualification: ${qualified ? "Qualified" : "Not qualified"}\n\n${text}`;
@@ -80,7 +95,7 @@ export async function submitPlan(input: unknown): Promise<Result> {
       subject: `Trip request ${reference}`,
       text: details,
     }, 9000);
-    return { ...outcome, delivered: true };
+    return finish(true);
   } catch {
     console.error("Plan My Trip primary notification failed; trying the fallback.", { reference });
   }
@@ -93,9 +108,9 @@ export async function submitPlan(input: unknown): Promise<Result> {
       subject: `Trip request ${reference}: primary email failed`,
       text: `The initial notification was not acknowledged. Check for the same reference before responding.\n\n${details}`,
     }, 3000);
-    return { ...outcome, delivered: true };
+    return finish(true);
   } catch {
     console.error("Plan My Trip fallback notification also failed.", { reference });
-    return { ...outcome, delivered: false };
+    return finish(false);
   }
 }

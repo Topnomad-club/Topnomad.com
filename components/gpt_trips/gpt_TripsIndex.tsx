@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import posthog from "posthog-js";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { campaigns, featuredCampaigns } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { Money, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
@@ -142,20 +143,34 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
     };
   }, [changeFeatured, featuredIndex, rotating]);
 
-  const commit = useCallback((next: TripFilters, replace = false) => {
+  // Waits for typing and slider movement to settle. Search text is never sent.
+  const filterCapture = useRef(0);
+  useEffect(() => () => window.clearTimeout(filterCapture.current), []);
+  const commit = useCallback((next: TripFilters, replace = false, record = true) => {
     const clean = parseTripFilters(tripFilterParams(next));
     setFilters(clean); setDraft(localDraft(clean)); setSearch(clean.q); setError("");
     const query = tripFilterParams(clean).toString();
     const url = `/campaigns${query ? `?${query}` : ""}${window.location.hash}`;
     if (window.location.pathname + window.location.search + window.location.hash !== url) {
       window.history[replace ? "replaceState" : "pushState"](window.history.state, "", url);
+      if (record) {
+        window.clearTimeout(filterCapture.current);
+        filterCapture.current = window.setTimeout(() => posthog.capture("trips_filtered", {
+          has_search: Boolean(clean.q),
+          countries: clean.countries.filter((country) => ALL_COUNTRIES.includes(country)),
+          regions: clean.regions.filter((region) => (TRIP_REGIONS as readonly string[]).includes(region)),
+          has_budget: Boolean(clean.min || clean.max),
+          sort: clean.sort,
+          result_count: filterTrips(clean, campaigns, pricing).length,
+        }), 1000);
+      }
     }
-  }, [localDraft]);
+  }, [localDraft, pricing]);
 
   useEffect(() => {
     setReady(true);
     // Normalize a native GET's local budget once, before any history traversal.
-    if (new URLSearchParams(window.location.search).has("budgetCurrency")) commit(initialFilters, true);
+    if (new URLSearchParams(window.location.search).has("budgetCurrency")) commit(initialFilters, true, false);
     const pop = () => {
       if (window.location.pathname !== "/campaigns") return;
       const next = parseTripFilters(new URLSearchParams(window.location.search));
