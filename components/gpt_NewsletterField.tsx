@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { subscribe } from "./gpt_subscribe";
 import { SITE_CONTACT } from "@/data/gpt_siteContact";
 import styles from "./gpt_ClosingInvitation.module.css";
@@ -25,8 +26,12 @@ export default function NewsletterField() {
       const result = await subscribe({ email, company: company.current?.value ?? "" });
       setMessage(result.message);
       if (result.ok) { setState("done"); setEmail(""); }
-      else setState("error");
+      else {
+        posthog.capture("newsletter_signup_failed", { reason: "rejected" });
+        setState("error");
+      }
     } catch {
+      posthog.capture("newsletter_signup_failed", { reason: "unconfirmed" });
       setMessage("We could not confirm your signup. Please try again or email us instead.");
       setState("error");
     } finally {

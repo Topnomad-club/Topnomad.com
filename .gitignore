@@ -10,7 +10,9 @@
 *.log
 *.tsbuildinfo
 /.env*
+!/.env.example
 /.vercel/
 
 # Local browser captures
 /gpt_*_verification/*.png
+.env.local

@@ -4,8 +4,18 @@ import { canIndexDeployment, SITE_URL } from "./data/gpt_indexing";
 const productionHost = { type: "host" as const, value: new URL(SITE_URL).hostname.replaceAll(".", "\\.") };
 const noindex = [{ key: "X-Robots-Tag", value: "noindex, follow" }];
 
+// PostHog reverse proxy: /ingest/* is forwarded to the region in NEXT_PUBLIC_POSTHOG_HOST.
+const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
+const posthogRewrites = posthogHost ? [
+  { source: "/ingest/static/:path*", destination: `${posthogHost.replace(".i.posthog.com", "-assets.i.posthog.com")}/static/:path*` },
+  { source: "/ingest/array/:path*", destination: `${posthogHost.replace(".i.posthog.com", "-assets.i.posthog.com")}/array/:path*` },
+  { source: "/ingest/:path*", destination: `${posthogHost}/:path*` },
+] : [];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // PostHog's API paths end in a slash. The first redirect below keeps trailing-slash removal for every other path.
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [
       { source: "/:path*", ...(canIndexDeployment() ? { missing: [productionHost] } : {}), headers: noindex },
@@ -18,6 +28,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      ...posthogRewrites,
       ...(canIndexDeployment() ? [
         { source: "/robots.txt", has: [productionHost], destination: "/gpt_robots.txt" },
         { source: "/sitemap.xml", has: [productionHost], destination: "/gpt_sitemap.xml" },
@@ -33,7 +44,10 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return [{ source: "/apply", destination: "/plan", permanent: false }, { source: "/trips", destination: "/campaigns", permanent: true }];
+    return [
+      { source: "/:first((?!ingest(?:/|$))[^/]+)/:rest*/", destination: "/:first/:rest*", permanent: true },
+      { source: "/apply", destination: "/plan", permanent: false }, { source: "/trips", destination: "/campaigns", permanent: true },
+    ];
   },
   images: {
     formats: ["image/avif", "image/webp"],

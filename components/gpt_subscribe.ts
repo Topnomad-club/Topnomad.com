@@ -1,6 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
+import { captureServerEvent } from "@/components/gpt_analytics/gpt_posthogServer";
+import { logServerOutcome } from "@/components/gpt_analytics/gpt_posthogLogger";
 
 export type SubscribeResult = { ok: true; message: string } | { ok: false; message: string };
 
@@ -52,7 +54,11 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
       });
       // Resend treats an existing contact as a success; so do we, because
       // telling someone they are "already subscribed" leaks list membership.
-      if (await acknowledged(response)) return { ok: true, message: "You are on the list. We will be in touch." };
+      if (await acknowledged(response)) {
+        await captureServerEvent(requestHeaders, "newsletter_subscribed", { method: "audience" });
+        logServerOutcome(requestHeaders, "info", "Newsletter signup accepted", { method: "audience" });
+        return { ok: true, message: "You are on the list. We will be in touch." };
+      }
       console.error(`Newsletter audience signup failed: HTTP ${response.status}`);
     } catch {
       console.error("Newsletter audience signup failed to reach Resend.");
@@ -74,9 +80,12 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
       }),
     });
     if (!await acknowledged(response)) throw new Error("Signup notification was not acknowledged");
+    await captureServerEvent(requestHeaders, "newsletter_subscribed", { method: "team_email" });
+    logServerOutcome(requestHeaders, "info", "Newsletter signup accepted", { method: "team_email" });
     return { ok: true, message: "Your signup request has been sent to our team. We will be in touch." };
   } catch {
     console.error("Newsletter fallback notification failed.");
+    logServerOutcome(requestHeaders, "error", "Newsletter signup failed", { method: "team_email" });
     return { ok: false, message: "We could not add you just now. Please email us instead." };
   }
 }
