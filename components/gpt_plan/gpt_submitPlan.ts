@@ -4,7 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { captureFormServer } from "@/components/gpt_analytics/gpt_posthogServer";
-import { BOOKABLE_CAMPAIGNS, fieldsFor, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type PlanRequest, type PublicContext } from "./gpt_planConfig";
+import { BOOKABLE_CAMPAIGNS, campaignAnswers, fieldsFor, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 
 type Result = { ok: true; reference: string; qualified: boolean; delivered: boolean; whatsappUrl?: string } | { ok: false; message: string };
 const attempts = new Map<string, { count: number; expires: number }>();
@@ -33,9 +33,9 @@ export async function submitPlan(input: unknown): Promise<Result> {
   };
   // Bot traps never fabricate a received request.
   if (raw.company || !isPath(raw.path)) return { ok: false, message: "We could not send this request. Please contact us by email." };
-  const answers = safeAnswers(raw.answers);
+  const submittedAnswers = safeAnswers(raw.answers);
   const contact = safeAnswers(raw.contact);
-  if (!answers || !contact) return reject("Some answers could not be read. Please check your request.", "invalid_request");
+  if (!submittedAnswers || !contact) return reject("Some answers could not be read. Please check your request.", "invalid_request");
   const context: PublicContext = {};
   if (raw.context && typeof raw.context === "object") {
     for (const key of ["type", "campaign", "tour", "service", "region", "destination", "interest", "dest"] as const) {
@@ -43,6 +43,7 @@ export async function submitPlan(input: unknown): Promise<Result> {
       if (typeof value === "string" && value.length <= 500) context[key] = value;
     }
   }
+  const answers = campaignAnswers(raw.path, submittedAnswers, context);
   const errors = { ...validateFields(fieldsFor(raw.path, 0, answers), answers), ...validateFields(fieldsFor(raw.path, 1, answers), answers), ...validateContact(contact) };
   if (Object.keys(errors).length) return reject("Please review your trip and contact details before sending.", "validation", Object.keys(errors));
   // A bounded per-process abuse guard. A multi-instance deployment also needs an

@@ -17,7 +17,7 @@ import PlanButton from "./gpt_PlanButton";
 import PlanFields from "./gpt_PlanFields";
 import PlanContact from "./gpt_PlanContact";
 import { submitPlan } from "./gpt_submitPlan";
-import { PATHS, fieldsFor, isPath, pathLabel, requestText, resolveContext, reviewGroups, textAnswer, validateContact, validateFields, type Answers, type Errors, type Field, type PathId, type PlanRequest, type PublicContext } from "./gpt_planConfig";
+import { PATHS, campaignAnswers, fieldsFor, isPath, pathLabel, requestText, resolveContext, reviewGroups, textAnswer, validateContact, validateFields, type Answers, type Errors, type Field, type PathId, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 import styles from "./gpt_PlanFlow.module.css";
 import { readPlanReturn } from "../gpt_trips/gpt_tripsReturn";
 
@@ -60,7 +60,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const [returnHref, setReturnHref] = useState("/");
   useEffect(() => { setReturnHref(readPlanReturn()?.href ?? "/"); }, []);
   const { path, stage, screen, contact } = draft;
-  const answers = path ? draft.branches[path] ?? {} : {};
+  const answers = campaignAnswers(path, path ? draft.branches[path] ?? {} : {}, context);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
@@ -71,14 +71,13 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const [whatsapp, setWhatsapp] = useState("");
   const [copyState, setCopyState] = useState("");
   const [showCopy, setShowCopy] = useState(false);
+  const [editingCampaign, setEditingCampaign] = useState(false);
   const content = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const motion = useRef<gsap.core.Timeline | null>(null);
   const locked = useRef(false);
   const pointerChoice = useRef(0);
   const advanceTimer = useRef(0);
-  const revealTimer = useRef(0);
-  const navigation = useRef<HTMLDivElement>(null);
   const company = useRef<HTMLInputElement>(null);
   const formViewed = useRef(false);
   const formStarted = useRef(false);
@@ -88,10 +87,15 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const requestContext = path === "campaign" && textAnswer(answers, "campaignSelection") ? { ...context, destination: textAnswer(answers, "campaignSelection") } : context;
   const request: PlanRequest | undefined = path ? { path, answers, contact, context: requestContext, company: "" } : undefined;
   const analyticsCampaign = path === "campaign" ? campaigns.find(item => item.title === textAnswer(answers, "campaign"))?.slug ?? "custom" : "custom";
+  const fixedCampaign = path === "campaign" && analyticsCampaign !== "custom";
   const fullText = request ? requestText(request) : "";
 
   useEffect(() => {
-    setDraft(memoryDrafts.get(key) ?? createInitialDraft(context));
+    const initial = createInitialDraft(context);
+    const saved = memoryDrafts.get(key);
+    const incomingCampaign = textAnswer(initial.branches.campaign ?? {}, "campaign");
+    const matchesArrival = !incomingCampaign || saved?.path === "campaign" && textAnswer(saved.branches.campaign ?? {}, "campaign") === incomingCampaign;
+    setDraft(saved && matchesArrival ? saved : initial);
     setRestoredKey(key);
   }, [context, key]);
   useEffect(() => {
@@ -108,7 +112,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, receipt]);
-  useEffect(() => () => { motion.current?.kill(); window.clearTimeout(advanceTimer.current); window.clearTimeout(revealTimer.current); }, []);
+  useEffect(() => () => { motion.current?.kill(); window.clearTimeout(advanceTimer.current); }, []);
   useEffect(() => {
     if (restoredKey !== key || receipt) return;
     const properties = { form: "plan_your_trip", request_type: path, stage, screen, campaign: analyticsCampaign };
@@ -154,11 +158,9 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     if (!path) return;
     markStarted();
     const picked = key === "campaign" ? campaigns.find((item) => item.title === value) : undefined;
+    if (picked) setEditingCampaign(false);
     setDraft((current) => ({ ...current, branches: { ...current.branches, [path]: { ...current.branches[path], [key]: value, ...(picked ? { timing: picked.dateLabel, destination: [...(picked.countries ?? [])], campaignSelection: "full-journey" } : {}) } } }));
     const field = fieldsFor(path, stage, { ...answers, [key]: value }).find((item) => item.id === key);
-    // Only discrete answers. Scrolling on every keystroke in a text field
-    // would fight the user instead of helping them.
-    if (field && ["select", "budget", "checkboxes", "countries", "daterange"].includes(field.type ?? "")) revealContinue();
     if (errors[key]) {
       const next = { ...answers, [key]: value };
       if (field && !validateFields([field], next)[key]) setErrors((current) => { const copy = { ...current }; delete copy[key]; return copy; });
@@ -239,18 +241,6 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(() => move({ screen: "details" }), 240);
   }
-  function revealContinue() {
-    if (!window.matchMedia("(max-width: 780px)").matches) return;
-    window.clearTimeout(revealTimer.current);
-    // Waits for the answer to settle, then brings the next step into view so
-    // the user is never left wondering what happens after choosing.
-    revealTimer.current = window.setTimeout(() => {
-      navigation.current?.scrollIntoView({
-        block: "nearest",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      });
-    }, 300);
-  }
   async function send() {
     if (!request || receipt || locked.current || sending) return;
     if (!recoverInvalid()) return;
@@ -330,7 +320,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
               </>}
             </div>
             {screen !== "arrival" && <div className={styles.working}>
-              {context.interest && <p className={styles.fieldHint}><strong>You are asking about:</strong> {context.interest}</p>}
+              {context.interest && !fixedCampaign && <p className={styles.fieldHint}><strong>You are asking about:</strong> {context.interest}</p>}
               {resolved.unavailable && <p className={styles.notice}>The item in your link is not currently listed for booking. We have kept its reference for the team. Choose another option or ask us to review it.</p>}
               {Object.keys(errors).length > 0 && <div className={styles.errorSummary} role="alert"><strong>A few details need checking.</strong><p>{Object.values(errors)[0]}</p></div>}
               {screen === "choose" ? <fieldset className={styles.pathList} id="gpt_plan_path" aria-invalid={Boolean(errors.path)} aria-describedby={errors.path ? "gpt_plan_path_error" : undefined}>
@@ -343,8 +333,11 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                 </label>)}
                 {errors.path && <p id="gpt_plan_path_error" className={styles.errorText}>{errors.path}</p>}
               </fieldset> : stage < 2 && path ? <>
-                {path === "campaign" && <p className={styles.fieldHint}>Campaign dates and availability are confirmed by the team. No place is reserved at this stage.</p>}
-                <PlanFields fields={fieldsFor(path, stage, answers)} answers={answers} errors={errors} change={change} blur={blur} />
+                {path === "campaign" && <>
+                  <p className={styles.fieldHint}><strong>{textAnswer(answers, "campaign") || "Choose your campaign below"}</strong>{Array.isArray(answers.destination) && <>: {answers.destination.join(", ")}</>}{fixedCampaign && <>. {textAnswer(answers, "timing")}</>}. Availability is confirmed by the team. No place is reserved at this stage.</p>
+                  {fixedCampaign && stage === 0 && <PlanButton className={styles.textButton} type="button" onClick={() => setEditingCampaign(value => !value)}>{editingCampaign ? "Keep this trip" : "Change trip"}</PlanButton>}
+                </>}
+                <PlanFields fields={fieldsFor(path, stage, answers).filter(field => !fixedCampaign || editingCampaign || !["campaign", "timing"].includes(field.id))} answers={answers} errors={errors} change={change} blur={blur} />
               </> : stage === 2 ? <PlanContact contact={contact} errors={errors} setErrors={setErrors} change={(key, value) => { markStarted(); setDraft((current) => ({ ...current, contact: { ...current.contact, [key]: value } })); }} /> : request && <>
                 <div className={styles.review}>{reviewGroups(request, pricing).map((group) => <section key={group.title} aria-labelledby={`gpt_plan_review_${group.stage}`}>
                   <div className={styles.reviewHeading}><h2 id={`gpt_plan_review_${group.stage}`}>{group.title}</h2><PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => edit(group.stage)} aria-label={`Edit ${group.title.toLowerCase()}`}>Edit <Arrow /></PlanButton></div>
@@ -365,7 +358,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                    This one stays for keyboard and screen-reader users, who
                    select with arrow keys and then press Enter. */
                 ? <PlanButton className={styles.srOnly} type="submit" disabled={busy || !path}>Continue</PlanButton>
-                : <div className={styles.navigation} ref={navigation}>
+                : <div className={styles.navigation}>
                   <PlanButton className={styles.back} type="button" onClick={back} disabled={busy}><Arrow back />{stage === 0 ? (item && path === context.type ? "Review selection" : "Request type") : `Previous: ${stage === 1 ? "Your trip" : "What you need"}`}</PlanButton>
                   <PlanButton className={styles.primary} type="submit" disabled={busy}>Continue <Arrow /></PlanButton>
                 </div>)}

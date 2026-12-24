@@ -390,6 +390,7 @@ test('campaign flows preserve countries through Continue, Back/Edit, Review and 
         assertCountries('start');
         flow.completeStage(); flow.next();
         assertCountries('What you need');
+        assert.ok(!flow.fields().fields.some(field => field.id === 'destination'), 'A selected campaign must not ask where to go again');
         flow.completeStage(); flow.next();
         flow.completeContact();
         flow.go(0); assertCountries('Edit trip from Contact');
@@ -408,7 +409,7 @@ test('campaign flows preserve countries through Continue, Back/Edit, Review and 
   assert.equal(submitted.length, sales.campaigns.reduce((count, campaign) => count + campaignRequestOptions(campaign).length + 2, 0));
 });
 
-test('explicit country edits persist, and changing a campaign resets its scope including Mexico city-only selections', async () => {
+test('campaign countries stay fixed, and changing a campaign resets its scope including Mexico city-only selections', async () => {
   const submitted = [];
   const run = runtime({ submitPlan: async input => { submitted.push(input); return { ok: true, reference: 'TN-MOCK1234', qualified: true, delivered: true }; } });
   const sales = run.load('components/gpt_campaign_sales/gpt_salesCampaigns.ts');
@@ -421,10 +422,12 @@ test('explicit country edits persist, and changing a campaign resets its scope i
     flow.change('destination', ['Japan', 'Ghana']);
     flow.completeStage(); flow.next(); flow.completeContact();
     flow.go(0); flow.next();
-    assert.deepEqual(flow.fields().answers.destination, ['Japan', 'Ghana'], 'Continue must preserve countries edited in What you need');
+    assert.deepEqual(flow.fields().answers.destination, ['Mexico'], 'A fixed campaign must ignore stale unrelated countries');
     flow.go(0);
+    find(flow.render(), n => n.props?.type === 'button' && text(n) === 'Change trip').props.onClick();
     flow.change('campaign', sales.campaigns[0].title);
     assert.deepEqual(flow.fields().answers.destination, sales.campaigns[0].countries);
+    find(flow.render(), n => n.props?.type === 'button' && text(n) === 'Change trip').props.onClick();
     flow.change('campaign', mexico.title);
     assert.deepEqual(flow.fields().answers.destination, ['Mexico']);
     flow.next(); flow.completeStage(); flow.next(); flow.next(); flow.next();
@@ -450,4 +453,20 @@ test('pointer activation of the already-selected request type resumes the form',
     flushTimers();
     assert.ok(flow.fields().fields.length);
   });
+});
+
+test('named packages derive their countries and omit the redundant destination question', () => {
+  const run = runtime();
+  const config = run.load('components/gpt_plan/gpt_planConfig.ts');
+  const { campaigns } = run.load('components/gpt_campaign_sales/gpt_salesCampaigns.ts');
+  for (const campaign of campaigns) {
+    const stale = { campaign: campaign.title, destination: ['Mexico'], timing: 'stale date' };
+    const fixed = config.campaignAnswers('campaign', stale, { campaign: campaign.slug });
+    assert.deepEqual(fixed.destination, campaign.countries);
+    assert.equal(fixed.timing, campaign.dateLabel);
+    assert.ok(!config.fieldsFor('campaign', 1, fixed).some(field => field.id === 'destination'));
+  }
+  const custom = { destination: ['Japan', 'Ghana'] };
+  assert.equal(config.campaignAnswers('trip', custom), custom);
+  assert.ok(config.fieldsFor('campaign', 1, { campaign: 'Another campaign / ask the team' }).some(field => field.id === 'destination'));
 });

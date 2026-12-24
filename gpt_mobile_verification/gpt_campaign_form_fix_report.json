@@ -1,0 +1,78 @@
+[
+  {
+    "slug": "zanzibar",
+    "destinations": [
+      "Tanzania"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "egypt",
+    "destinations": [
+      "Egypt"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "morocco",
+    "destinations": [
+      "Morocco"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "thailand-malaysia-singapore",
+    "destinations": [
+      "Thailand",
+      "Malaysia",
+      "Singapore"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "thailand-cambodia-vietnam",
+    "destinations": [
+      "Thailand",
+      "Cambodia",
+      "Vietnam"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "cancun-cabo-san-lucas",
+    "destinations": [
+      "Mexico"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  }
+]

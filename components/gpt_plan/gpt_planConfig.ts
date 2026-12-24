@@ -42,6 +42,16 @@ export function isPath(value: unknown): value is PathId { return PATHS.some((pat
 export function pathLabel(path: PathId | "") { return PATHS.find((item) => item.id === path)?.label ?? "Not selected"; }
 export function textAnswer(answers: Answers, key: string): string { return typeof answers[key] === "string" ? answers[key] as string : ""; }
 
+/** A published package defines its countries; stale/custom draft answers cannot replace them. */
+export function campaignAnswers(path: PathId | "", answers: Answers, context: PublicContext = {}): Answers {
+  if (path !== "campaign") return answers;
+  const campaign = campaigns.find(item => item.title === textAnswer(answers, "campaign"));
+  if (!campaign) return answers;
+  const requested = textAnswer(answers, "campaignSelection") || (context.campaign === campaign.slug ? context.destination ?? "" : "");
+  const selection = campaign.journey.some(card => card.kind === "destination" && card.id === requested) ? requested : "full-journey";
+  return { ...answers, timing: campaign.dateLabel, campaignSelection: selection, destination: campaignFormContext(campaign, selection).destinations };
+}
+
 export function resolveContext(context: PublicContext) {
   const campaign = context.campaign ? BOOKABLE_CAMPAIGNS.find((item) => item.id === context.campaign) : undefined;
   const tour = context.tour ? TOURS.find((item) => item.id === context.tour || item.aliases.some((alias) => alias === context.tour)) : undefined;
@@ -88,8 +98,9 @@ export function fieldsFor(path: PathId, stage: number, answers: Answers): Field[
   const fields = pathFields(path, stage, answers);
   if (stage !== 1) return fields;
   const first = pathFields(path, 0, answers);
+  const fixedCampaign = path === "campaign" && campaigns.some(item => item.title === textAnswer(answers, "campaign"));
   return [
-    ...(!first.some((field) => field.id === "destination" && field.required) ? [destination] : []),
+    ...(!fixedCampaign && !first.some((field) => field.id === "destination" && field.required) ? [destination] : []),
     ...(!first.some((field) => field.id === "travellers") ? [count] : []),
     { id: "travellerType", label: "Which profile best describes you?", type: "select", required: true, options: APPLY_TRAVELLER_TYPES.map((item) => item.value) },
     ...(!first.some((field) => field.id === "purpose" && field.required) ? [{ id: "tripPurpose", label: "Main purpose of your trip", type: "select" as const, required: true, options: APPLY_PURPOSES.map((item) => item.value) }] : []),
@@ -165,6 +176,7 @@ export function validateContact(contact: Answers): Errors {
 
 export function reviewGroups(request: Pick<PlanRequest, "path" | "answers" | "contact" | "context">, pricing?: CurrencyPricing) {
   const { path, answers, contact, context } = request;
+  const fixedCampaign = path === "campaign" && campaigns.some(item => item.title === textAnswer(answers, "campaign"));
   const budgetLabel = (value: string) => {
     const tier = APPLY_BUDGETS.find((item) => item.value === value);
     if (!tier) return value;
@@ -178,7 +190,7 @@ export function reviewGroups(request: Pick<PlanRequest, "path" | "answers" | "co
     return value && (Array.isArray(value) ? value.length : value.trim()) ? [{ label: field.label, value: Array.isArray(value) ? value.join(", ") : field.id === "budget" ? budgetLabel(value) : value }] : [];
   });
   return [
-    { title: "Your journey", stage: 0, rows: [{ label: "Request", value: pathLabel(path) }, ...Object.entries(context).filter(([key, value]) => key !== "type" && value).map(([key, value]) => ({ label: `Arrival context: ${key}`, value: value! })), ...rows(fieldsFor(path, 0, answers))] },
+    { title: "Your journey", stage: 0, rows: [{ label: "Request", value: pathLabel(path) }, ...(!fixedCampaign ? Object.entries(context).filter(([key, value]) => key !== "type" && value).map(([key, value]) => ({ label: `Arrival context: ${key}`, value: value! })) : []), ...rows(fieldsFor(path, 0, answers)), ...(fixedCampaign && Array.isArray(answers.destination) ? [{ label: "Destination", value: answers.destination.join(", ") }] : [])] },
     { title: "What Top Nomads should handle", stage: 1, rows: rows(fieldsFor(path, 1, answers)) },
     { title: "How we should reach you", stage: 2, rows: [{ label: "Name", value: textAnswer(contact, "name") }, { label: "Email", value: textAnswer(contact, "email") }, { label: "Preferred contact", value: textAnswer(contact, "channel") }, ...(["WhatsApp", "Phone"].includes(textAnswer(contact, "channel")) ? [{ label: "Phone", value: textAnswer(contact, "phone") }] : []), { label: "Permission", value: "Contact about this request only" }] },
   ];
