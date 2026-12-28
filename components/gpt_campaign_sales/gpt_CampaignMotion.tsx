@@ -41,6 +41,7 @@ export function CampaignMotion({ children }: { children: ReactNode }) {
         const cleanup = () => {
           splitHeadings.forEach((split) => split.revert());
           deck?.removeAttribute("data-stack-mode");
+          deck?.style.removeProperty("--gpt-deck-card-height");
           root.removeAttribute("data-motion-ready");
         };
 
@@ -132,6 +133,14 @@ export function CampaignMotion({ children }: { children: ReactNode }) {
               duration: .8, ease: "power3.out", clearProps: "transform,clipPath",
               scrollTrigger: { trigger: deck, start: "top 85%", once: true },
             });
+            // A one-stop journey still deals its card into view through native
+            // scrolling, without creating an empty pinned multi-card sequence.
+            if (cards.length === 1) {
+              gsap.fromTo(cards[0], { xPercent: mobile ? 65 : 80, rotation: mobile ? 5 : 8 }, {
+                xPercent: 0, rotation: 0, ease: "none",
+                scrollTrigger: { trigger: stage, start: "top 90%", end: "top 38%", scrub: true },
+              });
+            }
           }
 
           const diagram = root.querySelector<HTMLElement>("[data-campaign-diagram]");
@@ -170,13 +179,24 @@ export function CampaignMotion({ children }: { children: ReactNode }) {
           });
 
           if (deck && cards.length > 1 && enoughHeight) {
+            const naturalCardHeight = Math.max(...cards.map(card => card.clientHeight));
             deck.dataset.stackMode = "active";
+            if (mobile) {
+              const heading = deck.querySelector<HTMLElement>("[data-campaign-deck-heading]");
+              const style = getComputedStyle(deck);
+              const headingSpace = heading ? heading.offsetHeight + parseFloat(getComputedStyle(heading).marginBottom) : 0;
+              const available = window.innerHeight - headingSpace - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+              deck.style.setProperty("--gpt-deck-card-height", `${Math.min(naturalCardHeight + 2, Math.max(280, available))}px`);
+            }
             // Large accessibility text or an unusually narrow phone must not be
             // forced into an absolute-height card. Keep the complete static deck.
             const copyFits = !mobile || cards.every(card =>
               card.scrollHeight <= card.clientHeight + 1 && card.scrollWidth <= card.clientWidth + 1,
             );
-            if (!copyFits) deck.removeAttribute("data-stack-mode");
+            if (!copyFits) {
+              deck.removeAttribute("data-stack-mode");
+              deck.style.removeProperty("--gpt-deck-card-height");
+            }
             const render = (progress: number) => {
               deckPoses(progress, cards.length, Boolean(mobile)).forEach((pose, index) => {
                 gsap.set(cards[index], {

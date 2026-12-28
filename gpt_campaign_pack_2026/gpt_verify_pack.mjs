@@ -9,7 +9,8 @@ for (const item of manifest) {
   const raw = await response.text();
   const html = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
   assert.ok(html.includes('https://www.topnomads.com/campaigns/' + item.slug), 'Canonical missing');
-  assert.ok(html.includes(item.flyer), 'Flyer missing');
+  assert.ok(!html.includes(item.flyer), 'Flyer should not be displayed');
+  assert.doesNotMatch(html, /gpt-campaign-flyer-heading/);
   assert.match(html, /Visa decisions rest with each embassy/);
   assert.doesNotMatch(html, /undefined|NaN|null days|—/);
   if (item.slug.includes('seoul')) assert.match(html, /independent of the (?:World Youth Day|WYD) organisers/);
@@ -20,7 +21,7 @@ for (const item of manifest) {
     assert.match(html, /Embassy fees are extra/);
   }
   if (item.slug.includes('retreat')) assert.doesNotMatch(html, /data-service-count/);
-  report.push({ slug: item.slug, route: '200', flyer: '200', canonical: 'correct', disclaimer: 'present' });
+  report.push({ slug: item.slug, route: '200', flyerAsset: '200, retained source only', flyerSection: 'removed', canonical: 'correct', disclaimer: 'present' });
 }
 const catalogue = await (await fetch(base + '/campaigns')).text();
 assert.equal((catalogue.match(/data-trip-card=/g) ?? []).length, 13);

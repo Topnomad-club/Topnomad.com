@@ -3,91 +3,104 @@
     {
       "slug": "morocco",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "egypt",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "zanzibar",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "valentines-dubai-qatar",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "valentines-singapore",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "canton-fair-2027",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "thailand-malaysia-singapore",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "thailand-cambodia-vietnam",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "cancun-cabo",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "wyd-seoul-2027",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "seoul-thailand-retreat",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "seoul-qatar-retreat",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     },
     {
       "slug": "seoul-thailand-qatar-retreat",
       "route": "200",
-      "flyer": "200",
+      "flyerAsset": "200, retained source only",
+      "flyerSection": "removed",
       "canonical": "correct",
       "disclaimer": "present"
     }

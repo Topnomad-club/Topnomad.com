@@ -1,0 +1,49 @@
+[
+  {
+    "width": 360,
+    "motion": "reduce",
+    "imageTap": "passed",
+    "headlineTap": "passed",
+    "swipeWithoutNavigation": "passed",
+    "source": "http://127.0.0.1:3187/images/gpt_mobile_campaigns/gpt_zanzibar_spotlight_344.webp",
+    "errors": []
+  },
+  {
+    "width": 390,
+    "motion": "no-preference",
+    "imageTap": "passed",
+    "headlineTap": "passed",
+    "swipeWithoutNavigation": "passed",
+    "source": "http://127.0.0.1:3187/images/gpt_mobile_campaigns/gpt_zanzibar_spotlight_344.webp",
+    "errors": []
+  },
+  {
+    "width": 430,
+    "motion": "reduce",
+    "imageTap": "passed",
+    "headlineTap": "passed",
+    "swipeWithoutNavigation": "passed",
+    "source": "http://127.0.0.1:3187/images/gpt_mobile_campaigns/gpt_zanzibar_spotlight_344.webp",
+    "errors": []
+  },
+  {
+    "slug": "morocco",
+    "hero": "http://127.0.0.1:3187/images/gpt_mobile_campaigns/gpt_morocco_hero_450.webp",
+    "flyerSection": "removed"
+  },
+  {
+    "slug": "zanzibar",
+    "hero": "http://127.0.0.1:3187/images/gpt_mobile_campaigns/gpt_zanzibar_hero_430.webp",
+    "flyerSection": "removed"
+  },
+  {
+    "slug": "valentines-dubai-qatar",
+    "hero": "http://127.0.0.1:3187/images/gpt_mobile_campaigns/gpt_valentines-dubai-qatar_hero_640.webp",
+    "flyerSection": "removed"
+  },
+  {
+    "slug": "seoul-thailand-qatar-retreat",
+    "hero": "http://127.0.0.1:3187/images/gpt_mobile_campaigns/gpt_seoul-thailand-qatar-retreat_hero_680.webp",
+    "flyerSection": "removed"
+  }
+]

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { mobileCampaignImages } from "@/data/gpt_mobileCampaignImages";
 import TransitionLink from "../gpt_TransitionLink";
 import Footer from "../gpt_SiteFooter";
 import CampaignGlyph from "../gpt_CampaignGlyph";
@@ -33,7 +34,10 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
             <CampaignBackLink slug="china" />
           </nav>
           <div className={styles.heroMedia}>
-            <Image src={image} alt="Illustrative portrait of a traveller in a Chinese temple courtyard" fill preload sizes="(max-width: 767px) 100vw, 70vw" className={styles.heroImage} data-campaign-photo-settle />
+            <picture>
+              <source media="(max-width: 767px)" srcSet={mobileCampaignImages.china.hero} sizes="100vw" />
+              <Image src={image} alt="Illustrative portrait of a traveller in a Chinese temple courtyard" fill loading="eager" fetchPriority="high" sizes="(max-width: 767px) 100vw, 70vw" className={styles.heroImage} data-campaign-photo-settle />
+            </picture>
           </div>
           <div className={styles.heroCopy}>
             <h1 id="gpt-china-title">China.</h1>

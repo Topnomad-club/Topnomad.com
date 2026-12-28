@@ -28,7 +28,7 @@ const combinedCover = cover("seoul-thailand-qatar-retreat", "Supplied Seoul, Tha
 const additions: Campaign[] = [
   {
     ...common, slug: "valentines-dubai-qatar", title: "Valentine’s in Dubai & Qatar", titleLines: ["Dubai & Qatar", "for Valentine’s"],
-    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 6_110_000, priceBasis: "per person sharing", region: "Asia",
+    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 6_110_000, priceBasis: "per person", region: "Asia",
     countries: ["United Arab Emirates", "Qatar"], promise: "Two cities. One love story.",
     introduction: "Seven days across Dubai and Qatar, with your travel essentials arranged for two.",
     journeyIntroduction: "Two cities, one Valentine journey. The team confirms the nights in each destination.",
@@ -38,7 +38,7 @@ const additions: Campaign[] = [
   },
   {
     ...common, slug: "valentines-singapore", title: "Valentine’s in Singapore", titleLines: ["Singapore,", "for two"],
-    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 3_999_000, priceBasis: "per person sharing", region: "Asia",
+    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 3_999_000, priceBasis: "per person", region: "Asia",
     countries: ["Singapore"], promise: "Meet me by the bay.", introduction: "A seven-day Singapore Valentine journey, with the travel essentials and tours arranged.",
     journeyIntroduction: "Seven days in Singapore. Confirm your exact travel dates and itinerary with our team.",
     journey: [stop("singapore", "Singapore", "Singapore", "A Valentine journey in Singapore, with a minimum 4-star hotel and tours included.", singaporeCover, 7)],
@@ -108,7 +108,7 @@ export function buildCampaignPack(existing: readonly Campaign[]): Campaign[] {
     }
     const mexico = item.slug === "cancun-cabo-san-lucas";
     const slug = mexico ? "cancun-cabo" : item.slug;
-    return { ...item, slug, flyer: flyer(slug), priceBasis: "per person sharing" as const, instalmentsAvailable: true,
+    return { ...item, slug, flyer: flyer(slug), priceBasis: "per person" as const, instalmentsAvailable: true,
       firstPaymentDate: mexico ? "2027-01-31" : "2026-12-31", balanceDate: mexico ? "2027-02-28" : undefined,
       paymentNote: mexico ? "Pay in full or in two instalments. The first instalment secures your place." : "Pay in full or in two instalments. The first instalment secures your place.",
       services: item.services.map(service => service.id === "hotels" ? { ...service, label: "Minimum 4-star hotel" } : service),

@@ -19,8 +19,7 @@ const path = require('node:path');
           if (slug === 'china') {
             assert.doesNotMatch(await page.locator('main').innerText(), /Canton Fair|520,000/);
           } else {
-            const flyer = page.locator('#gpt-campaign-flyer-heading').locator('..').locator('..').locator('img');
-            assert.equal(await flyer.count(), 1);
+            assert.equal(await page.locator('#gpt-campaign-flyer-heading').count(), 0);
             await page.screenshot({ path: path.join(__dirname, `gpt_${slug}_${width}.png`) });
             if (slug === 'canton-fair-2027' && width === 390) {
               await page.locator('#gpt-sales-request-offer-canton-fair-2027').click();

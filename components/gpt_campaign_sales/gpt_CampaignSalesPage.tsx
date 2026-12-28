@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { mobileCampaignImages } from "@/data/gpt_mobileCampaignImages";
 import type { CSSProperties } from "react";
 import {
   campaignBalanceLabel,
@@ -121,7 +122,10 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
           </nav>
           <div className={styles.heroScene} data-campaign-hero-scene>
           <div className={styles.heroMedia} data-campaign-hero-media>
-            <Image src={campaign.hero.src} alt={campaign.hero.alt} fill preload sizes="(max-width: 767px) 960px, 100vw" quality={86} className={styles.heroImage} data-campaign-hero-image />
+            <picture>
+              {mobileCampaignImages[campaign.slug] && <source media="(max-width: 767px)" srcSet={mobileCampaignImages[campaign.slug].hero} sizes="100vw" />}
+              <Image src={campaign.hero.src} alt={campaign.hero.alt} fill loading="eager" fetchPriority="high" sizes="100vw" quality={82} className={styles.heroImage} data-campaign-hero-image />
+            </picture>
           </div>
           <div className={styles.heroCopy}>
             <h1 className={styles.heroTitle} id="gpt-campaign-title" tabIndex={-1} aria-label={campaign.title} data-campaign-title>
@@ -135,8 +139,8 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
           </div>
         </section>
 
-        <section className={styles.journey} aria-labelledby="gpt-journey-heading" data-campaign-deck>
-          <div className={styles.chapterHeading}>
+        <section className={styles.journey} aria-labelledby="gpt-journey-heading" data-campaign-deck data-single-card={campaign.journey.length === 1 ? "true" : undefined}>
+          <div className={styles.chapterHeading} data-campaign-deck-heading>
             <h2 id="gpt-journey-heading" data-campaign-display>{campaign.kind === "visa" ? "The three fair phases" : campaign.days ? `The ${campaign.days}-day journey` : "Your retreat route"}</h2>
             <p data-campaign-copy>{campaign.journeyIntroduction}</p>
           </div>
@@ -181,10 +185,6 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
           </div>
         </section>
 
-        {campaign.flyer && <section className={styles.flyerSection} aria-labelledby="gpt-campaign-flyer-heading">
-          <div><h2 id="gpt-campaign-flyer-heading">The campaign flyer</h2><p>Explore the advertised offer, then speak with our team about dates and availability.</p><a href={campaign.flyer.src} target="_blank" rel="noopener noreferrer" className={styles.destinationLink}>Open full-size flyer</a></div>
-          <a href={campaign.flyer.src} target="_blank" rel="noopener noreferrer" aria-label={`Open ${campaign.title} flyer in a new tab`}><img src={campaign.flyer.src} width={campaign.flyer.width} height={campaign.flyer.height} alt={`${campaign.title} campaign flyer. Offer details are provided in text on this page.`} loading="lazy" decoding="async" /></a>
-        </section>}
 
         <section className={styles.customTrip} aria-labelledby="gpt-campaign-custom-heading">
           <div>

@@ -186,6 +186,7 @@
   padding: clamp(60px, 7svh, 90px) max(7vw, calc((100vw - 1440px) / 2)) 54px;
   background: var(--gpt-cream);
 }
+.journey[data-single-card="true"] { overflow: clip; }
 
 .chapterHeading { text-align: center; margin-bottom: 50px; }
 .chapterHeading h2, .handled h2 {
@@ -340,7 +341,7 @@
       linear-gradient(90deg, rgb(246 243 237 / .94), rgb(246 243 237 / .69) 53%, transparent 98%),
       linear-gradient(0deg, var(--gpt-cream), transparent 30%);
   }
-  .heroImage { object-position: 73% center; }
+  .heroImage { object-position: center; }
   .heroCopy { min-height: clamp(320px, 43svh, 420px); }
   .heroCopy .heroTitle { order: 2; font-size: clamp(48px, 14.8vw, 84px); line-height: 1.05; letter-spacing: -.04em; margin: 16px 0 0 -.025em; }
   .dateLabel { order: 1; font-size: .75rem; letter-spacing: .11em; }
@@ -376,7 +377,7 @@
   .cardSummary > span { font-size: clamp(92px, 25vw, 150px); }
   .cardSummary > p { max-width: 100%; font-size: 1rem; margin-top: 16px; overflow-wrap: anywhere; }
   .journey[data-stack-mode="active"] { padding-block: 36px; min-height: 100svh; }
-  .journey[data-stack-mode="active"] .deckStage { height: clamp(280px, 35svh, 320px); }
+  .journey[data-stack-mode="active"] .deckStage { height: var(--gpt-deck-card-height, clamp(280px, 35svh, 320px)); }
   .handled { width: auto; margin-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right)); padding-block: 56px max(48px, env(safe-area-inset-bottom)); }
   .handledLead { font-size: 1.125rem; margin-top: 14px !important; }
   .handledDescription { font-size: 1rem; margin-top: 14px !important; }
@@ -423,14 +424,7 @@
 .visaOffers dd { margin: 10px 0 0; }
 .visaOffers strong { font-size: 30px; }
 .visaOffers p, .addOn { margin-top: 10px; font-size: 16px; line-height: 1.6; }
-.flyerSection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 48px; align-items: start; padding: 64px max(7vw, calc((100vw - 1320px) / 2)); background: #eae8de; }
-.flyerSection h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.1; }
-.flyerSection p { max-width: 40ch; margin-top: 18px; font-size: 17px; line-height: 1.6; }
-.flyerSection a { display: inline-block; margin-top: 18px; }
-.flyerSection > a { margin: 0; }
-.flyerSection img { display: block; width: 100%; height: auto; border-radius: 12px; }
 @media (max-width: 767px) {
-  .flyerSection { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 40px 20px; }
   .visaOffers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .diagram[data-service-count="1"] .serviceTile { grid-column: 1 / -1; }
 }

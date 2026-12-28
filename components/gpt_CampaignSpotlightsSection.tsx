@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CAMPAIGNS } from "@/data/gpt_campaigns";
+import { mobileCampaignImages } from "@/data/gpt_mobileCampaignImages";
 import { usePageTransition } from "./gpt_PageTransitionProvider";
 import CampaignGlyph from "./gpt_CampaignGlyph";
 import { CAMPAIGN_INTERVAL, campaignCanAutoplay, classifySwipe, readCampaignSession, wrapCampaign, writeCampaignSession } from "./gpt_campaignInteraction";
@@ -260,13 +261,19 @@ export default function CampaignSpotlightsSection() {
                 aria-hidden={enhanced && index !== activeIndex ? true : undefined}
                 inert={enhanced && (index !== activeIndex || busy) ? true : undefined}
                 aria-labelledby={"gpt-campaign-heading-" + entry.slug}>
-                <div className={styles.mainMedia} data-media-frame>
+                <a className={styles.mainMedia} data-media-frame id={"gpt-campaign-frame-" + entry.slug}
+                  href={entry.detailsHref ?? "/campaigns/" + entry.slug}
+                  aria-label={entry.slug === "china" ? "View China services" : "View " + entry.title + " trip"}
+                  draggable={false} onClick={(event) => follow(event, entry.detailsHref ?? "/campaigns/" + entry.slug, entry.slug)}>
                   <div className={styles.photoClip} style={{ clipPath: "url(#gpt-campaign-window-edge)" }}>
                   <div className={styles.curveReveal} data-cover-clip>
                     <div className={styles.photograph} data-cover-image>
-                      <img src={entry.coverImage} srcSet={entry.coverSrcSet} sizes="(max-width: 700px) 90vw, 76vw"
+                      <picture>
+                      <source media="(max-width: 700px)" srcSet={mobileCampaignImages[entry.slug]?.spotlight} sizes="calc(100vw - 69px)" />
+                      <img src={entry.coverImage} srcSet={entry.coverSrcSet} sizes="(max-width: 700px) calc(100vw - 69px), 76vw"
                         alt={entry.coverAlt} loading="lazy" decoding="async"
                         style={{ objectPosition: entry.coverPosition }} draggable="false" />
+                      </picture>
                     </div>
                     <div className={styles.softFade} />
                   </div>
@@ -280,7 +287,7 @@ export default function CampaignSpotlightsSection() {
                       )}</span>
                     </span>)}
                   </h3>
-                </div>
+                </a>
                 <div className={styles.caption}>
                   <div className={styles.copyMask}><p className={styles.promise} data-copy-rise>{entry.statement}</p></div>
                   {entry.dateLabel && <div className={styles.copyMask}><p className={styles.date} data-copy-rise>{entry.dateLabel}</p></div>}
@@ -311,7 +318,10 @@ export default function CampaignSpotlightsSection() {
           <button ref={nextEdgeRef} className={styles.nextEdge} {...CONTROL_ATTRIBUTES} disabled={busy || transitioning}
             style={{ clipPath: "url(#gpt-campaign-peek-edge)" }}
             aria-label={"Next campaign: " + next.title} onClick={(event) => selectCampaign(activeIndex + 1, true, event.detail === 0)}>
-            <img src={next.coverImage} srcSet={next.coverSrcSet} sizes="160px" alt="" style={{ objectPosition: next.coverPosition }} loading="lazy" draggable="false" />
+            <picture>
+              <source media="(max-width: 700px)" srcSet={mobileCampaignImages[next.slug]?.preview} sizes="44px" />
+              <img src={next.coverImage} srcSet={next.coverSrcSet} sizes="160px" alt="" style={{ objectPosition: next.coverPosition }} loading="lazy" draggable="false" />
+            </picture>
             <span key={next.slug}><span className={styles.nextTitle}>{next.title}</span><CampaignGlyph name="arrow" /></span>
           </button>
 

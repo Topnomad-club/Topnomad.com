@@ -32,7 +32,7 @@ export type Campaign = {
   disclaimer?: string;
   addOns?: string[];
   offers?: { title: string; price: number; description: string }[];
-  priceBasis?: "per person sharing";
+  priceBasis?: "per person";
   instalmentsAvailable?: boolean;
   depositPercent?: number;
   balanceDate?: string;
@@ -228,7 +228,7 @@ const originalFeaturedCampaigns: readonly Campaign[] = featuredWeekOffers.map(({
     dateNote: "Exact travel dates and availability confirmed on request.",
     days: 7,
     price: 3_000_000,
-    priceBasis: "per person sharing",
+    priceBasis: "per person",
     instalmentsAvailable: true,
     departureMonths: [4],
     countries: [country],

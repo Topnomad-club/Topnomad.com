@@ -347,11 +347,12 @@ test("developer pack preserves source currencies, starting prices and specific p
   }
 });
 
-test("every pack page shows the supplied flyer and visa notice without inventing retreat durations", () => {
+test("every pack page omits flyers and keeps the visa notice without inventing retreat durations", () => {
   for (const campaign of sales.campaigns) {
     assert.ok(existsSync(resolve(site, 'public' + campaign.flyer.src)));
     const html = renderToStaticMarkup(React.createElement(CampaignSalesPage, { campaign }));
-    assert.ok(html.includes(campaign.flyer.src));
+    assert.ok(!html.includes(campaign.flyer.src));
+    assert.doesNotMatch(html, /gpt-campaign-flyer-heading|The campaign flyer|Open full-size flyer/);
     assert.match(html, /Visa decisions rest with each embassy/);
     assert.doesNotMatch(html, /null days|undefined|NaN|\b0 days\b|—/);
     if (campaign.slug.includes('seoul')) assert.match(html, /independent of the (?:World Youth Day|WYD) organisers/);

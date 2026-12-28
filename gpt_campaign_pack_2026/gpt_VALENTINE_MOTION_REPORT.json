@@ -1,0 +1,56 @@
+[
+  {
+    "width": 360,
+    "height": 780,
+    "slug": "valentines-dubai-qatar",
+    "stack": "active",
+    "forwardMotion": "passed",
+    "contentFits": true
+  },
+  {
+    "width": 360,
+    "height": 780,
+    "slug": "valentines-singapore",
+    "singleCardScrollEntrance": "passed"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "slug": "valentines-dubai-qatar",
+    "stack": "active",
+    "forwardMotion": "passed",
+    "contentFits": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "slug": "valentines-singapore",
+    "singleCardScrollEntrance": "passed"
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "slug": "valentines-dubai-qatar",
+    "stack": "active",
+    "forwardMotion": "passed",
+    "contentFits": true
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "slug": "valentines-singapore",
+    "singleCardScrollEntrance": "passed"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "slug": "valentines-dubai-qatar",
+    "reducedMotion": "readable static cards"
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "slug": "valentines-singapore",
+    "reducedMotion": "readable static cards"
+  }
+]

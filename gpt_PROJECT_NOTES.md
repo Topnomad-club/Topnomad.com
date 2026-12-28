@@ -592,3 +592,9 @@ preserves the curved reveal at a faster mobile time scale. See
 ## Developer pack and landing film, 28 December 2026
 
 Implemented all 13 unique flyer campaigns in the shared template, updating six existing entries and adding seven. Source-specific inclusions and NGN/USD prices supersede broad earlier package assumptions for new campaigns. Canton Fair is a separate visa campaign and is removed from recurring China offers together with its old NGN 520,000 price. Retreat terms absent from the flyers remain unconfirmed. Supplied landing video is compressed into responsive VP9 and H.264 versions. See `gpt_campaign_pack_2026/gpt_IMPLEMENTATION_NOTES.md` and the asset, QR, HTTP, browser and video reports for details.
+
+## Mobile campaign imagery and frame links, 28 December 2026
+
+Campaign Spotlights now links the complete photo and headline frame to its trip while preserving mobile swiping. Responsive mobile crops, small preview images and lighter flyer previews replace desktop assets on phones. The source images remain intact. The owner requested “per person” instead of “per person sharing” for live price labels and metadata. See the mobile follow-up in `gpt_campaign_pack_2026/gpt_IMPLEMENTATION_NOTES.md`.
+
+The owner subsequently removed flyer sections from every campaign page. Valentine mobile motion now fits the deck to natural card content within the viewport; single-card journeys have a native scroll-driven entrance. Forward/reverse scrolling, content fit and reduced motion passed at three mobile widths. See `gpt_campaign_pack_2026/gpt_VALENTINE_MOTION_REPORT.json`.
