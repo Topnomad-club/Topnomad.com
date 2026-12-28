@@ -298,11 +298,6 @@ export default function CampaignSpotlightsSection() {
                         href={entry.detailsHref} onClick={(event) => follow(event, entry.detailsHref!, entry.slug)}>
                         {entry.slug === "china" ? "View China services" : "View trip"} <CampaignGlyph name="arrow" />
                       </a>}
-                      <a id={"gpt-explore-campaign-gallery-" + entry.slug} className={entry.detailsHref ? styles.secondaryAction : styles.primaryAction}
-                        href={"/campaigns/" + entry.slug + "/gallery"}
-                        onClick={(event) => follow(event, "/campaigns/" + entry.slug + "/gallery", entry.slug)}>
-                        Explore gallery {!entry.detailsHref && <CampaignGlyph name="arrow" />}
-                      </a>
                     </div>
                   </div>
                 </div>

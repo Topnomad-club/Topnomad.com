@@ -61,7 +61,6 @@ function CampaignOffer({ campaign }: { campaign: Campaign }) {
       </div>
       <div className={styles.offerAction}>
         <BookingLink campaign={campaign} source="offer" />
-        {!campaign.archived && <TransitionLink id={`gpt-sales-gallery-${campaign.slug}`} className={styles.destinationLink} href={`/campaigns/${campaign.slug}/gallery`}>Explore gallery</TransitionLink>}
         {destinations.length > 1 && <a className={styles.destinationLink} href="#gpt-campaign-your-way">Prefer one destination?</a>}
       </div>
       <p className={styles.offerNotice}>Visa decisions rest with each embassy. Top Nomads does not guarantee visa approval.{campaign.disclaimer && <> {campaign.disclaimer}</>}</p>

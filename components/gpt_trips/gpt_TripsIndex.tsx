@@ -195,7 +195,6 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
 
   const actionLinks = (slug: string, prefix: string) => <div className={styles.actions}>
     <TransitionLink className={styles.primary} id={`gpt-trip-${prefix}-${slug}`} href={`/campaigns/${slug}`}>View trip <Arrow /></TransitionLink>
-    <TransitionLink className={styles.secondary} id={`gpt-trip-gallery-${prefix}-${slug}`} href={`/campaigns/${slug}/gallery`}>Explore gallery <Arrow /></TransitionLink>
   </div>;
   const updateFilters = (next: TripFilters) => {
     setDraft(next);
@@ -325,7 +324,6 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <p>Find support for sourcing trips, first or repeat visits, group travel and scholarship applications.</p>
             <div className={styles.actions}>
               <TransitionLink id="gpt-trips-china-campaign" href={CHINA_CAMPAIGN.detailsHref} className={styles.primary}>Explore China services <Arrow /></TransitionLink>
-              <TransitionLink id="gpt-trips-special-gallery-china" href="/campaigns/china/gallery" className={styles.secondary}>Explore gallery <Arrow /></TransitionLink>
             </div>
           </div>
         </div>

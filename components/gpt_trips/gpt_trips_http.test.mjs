@@ -22,7 +22,7 @@ test("catalogue serves thirteen distinct campaigns with independent sales and ga
   assert.match(html, /Trips worth making/); assert.match(html, /13 campaigns found/);
   for (const slug of [...weekSlugs, ...slugs]) {
     assert.ok(html.includes(`href="/campaigns/${slug}"`));
-    assert.ok(html.includes(`href="/campaigns/${slug}/gallery"`));
+    assert.ok(!html.includes(`href="/campaigns/${slug}/gallery"`));
   }
   assert.doesNotMatch(html, /₦5,500,000|December 2026 · Group trip|Trip title pending|Campaign media pending|—/);
 });

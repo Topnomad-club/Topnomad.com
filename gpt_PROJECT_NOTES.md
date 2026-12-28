@@ -598,3 +598,7 @@ Implemented all 13 unique flyer campaigns in the shared template, updating six e
 Campaign Spotlights now links the complete photo and headline frame to its trip while preserving mobile swiping. Responsive mobile crops, small preview images and lighter flyer previews replace desktop assets on phones. The source images remain intact. The owner requested “per person” instead of “per person sharing” for live price labels and metadata. See the mobile follow-up in `gpt_campaign_pack_2026/gpt_IMPLEMENTATION_NOTES.md`.
 
 The owner subsequently removed flyer sections from every campaign page. Valentine mobile motion now fits the deck to natural card content within the viewport; single-card journeys have a native scroll-driven entrance. Forward/reverse scrolling, content fit and reduced motion passed at three mobile widths. See `gpt_campaign_pack_2026/gpt_VALENTINE_MOTION_REPORT.json`.
+
+## Gallery CTA removal, 28 December 2026
+
+The owner postponed galleries. Removed Explore gallery links from landing spotlights, catalogue cards and featured offers, China services, and all campaign detail offers. Trip viewing, enquiries and the existing direct gallery routes remain available.

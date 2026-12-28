@@ -70,7 +70,7 @@ test("Trips shows departures before a dedicated China service feature", () => {
   const section = html.slice(specials, html.indexOf("</section>", specials));
   assert.match(section, /Business · Leisure · Education/);
   assert.match(section, /href="\/campaigns\/china"/);
-  assert.match(section, /href="\/campaigns\/china\/gallery"/);
+  assert.doesNotMatch(section, /Explore gallery|href="\/campaigns\/china\/gallery"/);
   assert.doesNotMatch(html, /href="\/campaigns\/(?:turkey|gambia)\b/);
   assert.doesNotMatch(html, /aria-label="Trip 1 of 3"/);
 });
@@ -142,12 +142,12 @@ test("URL state round-trips, excludes unknown facets, deduplicates and bounds in
   const invalid = catalogue.parseTripFilters(new URLSearchParams("country=Mexico&country=Mexico&country=Atlantis&region=Moon&min=-3&max=abc&sort=hack"));
   assert.deepEqual(invalid.countries, ["Mexico"]); assert.deepEqual(invalid.regions, []); assert.equal(invalid.min, ""); assert.equal(invalid.max, ""); assert.equal(invalid.sort, "recommended");
 });
-test("catalogue SSR exposes all thirteen campaigns and both exits, with native forms and approved logo", () => {
+test("catalogue SSR exposes all thirteen campaigns with trip links, native forms and approved logo", () => {
   const html = renderToStaticMarkup(React.createElement(TripsIndex, { initialFilters: empty }));
   assert.equal((html.match(/<article\b/g) ?? []).length, 13);
   assert.equal((html.match(/>View trip /g) ?? []).length, 14);
   const packages = html.slice(0, html.indexOf('id="gpt-china-catalogue"'));
-  assert.equal((packages.match(/>Explore gallery /g) ?? []).length, 14);
+  assert.doesNotMatch(packages, /Explore gallery/);
   assert.match(html, /13 campaigns found/);
   assert.match(html, /src="\/brand\/gpt_logo_h_color.png"/);
   assert.match(html, /method="get"/); assert.match(html, /name="sort"/);
@@ -255,14 +255,14 @@ test("spotlight title uses two controlled desktop lines with natural mobile word
   assert.deepEqual(data.CAMPAIGNS.slice(0, sales.campaigns.length).map(entry => entry.slug), sales.campaigns.map(entry => entry.slug));
   sales.campaigns.forEach(trip => {
     assert.ok(html.includes(`href="/campaigns/${trip.slug}"`));
-    assert.ok(html.includes(`href="/campaigns/${trip.slug}/gallery"`));
+    assert.ok(!html.includes(`href="/campaigns/${trip.slug}/gallery"`));
   });
   assert.deepEqual(data.CAMPAIGNS.slice(sales.campaigns.length).map(entry => entry.slug), ["china"]);
   const first = html.match(/<h3[^>]*aria-label="Thailand, Malaysia &amp; Singapore"[\s\S]*?<\/h3>/)?.[0];
   assert.ok(first);
   assert.equal((first.match(/class="titleMask"/g) ?? []).length, 2);
   assert.equal((first.match(/class="titleWord"/g) ?? []).length, 4);
-  assert.match(html, />View trip /); assert.match(html, />Explore gallery/);
+  assert.match(html, />View trip /); assert.doesNotMatch(html, /Explore gallery/);
   const css = readFileSync(resolve(site, "components/gpt_CampaignExperience.module.css"), "utf8");
   assert.match(css, /\.titleWord \{ display: inline-block; white-space: nowrap;/);
   assert.doesNotMatch(css, /\.titleLine \{[^}]*white-space: nowrap/);

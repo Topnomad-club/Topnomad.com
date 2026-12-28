@@ -45,7 +45,6 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
             <p className={styles.introduction}>Meet new suppliers. Discover new markets. Explore extraordinary cities. Pursue your education. Whatever takes you to China, we help you navigate the journey.</p>
             <div className={styles.heroActions}>
               <a className={campaign.bookingButton} href="#gpt-china-services">Explore services <span className={styles.down}><CampaignGlyph name="arrow" /></span></a>
-              <TransitionLink className={styles.galleryButton} id="gpt-china-detail-gallery" href="/campaigns/china/gallery">Explore gallery <CampaignGlyph name="arrow" /></TransitionLink>
             </div>
           </div>
         </section>
