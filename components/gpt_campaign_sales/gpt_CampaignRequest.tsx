@@ -29,7 +29,7 @@ export function CampaignRequest({ campaign }: { campaign: Campaign }) {
                   <span>{option.detail}</span>
                 </span>
                 <span className={styles.optionPrice}>
-                  {option.kind === "full" ? <><strong><Money amount={campaign.price} /></strong><span>per person</span></> : <span>Separate quote</span>}
+                  {option.kind === "full" ? <><strong>{campaign.priceFrom && "From "}<Money amount={campaign.price} base={campaign.baseCurrency ?? "NGN"} /></strong><span>{campaign.priceBasis ?? "per person"}</span></> : <span>Separate quote</span>}
                 </span>
               </label>
             ))}

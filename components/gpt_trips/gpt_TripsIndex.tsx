@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { campaigns, featuredCampaigns } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import { campaigns, campaignDuration, featuredCampaigns } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { Money, useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
 import { baseBudget, displayBudget, formatPrice, currencyDigits, convertedAmount } from "@/data/gpt_currency";
 import { APPLY_BUDGETS } from "@/data/gpt_enquiryOptions";
@@ -250,8 +250,8 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <p className={styles.description}>{featured.introduction}</p>
             <div className={styles.packageOffer}>
               <p className={styles.packageInclusions}>{tripPackageInclusions(featured)}</p>
-              <p className={styles.packagePriceLead}>All for</p>
-              <p className={styles.price}><strong><Money amount={featured.price} /></strong><span>{featured.priceBasis ?? "per person"}</span></p>
+              <p className={styles.packagePriceLead}>{featured.priceFrom ? "From" : "All for"}</p>
+              <p className={styles.price}><strong><Money amount={featured.price} base={featured.baseCurrency ?? "NGN"} /></strong><span>{featured.priceBasis ?? "per person"}</span></p>
             </div>
             <p className={styles.availability}>Exact dates and availability on request.</p>
             {actionLinks(featured.slug, "featured")}
@@ -286,17 +286,17 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             {(filters.min || filters.max) && <button type="button" onClick={() => commit({ ...filters, min: "", max: "" })}>Budget: {filters.min ? formatPrice(Number(filters.min), pricing) : "Any"} to {filters.max ? formatPrice(Number(filters.max), pricing) : "any"}<span aria-hidden="true"><CampaignGlyph name="close" size={14} /></span><span className={styles.srOnly}> Remove budget</span></button>}
             {(activeCount > 0 || filters.q) && <a href="/campaigns#gpt-trip-catalogue" onClick={(event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); commit(EMPTY_TRIP_FILTERS); }}>Clear filters</a>}
           </div>
-          <p role="status" aria-live="polite" aria-atomic="true">{results.length} {results.length === 1 ? "trip" : "trips"} found</p>
+          <p role="status" aria-live="polite" aria-atomic="true">{results.length} {results.length === 1 ? "campaign" : "campaigns"} found</p>
         </div>
         {tripBudgetError(filters) && <p className={styles.error} role="alert">{tripBudgetError(filters)} Open filters to change your budget.</p>}
         <ul className={styles.grid} ref={resultsRef} aria-label="Available trip packages">
           {results.map((trip) => <li key={trip.slug} data-trip-card={trip.slug}><article>
             <div className={styles.tripPhoto}><Image src={trip.hero.src} alt={trip.hero.alt} fill sizes={cardSizes} quality={78} /></div>
-            <h3>{trip.title}</h3><p className={styles.cardDate}>{trip.dateLabel}</p><p className={styles.cardPromise}>{trip.days} days</p>
+            <h3>{trip.title}</h3><p className={styles.cardDate}>{trip.dateLabel}</p><p className={styles.cardPromise}>{campaignDuration(trip)}</p>
             <div className={styles.packageOffer}>
-              <p className={styles.packageInclusions}>{tripPackageInclusions(trip)}</p>
-              <p className={styles.packagePriceLead}>All for</p>
-              <p className={styles.cardPrice}><strong><Money amount={trip.price} /></strong><span>{trip.priceBasis ?? "per person"}</span></p>
+              {tripPackageInclusions(trip) && <p className={styles.packageInclusions}>{tripPackageInclusions(trip)}</p>}
+              <p className={styles.packagePriceLead}>{trip.kind === "visa" ? "Visa support from" : trip.priceFrom ? "From" : trip.inclusionsConfirmed ? "All for" : "Your retreat"}</p>
+              <p className={styles.cardPrice}><strong><Money amount={trip.price} base={trip.baseCurrency ?? "NGN"} /></strong><span>{trip.kind === "visa" ? "visa assistance" : trip.priceBasis ?? "per person"}</span></p>
             </div>
             {actionLinks(trip.slug, "catalogue")}
           </article></li>)}

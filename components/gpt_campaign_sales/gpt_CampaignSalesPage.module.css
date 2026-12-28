@@ -415,3 +415,22 @@
   .journey[data-stack-mode="active"] .deckList { display: grid; height: auto; }
   .journey[data-stack-mode="active"] .journeyCard { position: relative; inset: auto; height: auto; min-height: 300px; transform: none !important; opacity: 1 !important; visibility: visible !important; }
 }
+
+.offerNotice { grid-column: 1 / -1; max-width: 78ch; font-size: 13px; line-height: 1.55; color: #494a40; }
+.visaOffers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 24px 0; }
+.visaOffers > div { padding: 20px 0; border-top: 1px solid rgb(11 11 11 / 22%); }
+.visaOffers dt { font-size: 19px; font-weight: 650; }
+.visaOffers dd { margin: 10px 0 0; }
+.visaOffers strong { font-size: 30px; }
+.visaOffers p, .addOn { margin-top: 10px; font-size: 16px; line-height: 1.6; }
+.flyerSection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 48px; align-items: start; padding: 64px max(7vw, calc((100vw - 1320px) / 2)); background: #eae8de; }
+.flyerSection h2 { font-size: clamp(30px, 4vw, 48px); line-height: 1.1; }
+.flyerSection p { max-width: 40ch; margin-top: 18px; font-size: 17px; line-height: 1.6; }
+.flyerSection a { display: inline-block; margin-top: 18px; }
+.flyerSection > a { margin: 0; }
+.flyerSection img { display: block; width: 100%; height: auto; border-radius: 12px; }
+@media (max-width: 767px) {
+  .flyerSection { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 40px 20px; }
+  .visaOffers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .diagram[data-service-count="1"] .serviceTile { grid-column: 1 / -1; }
+}

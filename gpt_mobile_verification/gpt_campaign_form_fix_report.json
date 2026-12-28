@@ -64,9 +64,86 @@
     "errors": []
   },
   {
-    "slug": "cancun-cabo-san-lucas",
+    "slug": "cancun-cabo",
     "destinations": [
       "Mexico"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "valentines-dubai-qatar",
+    "destinations": [
+      "United Arab Emirates",
+      "Qatar"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "valentines-singapore",
+    "destinations": [
+      "Singapore"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "wyd-seoul-2027",
+    "destinations": [
+      "South Korea"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "seoul-thailand-retreat",
+    "destinations": [
+      "South Korea",
+      "Thailand"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "seoul-qatar-retreat",
+    "destinations": [
+      "South Korea",
+      "Qatar"
+    ],
+    "noRepeatedDestination": true,
+    "noRepeatedCampaign": true,
+    "departureScrollDelta": 0,
+    "budgetScrollDelta": 0,
+    "review": "correct",
+    "errors": []
+  },
+  {
+    "slug": "seoul-thailand-qatar-retreat",
+    "destinations": [
+      "South Korea",
+      "Thailand",
+      "Qatar"
     ],
     "noRepeatedDestination": true,
     "noRepeatedCampaign": true,

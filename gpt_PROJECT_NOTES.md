@@ -588,3 +588,7 @@ The preceding local swipe change extends mobile Campaign Spotlights gestures acr
 the card, removes the congested preview title, moves navigation below the card, and
 preserves the curved reveal at a faster mobile time scale. See
 `gpt_mobile_verification/gpt_CAMPAIGN_SWIPE_NOTES.md`. Both follow-ups remain local.
+
+## Developer pack and landing film, 28 December 2026
+
+Implemented all 13 unique flyer campaigns in the shared template, updating six existing entries and adding seven. Source-specific inclusions and NGN/USD prices supersede broad earlier package assumptions for new campaigns. Canton Fair is a separate visa campaign and is removed from recurring China offers together with its old NGN 520,000 price. Retreat terms absent from the flyers remain unconfirmed. Supplied landing video is compressed into responsive VP9 and H.264 versions. See `gpt_campaign_pack_2026/gpt_IMPLEMENTATION_NOTES.md` and the asset, QR, HTTP, browser and video reports for details.

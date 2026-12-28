@@ -1,4 +1,4 @@
-/** Display conversion only. Campaign prices remain authored in NGN. */
+/** Display conversion only. Campaign prices retain their authored NGN or USD base. */
 export type CurrencyPricing = { currency: string; ngnRate: number | null; usdRate: number | null; updatedAt: string | null };
 export type MarketRates = { updatedAt: string; rates: Record<string, number> };
 export const RATE_MAX_AGE_MS = 72 * 60 * 60 * 1000;

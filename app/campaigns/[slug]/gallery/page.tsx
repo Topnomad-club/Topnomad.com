@@ -35,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: CampaignRoutePr
   }
   if (slug === "china" && view === "trip") {
     return pageMetadata("/campaigns/china", "China Travel Services | Top Nomads",
-      "Get support for Canton Fair travel, first and repeat visits, group trips and scholarship applications. Compare the China service options and prices.",
+      "Get China visa support for first and repeat visits, group trips and scholarship applications. Compare the service options and prices.",
       { src: CHINA_CAMPAIGN.coverImage, alt: CHINA_CAMPAIGN.coverAlt, width: 1536, height: 1024 });
   }
   if (slug === "gpt_trips" && view === "index") {
@@ -104,11 +104,13 @@ export default async function CampaignGalleryPage({ params, searchParams }: Camp
     if (slug === "china") return <><JsonLd data={chinaServicesJsonLd} /><ChinaCampaignPage image={CHINA_CAMPAIGN.coverImage} /></>;
     const trip = getCampaign(slug);
     if (!trip) notFound();
+    if (trip.slug !== slug) redirect(`/campaigns/${trip.slug}`);
     if (trip.archived) redirect("/campaigns/thailand-malaysia-singapore");
     const pricing = await getCurrencyPricing();
     return <CurrencyProvider pricing={pricing}><JsonLd data={tripJsonLd(trip, pricing)} /><CampaignSalesPage campaign={trip} /></CurrencyProvider>;
   }
   if (slug === "singapore-thailand-december-2026") redirect("/campaigns/thailand-malaysia-singapore/gallery");
+  if (slug === "cancun-cabo-san-lucas") redirect("/campaigns/cancun-cabo/gallery");
   const campaign = [...TRIP_GALLERIES, ...CAMPAIGNS].find((entry) => entry.slug === slug);
   if (!campaign) notFound();
   return <CampaignGallery campaign={campaign} />;

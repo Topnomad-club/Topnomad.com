@@ -1,0 +1,196 @@
+[
+  {
+    "slug": "morocco",
+    "pdf_page": 2,
+    "flyer": "/images/gpt_campaign_flyers/gpt_morocco_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_morocco_cover.webp",
+    "coverCrop": [
+      0,
+      100,
+      1024,
+      550
+    ],
+    "coverWidth": 1024,
+    "coverHeight": 450
+  },
+  {
+    "slug": "egypt",
+    "pdf_page": 3,
+    "flyer": "/images/gpt_campaign_flyers/gpt_egypt_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_egypt_cover.webp",
+    "coverCrop": [
+      0,
+      140,
+      1024,
+      560
+    ],
+    "coverWidth": 1024,
+    "coverHeight": 420
+  },
+  {
+    "slug": "zanzibar",
+    "pdf_page": 4,
+    "flyer": "/images/gpt_campaign_flyers/gpt_zanzibar_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_zanzibar_cover.webp",
+    "coverCrop": [
+      0,
+      130,
+      1024,
+      560
+    ],
+    "coverWidth": 1024,
+    "coverHeight": 430
+  },
+  {
+    "slug": "valentines-dubai-qatar",
+    "pdf_page": 5,
+    "flyer": "/images/gpt_campaign_flyers/gpt_valentines-dubai-qatar_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_valentines-dubai-qatar_cover.webp",
+    "coverCrop": [
+      150,
+      320,
+      920,
+      960
+    ],
+    "coverWidth": 770,
+    "coverHeight": 640
+  },
+  {
+    "slug": "valentines-singapore",
+    "pdf_page": 6,
+    "flyer": "/images/gpt_campaign_flyers/gpt_valentines-singapore_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_valentines-singapore_cover.webp",
+    "coverCrop": [
+      130,
+      330,
+      880,
+      970
+    ],
+    "coverWidth": 750,
+    "coverHeight": 640
+  },
+  {
+    "slug": "canton-fair-2027",
+    "pdf_page": 7,
+    "flyer": "/images/gpt_campaign_flyers/gpt_canton-fair-2027_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_canton-fair-2027_cover.webp",
+    "coverCrop": [
+      120,
+      325,
+      930,
+      815
+    ],
+    "coverWidth": 810,
+    "coverHeight": 490
+  },
+  {
+    "slug": "thailand-malaysia-singapore",
+    "pdf_page": 8,
+    "flyer": "/images/gpt_campaign_flyers/gpt_thailand-malaysia-singapore_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes"
+  },
+  {
+    "slug": "thailand-cambodia-vietnam",
+    "pdf_page": 9,
+    "flyer": "/images/gpt_campaign_flyers/gpt_thailand-cambodia-vietnam_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes"
+  },
+  {
+    "slug": "cancun-cabo",
+    "pdf_page": 10,
+    "flyer": "/images/gpt_campaign_flyers/gpt_cancun-cabo_flyer.webp",
+    "width": 1024,
+    "height": 1280,
+    "source": "Embedded supplied flyer, preserved without content or QR changes"
+  },
+  {
+    "slug": "wyd-seoul-2027",
+    "pdf_page": 11,
+    "flyer": "/images/gpt_campaign_flyers/gpt_wyd-seoul-2027_flyer.webp",
+    "width": 1080,
+    "height": 1350,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_wyd-seoul-2027_cover.webp",
+    "coverCrop": [
+      0,
+      295,
+      1080,
+      1000
+    ],
+    "coverWidth": 1080,
+    "coverHeight": 705
+  },
+  {
+    "slug": "seoul-thailand-retreat",
+    "pdf_page": 12,
+    "flyer": "/images/gpt_campaign_flyers/gpt_seoul-thailand-retreat_flyer.webp",
+    "width": 1080,
+    "height": 1350,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_seoul-thailand-retreat_cover.webp",
+    "coverCrop": [
+      0,
+      320,
+      1080,
+      1000
+    ],
+    "coverWidth": 1080,
+    "coverHeight": 680
+  },
+  {
+    "slug": "seoul-qatar-retreat",
+    "pdf_page": 13,
+    "flyer": "/images/gpt_campaign_flyers/gpt_seoul-qatar-retreat_flyer.webp",
+    "width": 1080,
+    "height": 1350,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_seoul-qatar-retreat_cover.webp",
+    "coverCrop": [
+      80,
+      300,
+      1080,
+      1000
+    ],
+    "coverWidth": 1000,
+    "coverHeight": 700
+  },
+  {
+    "slug": "seoul-thailand-qatar-retreat",
+    "pdf_page": 14,
+    "flyer": "/images/gpt_campaign_flyers/gpt_seoul-thailand-qatar-retreat_flyer.webp",
+    "width": 1080,
+    "height": 1350,
+    "source": "Embedded supplied flyer, preserved without content or QR changes",
+    "cover": "/images/gpt_campaign_flyers/gpt_seoul-thailand-qatar-retreat_cover.webp",
+    "coverCrop": [
+      0,
+      320,
+      1080,
+      1000
+    ],
+    "coverWidth": 1080,
+    "coverHeight": 680
+  }
+]

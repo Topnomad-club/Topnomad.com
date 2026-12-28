@@ -15,3 +15,6 @@
 
 # Local browser captures
 /gpt_*_verification/*.png
+/gpt_campaign_pack_2026/gpt_extracted/
+/gpt_campaign_pack_2026/gpt_video_inspection/
+/gpt_campaign_pack_2026/*.png

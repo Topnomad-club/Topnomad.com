@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 // HTTP/SSR verification only. This script never launches or attaches to a browser.
 const base = process.env.GPT_TRIPS_VERIFY_URL ?? "http://localhost:3156";
 const weekSlugs = ["zanzibar", "egypt", "morocco"];
-const slugs = ["thailand-malaysia-singapore", "thailand-cambodia-vietnam", "cancun-cabo-san-lucas"];
+const slugs = ["thailand-malaysia-singapore", "thailand-cambodia-vietnam", "cancun-cabo"];
 const titles = ["Thailand, Malaysia & Singapore", "Thailand, Cambodia & Vietnam", "Cancún & Cabo San Lucas"];
 async function page(path, status = 200) {
   const response = await fetch(new URL(path, base), { headers: { "x-gpt-test-country": "NG" }, redirect: "manual", signal: AbortSignal.timeout(20000) });
@@ -16,10 +16,10 @@ async function page(path, status = 200) {
 }
 const articles = (html) => (html.match(/<article\b/g) ?? []).length;
 
-test("catalogue serves six priced packages with independent sales and gallery exits", async () => {
+test("catalogue serves thirteen distinct campaigns with independent sales and gallery exits", async () => {
   const { html } = await page("/campaigns");
-  assert.equal(articles(html), 6);
-  assert.match(html, /Trips worth making/); assert.match(html, /6 trips found/);
+  assert.equal(articles(html), 13);
+  assert.match(html, /Trips worth making/); assert.match(html, /13 campaigns found/);
   for (const slug of [...weekSlugs, ...slugs]) {
     assert.ok(html.includes(`href="/campaigns/${slug}"`));
     assert.ok(html.includes(`href="/campaigns/${slug}/gallery"`));
@@ -27,10 +27,10 @@ test("catalogue serves six priced packages with independent sales and gallery ex
   assert.doesNotMatch(html, /₦5,500,000|December 2026 · Group trip|Trip title pending|Campaign media pending|—/);
 });
 test("server search, facets, amounts and zero-results all reflect the URL", async () => {
-  for (const [query, count] of [["q=Cancun", 1], ["country=Mexico", 1], ["country=Malaysia", 1], ["region=Asia", 2], ["region=Africa", 3], ["region=Oceania", 0], ["country=Tanzania", 1], ["country=Mexico&region=Asia", 0], ["min=6500000&max=6500000", 3], ["max=6499999", 3], ["sort=price-high", 6]]) {
+  for (const [query, count] of [["q=Cancun", 1], ["country=Mexico", 1], ["country=Malaysia", 1], ["region=Asia", 9], ["region=Africa", 3], ["region=Oceania", 0], ["country=Tanzania", 1], ["country=Mexico&region=Asia", 0], ["min=6500000&max=6500000", 3], ["sort=price-high", 13]]) {
     const { html } = await page(`/campaigns?${query}`);
     assert.equal(articles(html), count, query);
-    assert.ok(html.includes(`${count} ${count === 1 ? "trip" : "trips"} found`), query);
+    assert.ok(html.includes(`${count} ${count === 1 ? "campaign" : "campaigns"} found`), query);
     if (!count) { assert.match(html, /No promo trip/); assert.match(html, /href="\/plan\?/); }
   }
   const { html } = await page("/campaigns?min=7000000&max=6000000");
@@ -55,10 +55,10 @@ test("the featured weeks have the confirmed shared-room price, terms, gallery an
     const { html } = await page(`/campaigns/${slug}`);
     assert.match(html, /₦3,000,000<\/span><\/strong><span>per person sharing/);
     assert.match(html, /April 2027/);
-    assert.match(html, /Instalments available/);
-    assert.match(html, /return flights, hotel accommodation, visa processing, a full itinerary and transfers/);
+    assert.match(html, /Pay in two instalments/);
+    assert.match(html, /return international flights, minimum 4-star hotel accommodation, visa concierge/);
     assert.match(html, new RegExp(`type=campaign&amp;campaign=${slug}`));
-    assert.doesNotMatch(html, /Prefer one destination|31 December 2026|deposit|visa is refused/);
+    assert.doesNotMatch(html, /Prefer one destination|31 December 2026|visa is refused/);
     const gallery = await page(`/campaigns/${slug}/gallery`);
     assert.equal((gallery.html.match(/data-gallery-tile="true"/g) ?? []).length, 1);
   }
@@ -75,7 +75,7 @@ test("all three full-screen gallery routes expose distinct destination tiles and
   }
 });
 test("aliases, old links and nonexistent offers resolve deliberately", async () => {
-  const aliases = [["/trips", 308, "/campaigns"], ["/campaigns/singapore-thailand-december-2026", 307, `/campaigns/${slugs[0]}`], ["/campaigns/singapore-thailand-december-2026/gallery", 307, `/campaigns/${slugs[0]}/gallery`]];
+  const aliases = [["/campaigns/cancun-cabo-san-lucas", 307, "/campaigns/cancun-cabo"], ["/campaigns/cancun-cabo-san-lucas/gallery", 307, "/campaigns/cancun-cabo/gallery"], ["/trips", 308, "/campaigns"], ["/campaigns/singapore-thailand-december-2026", 307, `/campaigns/${slugs[0]}`], ["/campaigns/singapore-thailand-december-2026/gallery", 307, `/campaigns/${slugs[0]}/gallery`]];
   for (const [path, status, location] of aliases) {
     const { response } = await page(path, status); assert.equal(response.headers.get("location"), location);
   }

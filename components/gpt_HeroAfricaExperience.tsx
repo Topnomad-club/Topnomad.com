@@ -178,7 +178,9 @@ export default function HeroAfricaExperience() {
               aria-hidden="true"
               tabIndex={-1}
             >
+              <source media="(max-width: 780px)" src="/video/gpt_africa_film_mobile.webm" type='video/webm; codecs="vp9"' />
               <source media="(max-width: 780px)" src="/video/gpt_africa_film_mobile.mp4" type="video/mp4" />
+              <source src="/video/gpt_africa_film_desktop.webm" type='video/webm; codecs="vp9"' />
               <source src="/video/gpt_africa_film_desktop.mp4" type="video/mp4" />
             </video>
             <div className="gpt-africa-copy-fade" aria-hidden="true" />

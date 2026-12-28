@@ -9,9 +9,8 @@ import campaign from "./gpt_CampaignSalesPage.module.css";
 import styles from "./gpt_ChinaCampaignPage.module.css";
 
 const purposes = [
-  { title: "Business", offers: [0], surface: campaign.gold },
-  { title: "Leisure", offers: [1, 2, 3], surface: campaign.savanna },
-  { title: "Education", offers: [4], surface: styles.sand },
+  { title: "Travel", offers: [0, 1, 2], surface: campaign.savanna },
+  { title: "Education", offers: [3], surface: styles.sand },
 ] as const;
 
 const reasons = [

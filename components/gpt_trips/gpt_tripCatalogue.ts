@@ -13,8 +13,9 @@ export const EMPTY_TRIP_FILTERS: TripFilters = { q: "", countries: [], regions: 
 
 /** Short package value statement, derived from the trip's confirmed services. */
 export function tripPackageInclusions(trip: Campaign): string {
+  if (trip.kind === "visa") return "Visa assistance only. Travel add-ons quoted separately.";
   if (!trip.inclusionsConfirmed) return "";
-  const labels = ([['flights', 'Flights'], ['hotels', 'stays'], ['tours', 'tours'], ['transfers', 'transfers']] as const)
+  const labels = ([['flights', 'Flights'], ['hotels', 'stays'], ['tours', 'tours'], ['transfers', 'transfers'], ['registration', 'WYD registration']] as const)
     .filter(([id]) => trip.services.some(service => service.id === id)).map(([, label]) => label);
   if (labels.length < 2) return labels.join("");
   return `${labels.slice(0, -1).join(", ")} & ${labels.at(-1)}`;
@@ -63,21 +64,25 @@ export function tripBudgetError(filters: TripFilters): string {
 export function filterTrips(filters: TripFilters, inventory: readonly Campaign[] = campaigns, pricing?: CurrencyPricing): Campaign[] {
   if (tripBudgetError(filters)) return [];
   const words = normalize(filters.q).split(/\s+/).filter(Boolean);
+  const visiblePrice = (trip: Campaign) => pricing ? convertedAmount(trip.price, trip.baseCurrency ?? "NGN", pricing) : trip.baseCurrency === "USD" ? null : trip.price;
   const results = inventory.filter((trip) => {
     // Compare the same rounded amounts the visitor sees, including exact bounds.
     const visible = (value: number) => pricing ? convertedAmount(value, "NGN", pricing) : value;
-    const price = visible(trip.price);
+    const price = visiblePrice(trip);
     const minimum = filters.min ? visible(Number(filters.min)) : null;
     const maximum = filters.max ? visible(Number(filters.max)) : null;
     const haystack = normalize([trip.title, ...(trip.countries ?? []), trip.region, trip.dateLabel, trip.promise, trip.introduction, trip.handledDescription, ...trip.journey.map((card) => `${card.title} ${card.description}`)].join(" "));
     return words.every((word) => haystack.includes(word))
       && (!filters.countries.length || filters.countries.some((country) => trip.countries?.includes(country)))
       && (!filters.regions.length || filters.regions.some((region) => region === trip.region))
-      && (minimum === null || price === null || price >= minimum)
-      && (maximum === null || price === null || price <= maximum);
+      && (!filters.min || minimum !== null && price !== null && price >= minimum)
+      && (!filters.max || maximum !== null && price !== null && price <= maximum);
   });
-  return results.sort((a, b) => filters.sort === "price-low" ? a.price - b.price
-    : filters.sort === "price-high" ? b.price - a.price
+  const comparePrices = (a: Campaign, b: Campaign) => {
+    const left = visiblePrice(a), right = visiblePrice(b);
+    return left === null ? right === null ? 0 : 1 : right === null ? -1 : filters.sort === "price-high" ? right - left : left - right;
+  };
+  return results.sort((a, b) => filters.sort === "price-low" || filters.sort === "price-high" ? comparePrices(a, b)
       : filters.sort === "month" ? (a.departureMonths?.[0] ?? 13) - (b.departureMonths?.[0] ?? 13) : 0);
 }
 
@@ -87,11 +92,12 @@ export function galleryForTrip(trip: Campaign): GalleryCampaign {
     if (!card.image || seen.has(card.image.src)) return [];
     seen.add(card.image.src);
     return [{ id: `${trip.slug}-${card.id}`, src: card.image.src, title: card.title, alt: card.image.alt,
-      aspectRatio: card.image.src === trip.hero.src ? trip.hero.width / trip.hero.height
+      aspectRatio: card.image.width && card.image.height ? card.image.width / card.image.height : card.image.src === trip.hero.src ? trip.hero.width / trip.hero.height
         : card.image.src.includes("singapore_journey") ? 346 / 578 : card.image.src.includes("thailand_journey") ? 335 / 597 : 1672 / 941,
       illustrative: card.image.alt.startsWith("AI-generated"),
     }];
   });
+  if (!gallery.length) gallery.push({ id: `${trip.slug}-cover`, src: trip.hero.src, title: trip.title, alt: trip.hero.alt, aspectRatio: trip.hero.width / trip.hero.height, illustrative: Boolean(trip.hero.illustrative) });
   return {
     slug: trip.slug, title: trip.title, titleLines: trip.titleLines, statement: trip.promise,
     summary: trip.introduction, dateLabel: trip.dateLabel, coverImage: trip.hero.src,

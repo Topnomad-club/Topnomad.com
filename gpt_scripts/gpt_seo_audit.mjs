@@ -176,10 +176,11 @@ for (const path of expected) {
       if (priceText === "Price on request") {
         assert.equal(offer, undefined, "schema contains a price hidden from the visitor");
       } else {
-        assert.equal(offer?.priceCurrency, currency, "schema currency differs from the rendered price");
+        const renderedCurrency = html.match(/data-gpt-currency="([A-Z]{3})"/)?.[1] ?? currency;
+        assert.equal(offer?.priceCurrency, renderedCurrency, "schema currency differs from the rendered price");
         const formatted = currency === "NGN"
-          ? `₦${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(offer.price)}`
-          : new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(offer.price);
+          ? `₦${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(offer.price ?? offer.lowPrice)}`
+          : new Intl.NumberFormat("en-US", { style: "currency", currency: renderedCurrency, maximumFractionDigits: 0 }).format(offer.price ?? offer.lowPrice);
         assert.equal(decode(priceText), formatted, "schema amount differs from the rendered price");
       }
     }

@@ -1,0 +1,18 @@
+[
+  {
+    "viewport": 390,
+    "source": "http://127.0.0.1:3187/video/gpt_africa_film_mobile.webm",
+    "duration": 58.2,
+    "width": 960,
+    "height": 540,
+    "readyState": 4
+  },
+  {
+    "viewport": 1440,
+    "source": "http://127.0.0.1:3187/video/gpt_africa_film_desktop.webm",
+    "duration": 58.2,
+    "width": 1280,
+    "height": 720,
+    "readyState": 4
+  }
+]

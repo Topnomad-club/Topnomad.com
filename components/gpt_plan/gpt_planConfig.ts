@@ -1,5 +1,5 @@
 import { APPLY_COUNTRIES, APPLY_BUDGETS, APPLY_TRAVELLER_TYPES, APPLY_PURPOSES, APPLY_STAY_PREFERENCE } from "@/data/gpt_enquiryOptions";
-import { campaigns, campaignFormContext } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import { campaigns, campaignFormContext, getCampaign } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { formatPrice, type CurrencyPricing } from "@/data/gpt_currency";
 
 export const PATHS = [
@@ -33,7 +33,7 @@ export const TOURS = [
   { id: "the-rock-road", aliases: ["TOUR-04", "tour-4"], title: "The Rock Road", place: "Abuja & beyond", duration: "3 days", image: "/images/gpt_curated_tour_04.webp", alt: "A road approaching a monumental rock formation." },
 ] as const;
 export const SERVICES = ["Flights", "Hotels and stays", "Drivers and transfers", "Guides and experiences", "Reservations", "On-trip support"] as const;
-export const BOOKABLE_CAMPAIGNS = campaigns.map((campaign) => ({
+export const BOOKABLE_CAMPAIGNS = campaigns.filter(campaign => campaign.kind !== "visa").map((campaign) => ({
   id: campaign.slug, title: campaign.title, date: campaign.dateLabel,
   image: campaign.hero.src, alt: campaign.hero.alt,
 }));
@@ -47,13 +47,13 @@ export function campaignAnswers(path: PathId | "", answers: Answers, context: Pu
   if (path !== "campaign") return answers;
   const campaign = campaigns.find(item => item.title === textAnswer(answers, "campaign"));
   if (!campaign) return answers;
-  const requested = textAnswer(answers, "campaignSelection") || (context.campaign === campaign.slug ? context.destination ?? "" : "");
+  const requested = textAnswer(answers, "campaignSelection") || (getCampaign(context.campaign ?? "")?.slug === campaign.slug ? context.destination ?? "" : "");
   const selection = campaign.journey.some(card => card.kind === "destination" && card.id === requested) ? requested : "full-journey";
   return { ...answers, timing: campaign.dateLabel, campaignSelection: selection, destination: campaignFormContext(campaign, selection).destinations };
 }
 
 export function resolveContext(context: PublicContext) {
-  const campaign = context.campaign ? BOOKABLE_CAMPAIGNS.find((item) => item.id === context.campaign) : undefined;
+  const campaign = context.campaign ? BOOKABLE_CAMPAIGNS.find((item) => item.id === getCampaign(context.campaign!)?.slug) : undefined;
   const tour = context.tour ? TOURS.find((item) => item.id === context.tour || item.aliases.some((alias) => alias === context.tour)) : undefined;
   const service = context.service ? SERVICES.find((item) => item.toLowerCase().replaceAll(" ", "-") === context.service) : undefined;
   return {
@@ -200,7 +200,7 @@ export function requestText(request: PlanRequest) {
   const trip = request.path === "campaign" ? campaigns.find((item) => item.title === request.answers.campaign) : undefined;
   const countries = Array.isArray(request.answers.destination) ? request.answers.destination : [];
   const sameCountries = (expected: readonly string[]) => countries.length === expected.length && expected.every((country) => countries.includes(country));
-  const selected = trip?.slug === request.context.campaign && request.context.destination && request.context.destination !== "full-journey" ? trip?.journey.find((card) => card.id === request.context.destination && card.kind === "destination") : undefined;
+  const selected = trip?.slug === getCampaign(request.context.campaign ?? "")?.slug && request.context.destination && request.context.destination !== "full-journey" ? trip?.journey.find((card) => card.id === request.context.destination && card.kind === "destination") : undefined;
   const only = trip && selected && sameCountries(campaignFormContext(trip, selected.id).destinations) ? selected : undefined;
   const greeting = trip ? `Hello, good day. I want to book the ${trip.title} trip (${trip.dateLabel}).` : "Hello, good day. I would like to plan a trip with Top Nomads.";
   const preference = only ? `I want ${only.title} only, not the full package. Please confirm a separate quote and suitable dates.` : trip ? sameCountries(trip.countries ?? []) ? "I am asking about the full journey." : "My selected countries are listed below. Please confirm a separate quote and suitable dates." : request.context.interest ?? "";

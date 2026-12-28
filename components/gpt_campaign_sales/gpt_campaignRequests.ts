@@ -1,5 +1,5 @@
 import type { Campaign } from "./gpt_salesCampaigns";
-import { campaignBookingMessage } from "./gpt_salesCampaigns";
+import { campaignBookingMessage, campaignDuration, destinationDuration } from "./gpt_salesCampaigns";
 
 export type CampaignRequestOption = {
   id: string;
@@ -21,7 +21,7 @@ export function campaignRequestOptions(campaign: Campaign): CampaignRequestOptio
     id: "full-journey",
     kind: "full",
     title: "The full journey",
-    detail: `${campaign.days} days across all listed destinations`,
+    detail: `${campaignDuration(campaign)} across all listed destinations`,
     message: campaignBookingMessage(campaign),
   };
   const destinations = campaign.journey.filter((card) => card.kind === "destination");
@@ -29,7 +29,7 @@ export function campaignRequestOptions(campaign: Campaign): CampaignRequestOptio
     id: destination.id,
     kind: "destination" as const,
     title: `${destination.title} only`,
-    detail: `${destination.days} ${destination.days === 1 ? "day" : "days"} in the listed package`,
+    detail: destination.days ? `${destinationDuration(destination)} in the listed package` : "Separate dates and duration to discuss",
     message: campaignBookingMessage(campaign, destination),
   }))];
 }

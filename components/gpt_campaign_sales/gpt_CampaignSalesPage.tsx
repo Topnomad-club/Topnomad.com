@@ -5,6 +5,8 @@ import {
   campaignDeposit,
   applyUrl,
   campaignInterest,
+  campaignDuration,
+  destinationDuration,
   type Campaign,
 } from "./gpt_salesCampaigns";
 import { CampaignIcon } from "./gpt_CampaignIcons";
@@ -28,10 +30,12 @@ function PaymentTerms({ campaign }: { campaign: Campaign }) {
   const deposit = campaignDeposit(campaign);
   return <>
     {deposit !== null && <p>{campaign.depositPercent}% deposit: <Money amount={deposit} /></p>}
-    {campaign.balanceDate && <p>{deposit === null ? "Full payment by" : "Balance by"} <time dateTime={campaign.balanceDate}>{campaignBalanceLabel(campaign)}</time></p>}
+    {campaign.paymentNote && <p>{campaign.paymentNote}</p>}
+    {campaign.firstPaymentDate && <p>First instalment by <time dateTime={campaign.firstPaymentDate}>{new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(campaign.firstPaymentDate + "T12:00:00Z"))}</time></p>}
+    {campaign.balanceDate && <p>{deposit === null && !campaign.firstPaymentDate ? "Full payment by" : "Balance by"} <time dateTime={campaign.balanceDate}>{campaignBalanceLabel(campaign)}</time></p>}
     {campaign.refundNote && <p>{campaign.refundNote}</p>}
-    {campaign.instalmentsAvailable && <p>Instalments available.</p>}
-    {deposit === null && !campaign.balanceDate && <p>{campaign.dateNote ?? "Travel dates, inclusions and payment terms confirmed with our team."}</p>}
+    {campaign.instalmentsAvailable && !campaign.paymentNote && <p>Instalments available.</p>}
+    {deposit === null && !campaign.balanceDate && !campaign.paymentNote && <p>{campaign.dateNote ?? "Travel dates, inclusions and payment terms confirmed with our team."}</p>}
   </>;
 }
 
@@ -40,16 +44,16 @@ function CampaignOffer({ campaign }: { campaign: Campaign }) {
   return (
     <div className={styles.offer} data-campaign-rise aria-label="Trip price and booking">
       <div className={styles.offerDestinations}>
-        <span className={styles.offerTotal}>{campaign.days} days.</span>
+        <span className={styles.offerTotal}>{campaignDuration(campaign)}</span>
         {destinations.map((destination) => (
           <div className={styles.offerDestination} key={destination.id}>
-            <p><strong>{destination.title}</strong><span>{destination.days} {destination.days === 1 ? "day" : "days"}</span></p>
+            <p><strong>{destination.title}</strong><span>{destinationDuration(destination)}</span></p>
             <span className={styles.offerDestinationDescription}>{destination.description}</span>
           </div>
         ))}
       </div>
       <div className={styles.offerPrice}>
-        <p className={styles.price}><strong><Money amount={campaign.price} /></strong><span>{campaign.priceBasis ?? "per person"}</span></p>
+        <p className={styles.price}>{campaign.priceFrom && <span>From</span>}<strong><Money amount={campaign.price} base={campaign.baseCurrency ?? "NGN"} /></strong><span>{campaign.kind === "visa" ? "visa assistance" : campaign.priceBasis ?? "per person"}</span></p>
         <div className={styles.paymentTerms}>
           <PaymentTerms campaign={campaign} />
         </div>
@@ -59,15 +63,14 @@ function CampaignOffer({ campaign }: { campaign: Campaign }) {
         {!campaign.archived && <TransitionLink id={`gpt-sales-gallery-${campaign.slug}`} className={styles.destinationLink} href={`/campaigns/${campaign.slug}/gallery`}>Explore gallery</TransitionLink>}
         {destinations.length > 1 && <a className={styles.destinationLink} href="#gpt-campaign-your-way">Prefer one destination?</a>}
       </div>
+      <p className={styles.offerNotice}>Visa decisions rest with each embassy. Top Nomads does not guarantee visa approval.{campaign.disclaimer && <> {campaign.disclaimer}</>}</p>
     </div>
   );
 }
 
 function HandledDiagram({ campaign }: { campaign: Campaign }) {
   const count = campaign.services.length;
-  // Transfers are not a confirmed inclusion in the current packages. Keep both
-  // layouts and their arrows tied to the real services, not the old five slots.
-  const mobilePaths = count === 4 ? [
+  const mobilePaths = count === 1 ? ["M180 110C180 175 180 230 180 285"] : count === 4 ? [
     "M90 110C4 150 14 249 110 285", "M270 110C356 150 346 249 250 285",
     "M90 227C90 255 120 275 148 283", "M270 227C270 255 240 275 212 283",
   ] : [
@@ -99,7 +102,7 @@ function HandledDiagram({ campaign }: { campaign: Campaign }) {
           {campaign.services.map((service, index) => <path key={service.id} data-campaign-connector="mobile" d={mobilePaths[index]} />)}
         </g>
       </svg>
-      <p className={styles.diagramResult}>A coordinated {campaign.days}-day trip<br />with Top Nomads</p>
+      <p className={styles.diagramResult}>{campaign.kind === "visa" ? "Visa support, coordinated" : campaign.days ? `A coordinated ${campaign.days}-day trip` : "Your journey, coordinated"}<br />with Top Nomads</p>
     </div>
   );
 }
@@ -134,7 +137,7 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
 
         <section className={styles.journey} aria-labelledby="gpt-journey-heading" data-campaign-deck>
           <div className={styles.chapterHeading}>
-            <h2 id="gpt-journey-heading" data-campaign-display>The {campaign.days}-day journey</h2>
+            <h2 id="gpt-journey-heading" data-campaign-display>{campaign.kind === "visa" ? "The three fair phases" : campaign.days ? `The ${campaign.days}-day journey` : "Your retreat route"}</h2>
             <p data-campaign-copy>{campaign.journeyIntroduction}</p>
           </div>
           <div className={styles.deckStage} data-campaign-stage>
@@ -142,15 +145,15 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
             <ol className={styles.deckList}>
               {campaign.journey.map((card, index) => (
                 <li key={card.id} className={`${styles.journeyCard} ${styles[card.surface]}`} data-campaign-card>
-                  <div className={styles.cardHeader}><span>({index + 1})</span><span>{card.title} · {card.days} {card.days === 1 ? "day" : "days"}</span></div>
-                  <h3 className={styles.cardTitle}>{card.title}<span>{card.days} {card.days === 1 ? "day" : "days"}</span></h3>
+                  <div className={styles.cardHeader}><span>({index + 1})</span><span>{card.title} · {campaign.kind === "visa" ? "Fair phase" : destinationDuration(card)}</span></div>
+                  <h3 className={styles.cardTitle}>{card.title}<span>{campaign.kind === "visa" ? "Guangzhou, China" : destinationDuration(card)}</span></h3>
                   <p className={styles.cardCopy}>{card.description}</p>
                   {card.image ? (
                     <div className={styles.cardMedia}>
                       <Image src={card.image.src} alt={card.image.alt} fill sizes="(max-width: 767px) 42vw, 36vw" quality={82} style={{ objectPosition: card.image.position }} />
                     </div>
                   ) : (
-                    <div className={styles.cardSummary}><span>{campaign.days}</span><p>days.<br />One considered journey.</p></div>
+                    <div className={styles.cardSummary}><span>{campaign.kind === "visa" ? index + 1 : campaign.days ?? ""}</span><p>{campaign.kind === "visa" ? "Fair phase. Visa support available." : "One considered journey."}</p></div>
                   )}
                 </li>
               ))}
@@ -167,7 +170,9 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
             <p className={styles.handledLead} data-campaign-copy>{campaign.handledLead}</p>
             <p className={styles.handledDescription} data-campaign-copy>{campaign.handledDescription}</p>
           </div>
-          <div data-campaign-diagram><HandledDiagram campaign={campaign} /></div>
+          {campaign.services.length > 0 && <div data-campaign-diagram><HandledDiagram campaign={campaign} /></div>}
+          {campaign.offers && <dl className={styles.visaOffers}>{campaign.offers.map(offer => <div key={offer.title}><dt>{offer.title}</dt><dd><strong><Money amount={offer.price} base={campaign.baseCurrency ?? "NGN"} /></strong><p>{offer.description}</p></dd></div>)}</dl>}
+          {campaign.addOns?.map(note => <p key={note} className={styles.addOn}>{note}</p>)}
           <div className={styles.closingAction} data-campaign-rise>
             <BookingLink campaign={campaign} source="closing" />
             <div className={styles.closingTerms}>
@@ -175,6 +180,11 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
             </div>
           </div>
         </section>
+
+        {campaign.flyer && <section className={styles.flyerSection} aria-labelledby="gpt-campaign-flyer-heading">
+          <div><h2 id="gpt-campaign-flyer-heading">The campaign flyer</h2><p>Explore the advertised offer, then speak with our team about dates and availability.</p><a href={campaign.flyer.src} target="_blank" rel="noopener noreferrer" className={styles.destinationLink}>Open full-size flyer</a></div>
+          <a href={campaign.flyer.src} target="_blank" rel="noopener noreferrer" aria-label={`Open ${campaign.title} flyer in a new tab`}><img src={campaign.flyer.src} width={campaign.flyer.width} height={campaign.flyer.height} alt={`${campaign.title} campaign flyer. Offer details are provided in text on this page.`} loading="lazy" decoding="async" /></a>
+        </section>}
 
         <section className={styles.customTrip} aria-labelledby="gpt-campaign-custom-heading">
           <div>

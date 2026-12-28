@@ -6,7 +6,13 @@ const cases = [
   ['zanzibar', ['Tanzania']], ['egypt', ['Egypt']], ['morocco', ['Morocco']],
   ['thailand-malaysia-singapore', ['Thailand', 'Malaysia', 'Singapore']],
   ['thailand-cambodia-vietnam', ['Thailand', 'Cambodia', 'Vietnam']],
-  ['cancun-cabo-san-lucas', ['Mexico']],
+  ['cancun-cabo', ['Mexico']],
+  ['valentines-dubai-qatar', ['United Arab Emirates', 'Qatar']],
+  ['valentines-singapore', ['Singapore']],
+  ['wyd-seoul-2027', ['South Korea']],
+  ['seoul-thailand-retreat', ['South Korea', 'Thailand']],
+  ['seoul-qatar-retreat', ['South Korea', 'Qatar']],
+  ['seoul-thailand-qatar-retreat', ['South Korea', 'Thailand', 'Qatar']],
 ];
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium-browser', args: ['--no-sandbox', '--disable-dev-shm-usage'] });

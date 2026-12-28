@@ -1,0 +1,73 @@
+{
+  "source": {
+    "file": "topnomad_landing_page_video.mp4",
+    "bytes": 21715296,
+    "seconds": 58.2,
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "file": "topnomad_com/public/video/gpt_africa_film_desktop.mp4",
+      "bytes": 18657273,
+      "seconds": 58.2,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "size_reduction_percent": 14.1
+    },
+    {
+      "file": "topnomad_com/public/video/gpt_africa_film_desktop.webm",
+      "bytes": 13440255,
+      "seconds": 58.2,
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "size_reduction_percent": 38.1
+    },
+    {
+      "file": "topnomad_com/public/video/gpt_africa_film_mobile.mp4",
+      "bytes": 11408983,
+      "seconds": 58.2,
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 960,
+          "height": 540,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "size_reduction_percent": 47.5
+    },
+    {
+      "file": "topnomad_com/public/video/gpt_africa_film_mobile.webm",
+      "bytes": 8828722,
+      "seconds": 58.2,
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "width": 960,
+          "height": 540,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "size_reduction_percent": 59.3
+    }
+  ]
+}

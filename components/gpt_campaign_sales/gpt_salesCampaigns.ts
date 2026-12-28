@@ -1,13 +1,16 @@
-export type CampaignService = "flights" | "visas" | "hotels" | "tours" | "transfers";
+import { buildCampaignPack } from "@/data/gpt_campaignPack";
+
+export type CampaignService = "flights" | "visas" | "hotels" | "tours" | "transfers" | "registration";
 
 export type CampaignJourneyCard = {
   id: string;
   kind: "destination" | "summary";
   title: string;
-  days: number;
+  days: number | null;
+  country?: string;
   description: string;
   surface: "savanna" | "terracotta" | "gold";
-  image?: { src: string; alt: string; position?: string };
+  image?: { src: string; alt: string; position?: string; width?: number; height?: number };
 };
 
 export type Campaign = {
@@ -17,8 +20,18 @@ export type Campaign = {
   dateLabel: string;
   promise: string;
   introduction: string;
-  days: number;
+  days: number | null;
   price: number;
+  baseCurrency?: "NGN" | "USD";
+  priceFrom?: boolean;
+  kind?: "trip" | "visa";
+  durationLabel?: string;
+  firstPaymentDate?: string;
+  paymentNote?: string;
+  flyer?: { src: string; width: number; height: number };
+  disclaimer?: string;
+  addOns?: string[];
+  offers?: { title: string; price: number; description: string }[];
   priceBasis?: "per person sharing";
   instalmentsAvailable?: boolean;
   depositPercent?: number;
@@ -205,7 +218,7 @@ const featuredWeekOffers = [
   },
 ] as const;
 
-export const featuredCampaigns: readonly Campaign[] = featuredWeekOffers.map(({ slug, place, country, promise, alt, width, height }) => {
+const originalFeaturedCampaigns: readonly Campaign[] = featuredWeekOffers.map(({ slug, place, country, promise, alt, width, height }) => {
   const image = { src: `/images/gpt_campaign_${slug}_cover.webp`, alt };
   return {
     slug,
@@ -242,12 +255,22 @@ export const featuredCampaigns: readonly Campaign[] = featuredWeekOffers.map(({ 
   };
 });
 
-export const campaigns: readonly Campaign[] = [...featuredCampaigns, ...multiDestinationCampaigns];
+export const campaigns: readonly Campaign[] = buildCampaignPack([...originalFeaturedCampaigns, ...multiDestinationCampaigns]);
+export const featuredCampaigns: readonly Campaign[] = campaigns.filter(item => ["zanzibar", "egypt", "morocco"].includes(item.slug));
 
 export const historicalCampaigns: readonly Campaign[] = [singaporeThailand];
 
 export function getCampaign(slug: string): Campaign | undefined {
-  return [...campaigns, ...historicalCampaigns].find((campaign) => campaign.slug === slug);
+  const canonical = slug === "cancun-cabo-san-lucas" ? "cancun-cabo" : slug;
+  return [...campaigns, ...historicalCampaigns].find((campaign) => campaign.slug === canonical);
+}
+
+export function campaignDuration(campaign: Campaign): string {
+  return campaign.durationLabel ?? (campaign.days ? `${campaign.days} days` : "Duration confirmed with the team");
+}
+
+export function destinationDuration(card: CampaignJourneyCard): string {
+  return card.days ? `${card.days} ${card.days === 1 ? "day" : "days"}` : "Stay length to be confirmed";
 }
 
 export function formatNaira(amount: number): string {
@@ -271,7 +294,8 @@ export function campaignBalanceLabel(campaign: Campaign): string {
 export function campaignBookingMessage(campaign: Campaign, destination?: CampaignJourneyCard): string {
   const identity = campaign.dateLabel ? `${campaign.title} (${campaign.dateLabel})` : campaign.title;
   if (destination) {
-    return `Hello, good day. I would like to plan a trip to ${destination.title} only, from your ${identity} package. I do not want the full package. The listed stay of ${destination.days} ${destination.days === 1 ? "day is" : "days is"} a starting point for my request. Please confirm dates, availability and a separate per-person quote.`;
+    const stay = destination.days ? `The listed stay of ${destination.days} ${destination.days === 1 ? "day is" : "days is"} a starting point for my request. ` : "";
+    return `Hello, good day. I would like to plan a trip to ${destination.title} only, from your ${identity} package. I do not want the full package. ${stay}Please confirm dates, availability and a separate per-person quote.`;
   }
   return `Hello, good day. I would like to plan the ${identity} trip. Please confirm the travel dates, availability and what the full journey includes.`;
 }
@@ -280,7 +304,8 @@ export function campaignBookingMessage(campaign: Campaign, destination?: Campaig
     qualified applicants then continue on WhatsApp with this interest pre-filled. */
 export function applyUrl(interest: string, campaign?: Campaign): string {
   const params = new URLSearchParams({ interest });
-  if (campaign) { params.set("type", "campaign"); params.set("campaign", campaign.slug); }
+  if (campaign?.kind === "visa") { params.set("type", "visa"); (campaign.countries ?? []).forEach(country => params.append("dest", country)); }
+  else if (campaign) { params.set("type", "campaign"); params.set("campaign", campaign.slug); }
   return `/plan?${params}`;
 }
 
@@ -299,6 +324,6 @@ export function campaignWhatsappUrl(campaign: Campaign): string {
 export function campaignFormContext(campaign: Campaign, selection?: string | null) {
   const only = Boolean(selection && selection !== "full-journey" && campaign.journey.some((card) => card.kind === "destination" && card.id === selection));
   const cards = campaign.journey.filter((card) => card.kind === "destination" && (!only || card.id === selection));
-  const destinations = only ? Array.from(new Set(cards.map((card) => campaign.countries?.length === 1 ? campaign.countries[0] : card.title))) : [...(campaign.countries ?? [])];
+  const destinations = only ? Array.from(new Set(cards.map((card) => card.country ?? (campaign.countries?.length === 1 ? campaign.countries[0] : card.title)))) : [...(campaign.countries ?? [])];
   return { destinations: destinations.slice(0, 3), interest: `${only ? `${cards[0]?.title ?? "Requested destination"} only, separate quote; ` : "Full journey; "}${campaignInterest(campaign)}` };
 }

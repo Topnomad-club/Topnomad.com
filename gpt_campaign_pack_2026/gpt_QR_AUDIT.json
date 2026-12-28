@@ -1,0 +1,71 @@
+[
+  {
+    "slug": "morocco",
+    "decoded": "https://topnomads.com/campaigns/morocco",
+    "expected": "https://topnomads.com/campaigns/morocco"
+  },
+  {
+    "slug": "egypt",
+    "decoded": "https://topnomads.com/campaigns/egypt",
+    "expected": "https://topnomads.com/campaigns/egypt"
+  },
+  {
+    "slug": "zanzibar",
+    "decoded": "https://topnomads.com/campaigns/zanzibar",
+    "expected": "https://topnomads.com/campaigns/zanzibar"
+  },
+  {
+    "slug": "valentines-dubai-qatar",
+    "decoded": "https://topnomads.com/campaigns/valentines-dubai-qatar",
+    "expected": "https://topnomads.com/campaigns/valentines-dubai-qatar"
+  },
+  {
+    "slug": "valentines-singapore",
+    "decoded": "https://topnomads.com/campaigns/valentines-singapore",
+    "expected": "https://topnomads.com/campaigns/valentines-singapore"
+  },
+  {
+    "slug": "canton-fair-2027",
+    "decoded": "https://topnomads.com/campaigns/canton-fair-2027",
+    "expected": "https://topnomads.com/campaigns/canton-fair-2027"
+  },
+  {
+    "slug": "thailand-malaysia-singapore",
+    "decoded": "https://topnomads.com/campaigns/thailand-malaysia-singapore",
+    "expected": "https://topnomads.com/campaigns/thailand-malaysia-singapore"
+  },
+  {
+    "slug": "thailand-cambodia-vietnam",
+    "decoded": "https://topnomads.com/campaigns/thailand-cambodia-vietnam",
+    "expected": "https://topnomads.com/campaigns/thailand-cambodia-vietnam"
+  },
+  {
+    "slug": "cancun-cabo",
+    "decoded": "https://topnomads.com/campaigns/cancun-cabo",
+    "expected": "https://topnomads.com/campaigns/cancun-cabo"
+  },
+  {
+    "slug": "wyd-seoul-2027",
+    "decoded": "https://topnomads.com/campaigns/wyd-seoul-2027",
+    "expected": "https://topnomads.com/campaigns/wyd-seoul-2027",
+    "method": "crop-and-upscale"
+  },
+  {
+    "slug": "seoul-thailand-retreat",
+    "decoded": "https://topnomads.com/campaigns/seoul-thailand-retreat",
+    "expected": "https://topnomads.com/campaigns/seoul-thailand-retreat",
+    "method": "crop-and-upscale"
+  },
+  {
+    "slug": "seoul-qatar-retreat",
+    "decoded": "https://topnomads.com/campaigns/seoul-qatar-retreat",
+    "expected": "https://topnomads.com/campaigns/seoul-qatar-retreat",
+    "method": "crop-and-upscale"
+  },
+  {
+    "slug": "seoul-thailand-qatar-retreat",
+    "decoded": "https://topnomads.com/campaigns/seoul-thailand-qatar-retreat",
+    "expected": "https://topnomads.com/campaigns/seoul-thailand-qatar-retreat",
+    "method": "crop-and-upscale"
+  }
+]

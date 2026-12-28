@@ -56,11 +56,11 @@ export const organizationJsonLd = {
 };
 
 export function tripJsonLd(trip: Campaign, pricing: CurrencyPricing) {
-  const price = convertedAmount(trip.price, "NGN", pricing);
+  const price = convertedAmount(trip.price, trip.baseCurrency ?? "NGN", pricing);
   const url = `${SITE_URL}/campaigns/${trip.slug}`;
   return {
     "@context": "https://schema.org",
-    "@type": "TouristTrip",
+    "@type": trip.kind === "visa" ? "Service" : "TouristTrip",
     name: trip.title,
     description: `${trip.introduction} ${trip.handledDescription}`,
     url,
@@ -68,17 +68,17 @@ export function tripJsonLd(trip: Campaign, pricing: CurrencyPricing) {
     itinerary: {
       "@type": "ItemList",
       itemListElement: trip.journey.filter((card) => card.kind === "destination").map((card, index) => ({
-        "@type": "ListItem", position: index + 1, item: { "@type": "Place", name: card.title, description: `${card.days} ${card.days === 1 ? "day" : "days"}` },
+        "@type": "ListItem", position: index + 1, item: { "@type": "Place", name: card.title, description: card.days ? `${card.days} ${card.days === 1 ? "day" : "days"}` : "Dates and duration confirmed with the team" },
       })),
     },
     provider: { "@id": `${SITE_URL}/#organization` },
-    ...(price === null ? {} : { offers: {
-      "@type": "Offer",
-      price,
-      priceCurrency: pricing.currency,
+    offers: {
+      "@type": trip.priceFrom ? "AggregateOffer" : "Offer",
+      ...(trip.priceFrom ? { lowPrice: price ?? trip.price } : { price: price ?? trip.price }),
+      priceCurrency: price === null ? trip.baseCurrency ?? "NGN" : pricing.currency,
       url,
-      description: `${trip.priceBasis === "per person sharing" ? "Per person sharing" : "Per person"}. ${trip.dateLabel}.`,
-    } }),
+      description: `${trip.kind === "visa" ? "Visa assistance only. Embassy fees extra" : trip.priceBasis === "per person sharing" ? "Per person sharing" : "Per person"}. ${trip.dateLabel}.`,
+    },
   };
 }
 

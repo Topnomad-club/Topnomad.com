@@ -1,0 +1,11 @@
+# Campaign developer pack implementation, 28 December 2026
+
+The 13 flyer campaigns use the existing campaign template. Six existing entries were updated and seven added. Existing China services remain separate. No duplicate campaign entries were created. Original flyers are lossless WebP with photographic crops for covers. All 13 supplied QR codes were decoded and matched to their intended routes. Old Cancún URLs redirect to the new flyer slug.
+
+Source facts govern dates, prices, payment deadlines and inclusions. Prices support NGN and USD source currencies. Retreat duration and detailed inclusions remain unconfirmed instead of being invented. December deadlines identify the first instalment, not final payment. Africa offers say From. Canton Fair is visa assistance with separate normal and express fees, not an inclusive travel package. Embassy fees and travel add-ons are separate. Embassy approval and independent WYD organiser disclaimers are included.
+
+Named trip enquiries preserve campaign countries. Canton Fair enters the visa form with China selected. The recurring China page contains four offers across Travel and Education, with no Canton Fair or NGN 520,000 entry. Club configuration redirects legacy campaign paths to the .com website; its independent design is untouched.
+
+The supplied 58.2-second landing film replaces the old film without changing its choreography. Desktop keeps 1280x720 at 30fps; mobile uses 960x540 at 30fps. VP9 versions reduce the supplied file size by 38.1% desktop and 59.3% mobile. H.264 MP4 fallbacks support other browsers. Encoding is lossy, tuned for visual quality. Responsive posters were extracted from the new supplied film. The original input remains unchanged. Exact metadata and browser decode results are in the video reports.
+
+Validation: production build; 57 form/catalogue tests and eight analytics tests; 12 mobile trip flows with correct countries and no answer scroll jumps; 13 HTTP pages, flyer files and QR targets; old Mexico aliases; mobile and desktop layouts; both responsive video sources loaded and decoded. No enquiries or analytics events were sent by browser checks. Browser captures, extracted intermediates, logs and raw input files are excluded from commits.

@@ -293,7 +293,7 @@ test('every campaign selection round-trips into the correct country and full ver
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
   const sales = run.load('components/gpt_campaign_sales/gpt_salesCampaigns.ts');
   const requests = run.load('components/gpt_campaign_sales/gpt_campaignRequests.ts');
-  for (const campaign of sales.campaigns) {
+  for (const campaign of sales.campaigns.filter(item => item.kind !== "visa")) {
     for (const option of requests.campaignRequestOptions(campaign)) {
       const selected = sales.campaignFormContext(campaign, option.id);
       assert.ok(selected.destinations.length);
@@ -373,7 +373,7 @@ test('campaign flows preserve countries through Continue, Back/Edit, Review and 
   const sales = run.load('components/gpt_campaign_sales/gpt_salesCampaigns.ts');
   const { campaignRequestOptions } = run.load('components/gpt_campaign_sales/gpt_campaignRequests.ts');
   await withFormEnvironment(async () => {
-    for (const campaign of sales.campaigns) {
+    for (const campaign of sales.campaigns.filter(item => item.kind !== "visa")) {
       const options = campaignRequestOptions(campaign);
       // Direct offer links, GET radio selections and manual campaign selection.
       for (const selection of [undefined, ...options.map(option => option.id), 'manual']) {
@@ -406,7 +406,7 @@ test('campaign flows preserve countries through Continue, Back/Edit, Review and 
       }
     }
   });
-  assert.equal(submitted.length, sales.campaigns.reduce((count, campaign) => count + campaignRequestOptions(campaign).length + 2, 0));
+  assert.equal(submitted.length, sales.campaigns.filter(item => item.kind !== "visa").reduce((count, campaign) => count + campaignRequestOptions(campaign).length + 2, 0));
 });
 
 test('campaign countries stay fixed, and changing a campaign resets its scope including Mexico city-only selections', async () => {
@@ -414,7 +414,7 @@ test('campaign countries stay fixed, and changing a campaign resets its scope in
   const run = runtime({ submitPlan: async input => { submitted.push(input); return { ok: true, reference: 'TN-MOCK1234', qualified: true, delivered: true }; } });
   const sales = run.load('components/gpt_campaign_sales/gpt_salesCampaigns.ts');
   await withFormEnvironment(async () => {
-    const mexico = sales.campaigns.find(campaign => campaign.slug === 'cancun-cabo-san-lucas');
+    const mexico = sales.campaigns.find(campaign => campaign.slug === 'cancun-cabo');
     const only = mexico.journey.find(card => card.kind === 'destination');
     const flow = mountFlow(run, { type: 'campaign', campaign: mexico.slug, destination: only.id });
     flow.next(); flow.completeStage(); flow.next();
@@ -459,7 +459,7 @@ test('named packages derive their countries and omit the redundant destination q
   const run = runtime();
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
   const { campaigns } = run.load('components/gpt_campaign_sales/gpt_salesCampaigns.ts');
-  for (const campaign of campaigns) {
+  for (const campaign of campaigns.filter(item => item.kind !== "visa")) {
     const stale = { campaign: campaign.title, destination: ['Mexico'], timing: 'stale date' };
     const fixed = config.campaignAnswers('campaign', stale, { campaign: campaign.slug });
     assert.deepEqual(fixed.destination, campaign.countries);

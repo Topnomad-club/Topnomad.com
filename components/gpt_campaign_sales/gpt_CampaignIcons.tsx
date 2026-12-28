@@ -30,6 +30,7 @@ export function CampaignIcon({ name }: { name: CampaignService | "whatsapp" }) {
       {name === "transfers" && <>
         <path d="M4 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 17h-2v-11a1 1 0 0 1 1 -1h14a5 7 0 0 1 5 7v5h-2m-4 0h-8M16 5l1.5 7l4.5 0M2 10l15 0M7 5l0 5M12 5l0 5" />
       </>}
+      {name === "registration" && <><path d="M7 5H5v16h14V5h-2M8 3h8v4H8zM8 13l3 3 5-6" /></>}
     </svg>
   );
 }
