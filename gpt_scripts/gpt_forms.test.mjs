@@ -324,6 +324,20 @@ test('qualification and per-process rate limits apply even when email is unavail
   assert.equal(run.sent.length, 0);
 });
 
+test('visa-only and tour-only requests skip the budget filter, other requests keep it', async () => {
+  const run = runtime();
+  const config = run.load('components/gpt_plan/gpt_planConfig.ts');
+  const submit = run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan;
+  const tourService = { service: 'Guides and experiences', serviceDetails: 'A guide' };
+  for (const [path, patch, exempt] of [['visa', {}, true], ['tour', {}, true], ['service', tourService, true], ['service', { service: 'Flights', serviceDetails: 'A flight' }, false]]) {
+    const answers = answersFor(config, path, patch);
+    assert.equal(config.fieldsFor(path, 1, answers).some(field => field.id === 'budget'), !exempt, path);
+    // A stale budget answer from another path must not block an exempt request.
+    const result = await submit({ path, answers: { ...answers, budget: '< $2k' }, contact, context: {} });
+    assert.equal(result.ok, exempt, path); assert.equal(Boolean(result.whatsappUrl), exempt, path);
+  }
+});
+
 test('contact validation accepts pasted email whitespace and rejects malformed domains', () => {
   const run = runtime();
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');

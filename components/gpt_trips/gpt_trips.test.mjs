@@ -101,8 +101,8 @@ test("three real packages have exact destinations, total days and per-person pri
   multiDestination.forEach((trip) => {
     assert.equal(trip.journey.filter((card) => card.kind === "destination").reduce((sum, card) => sum + card.days, 0), trip.days);
     assert.equal(sales.campaignDeposit(trip), null);
-    assert.equal(trip.firstPaymentDate, trip.slug === "cancun-cabo" ? "2027-01-31" : "2026-12-31");
-    assert.equal(trip.balanceDate, trip.slug === "cancun-cabo" ? "2027-02-28" : undefined);
+    assert.equal(trip.firstPaymentDate, undefined);
+    assert.equal(trip.balanceDate, undefined);
     assert.equal(trip.inclusionsConfirmed, true);
     assert.match(trip.dateLabel, /2027/); assert.doesNotMatch(trip.slug, /2026|2027|december/);
   });
@@ -341,17 +341,15 @@ test("developer pack preserves source currencies, starting prices and specific p
   for (const slug of ['morocco', 'egypt', 'zanzibar']) {
     const offer = sales.getCampaign(slug);
     assert.equal(offer.price, 3000000); assert.equal(offer.priceFrom, true);
-    assert.match(offer.paymentNote, /two instalments/); assert.match(offer.paymentNote, /February 2027/);
+    assert.match(offer.paymentNote, /two instalments/); assert.doesNotMatch(offer.paymentNote, /deadline|2027/);
   }
   assert.equal(sales.getCampaign('valentines-dubai-qatar').price, 6110000);
   assert.equal(sales.getCampaign('valentines-singapore').price, 3999000);
   for (const [slug, price] of [['wyd-seoul-2027', 3500], ['seoul-qatar-retreat', 4500]]) {
     const offer = sales.getCampaign(slug); assert.equal(offer.baseCurrency, 'USD'); assert.equal(offer.price, price);
   }
-  assert.equal(sales.getCampaign('cancun-cabo').firstPaymentDate, '2027-01-31');
-  assert.equal(sales.getCampaign('cancun-cabo').balanceDate, '2027-02-28');
-  for (const slug of ['thailand-malaysia-singapore', 'thailand-cambodia-vietnam']) {
-    assert.equal(sales.getCampaign(slug).firstPaymentDate, '2026-12-31');
+  for (const slug of ['cancun-cabo', 'thailand-malaysia-singapore', 'thailand-cambodia-vietnam']) {
+    assert.equal(sales.getCampaign(slug).firstPaymentDate, undefined);
     assert.equal(sales.getCampaign(slug).balanceDate, undefined);
   }
 });

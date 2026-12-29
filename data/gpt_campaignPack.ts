@@ -73,7 +73,7 @@ const additions: Campaign[] = [
     journey: [stop("seoul", "Seoul", "South Korea", "A group journey with WYD registration and a 4-star hotel. Exact activities are confirmed with the team.", seoulCover, 9)],
     services: [{ id: "flights", label: "Flights" }, { id: "visas", label: "Visa support" }, { id: "hotels", label: "4-star hotel" }, { id: "registration", label: "WYD registration" }], inclusionsConfirmed: true,
     handledLead: "The essentials for your Seoul journey.", handledDescription: "The advertised package includes flights, visa support, WYD registration and a 4-star hotel. Ask for the full programme and booking terms before proceeding.",
-    instalmentsAvailable: true, paymentNote: "US$3,500 per person, payable in instalments until April 2027.",
+    instalmentsAvailable: true, paymentNote: "US$3,500 per person, payable in instalments.",
     disclaimer: "This is an independent Top Nomads offer, not an official World Youth Day package. Top Nomads is independent of the WYD organisers.",
   },
   ...[
@@ -96,7 +96,7 @@ export function buildCampaignPack(existing: readonly Campaign[]): Campaign[] {
       const height = item.slug === "morocco" ? 450 : item.slug === "egypt" ? 420 : 430;
       return { ...item, priceFrom: true, hero: cover(item.slug, ({zanzibar: "Turquoise sea and white sand in Zanzibar.", egypt: "The Great Pyramid and surrounding stone ruins at Giza.", morocco: "A Moroccan courtyard with arches and a central fountain."} as Record<string,string>)[item.slug], 1024, height), flyer: flyer(item.slug), instalmentsAvailable: true,
         journey: item.journey.map(card => card.image ? { ...card, image: { ...card.image, width: item.hero.width, height: item.hero.height } } : card),
-        paymentNote: "Pay in two instalments. Deposits are open. Payment deadline: February 2027.",
+        paymentNote: "Pay in two instalments. Deposits are open.",
         handledDescription: "The package includes return international flights, minimum 4-star hotel accommodation, visa concierge and personalised application support, a fully curated travel itinerary and transfers.",
         services: item.services.map(service => service.id === "hotels" ? { ...service, label: "Minimum 4-star hotel" } : service.id === "visas" ? { ...service, label: "Visa application support" } : service),
         addOns: ["Content curation is available as an optional add-on."],
@@ -105,8 +105,8 @@ export function buildCampaignPack(existing: readonly Campaign[]): Campaign[] {
     const mexico = item.slug === "cancun-cabo-san-lucas";
     const slug = mexico ? "cancun-cabo" : item.slug;
     return { ...item, slug, flyer: flyer(slug), priceBasis: "per person" as const, instalmentsAvailable: true,
-      firstPaymentDate: mexico ? "2027-01-31" : "2026-12-31", balanceDate: mexico ? "2027-02-28" : undefined,
-      paymentNote: mexico ? "Pay in full or in two instalments. The first instalment secures your place." : "Pay in full or in two instalments. The first instalment secures your place.",
+      balanceDate: undefined,
+      paymentNote: "Pay in full or in two instalments. The first instalment secures your place.",
       services: item.services.map(service => service.id === "hotels" ? { ...service, label: "Minimum 4-star hotel" } : service),
     };
   });
