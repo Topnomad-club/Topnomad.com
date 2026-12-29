@@ -81,7 +81,8 @@ export async function submitPlan(input: unknown): Promise<Result> {
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ ...message, to }),
     });
-    if (!response.ok) throw new Error(`Resend HTTP ${response.status}`);
+    // Resend names the cause (bad key, unverified sender domain); the log is useless without it.
+    if (!response.ok) throw new Error(`Resend HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`);
     const result: unknown = await response.json();
     if (!result || typeof result !== "object" || !("id" in result) || typeof result.id !== "string" || !result.id) throw new Error("Delivery not acknowledged");
   }
@@ -94,8 +95,8 @@ export async function submitPlan(input: unknown): Promise<Result> {
       text: details,
     }, 9000);
     return deliveryResult(true, "primary");
-  } catch {
-    console.error("Plan My Trip primary notification failed; trying the fallback.", { reference });
+  } catch (error) {
+    console.error("Plan My Trip primary notification failed; trying the fallback.", { reference, cause: String(error) });
   }
 
   // Match v1's failure notification with the validated enquiry attached.
@@ -107,8 +108,8 @@ export async function submitPlan(input: unknown): Promise<Result> {
       text: `The initial notification was not acknowledged. Check for the same reference before responding.\n\n${details}`,
     }, 3000);
     return deliveryResult(true, "fallback");
-  } catch {
-    console.error("Plan My Trip fallback notification also failed.", { reference });
+  } catch (error) {
+    console.error("Plan My Trip fallback notification also failed.", { reference, cause: String(error) });
     return deliveryResult(false, "failed", "provider_failed");
   }
 }

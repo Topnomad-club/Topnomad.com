@@ -5,6 +5,7 @@ import TransitionLink from "../gpt_TransitionLink";
 import Footer from "../gpt_SiteFooter";
 import CampaignGlyph from "../gpt_CampaignGlyph";
 import { CHINA_OFFERS, chinaEnquiryHref } from "@/data/gpt_chinaOffers";
+import { REFUND_TEXT } from "./gpt_salesCampaigns";
 import { CampaignBackLink } from "./gpt_CampaignBackLink";
 import { CampaignMotion } from "./gpt_CampaignMotion";
 import campaign from "./gpt_CampaignSalesPage.module.css";
@@ -91,6 +92,7 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
           <div>
             <h2 id="gpt-china-closing-heading">Let’s plan your China journey.</h2>
             <p>Visa application support. Approval and processing timelines rest with the relevant authorities. Confirm service inclusions before payment.</p>
+            <p>For trip bookings: {REFUND_TEXT}</p>
           </div>
           <TransitionLink className={campaign.bookingButton} id="gpt-china-enquiry" href={chinaEnquiryHref("General enquiry")}>Plan my China journey <CampaignGlyph name="arrow" /></TransitionLink>
         </section>

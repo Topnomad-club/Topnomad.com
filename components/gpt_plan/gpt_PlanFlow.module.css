@@ -131,12 +131,11 @@
 .review section > p { font-size: 14px; line-height: 1.6; color: var(--plan-muted); }
 .nextStep { margin: 32px 0 25px; max-width: 72ch; }
 .nextStep p { font-size: 15px; line-height: 1.7; }
-.sendActions { display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: 24px 28px; background: #e8ebdf; }
+.sendActions { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: 18px 28px max(18px, env(safe-area-inset-bottom)); background: #e8ebdf; }
 .sendActions > div { min-width: 0; }
 .sendActions h3 { margin: 0; font: 400 27px/1.2 Georgia, 'Times New Roman', serif; }
 .sendActions p { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: #505748; }
 .sendActions .primary { flex-shrink: 0; min-width: 190px; }
-.sendActions .textButton { color: #505748; }
 .fieldHint a { color: var(--gpt-ink); text-decoration: underline; text-underline-offset: 4px; }
 .copyLabel { display: block; margin-top: 20px; }
 .receipt { max-width: 760px; padding: 42px 0 60px; }
@@ -220,8 +219,10 @@
   .review dl > div { display: block; padding: 10px 0; }
   .review dt { font-size: 12px; margin-bottom: 4px; }
   .review dd { font-size: 15px; }
-  .sendActions { align-items: stretch; flex-direction: column; gap: 16px; padding: 24px 20px; }
-  .sendActions .textButton { justify-content: flex-start; }
+  /* The bar follows the review on a phone, so it stays short: one line and the button. */
+  .sendActions { align-items: stretch; flex-direction: column; gap: 10px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); }
+  .sendActions h3 { display: none; }
+  .sendActions p { margin: 0; text-align: center; }
   .receipt { padding-top: 20px; }
   .receipt h1 { font-size: 42px; }
   .receipt > p { font-size: 16px; }
@@ -268,3 +269,21 @@
 }
 
 @media(min-width:761px){.header{position:sticky;top:0;z-index:40;background:var(--gpt-cream)}.progressAnchor{scroll-margin-top:88px}}
+
+/* Reuse the sticky header slot; only its edge controls receive pointer events
+   once the full header has collapsed. The form does not move. */
+.header .homeLink { position:relative; }
+.homeLink :global(.gpt-quick-home) { display:none; }
+.header[data-compact] { background:transparent; pointer-events:none; }
+.header[data-compact] :is(.routeTitle,.returnLink,.fullBrand) {visibility:hidden}
+.header[data-compact] .homeLink :global(.gpt-quick-home) {
+  display:grid; position:absolute; inset-block-start:50%; inset-inline-start:0;
+  transform:translateY(-50%); pointer-events:auto;
+}
+.header[data-compact] .homeLink { pointer-events:none; }
+.header[data-compact] .homeLink:focus-visible { outline:none; }
+.header[data-compact] .homeLink:focus-visible :global(.gpt-quick-home) {
+  outline:2px solid var(--gpt-savanna); outline-offset:4px;
+}
+.header[data-compact] .homeLink :global(.gpt-quick-home) img { width:1.75rem; height:auto; }
+.header[data-compact] :global(.gpt-compact-menu) {pointer-events:auto}

@@ -53,16 +53,16 @@ export default function StandardRecognitionSection() {
 
         <figure className={styles.welcome} data-standard-photo>
           <picture className={styles.semantic}>
-            <source media="(max-width: 1100px)" srcSet="/images/gpt_standard_welcome_mobile.webp" />
-            <img src="/images/gpt_standard_welcome_desktop.webp" width={1200} height={900}
-              alt="An arriving traveller welcomed by an on-the-ground coordinator, with a second team member holding the journey details."
+            <source media="(max-width: 1100px)" srcSet="/images/stock/pexels-8921920.webp" />
+            <img src="/images/stock/pexels-8921920.webp" width={1200} height={900}
+              alt="Two people in conversation in a warmly lit hotel lounge."
               loading="lazy" decoding="async" />
           </picture>
           <div className={styles.strips} data-standard-strips aria-hidden="true">
             {Array.from({ length: 20 }, (_, index) => (
               <picture key={index} data-standard-strip>
-                <source media="(max-width: 1100px)" srcSet="/images/gpt_standard_welcome_mobile.webp" />
-                <img src="/images/gpt_standard_welcome_desktop.webp" alt="" width={1200} height={900}
+                <source media="(max-width: 1100px)" srcSet="/images/stock/pexels-8921920.webp" />
+                <img src="/images/stock/pexels-8921920.webp" alt="" width={1200} height={900}
                   loading="lazy" decoding="async" draggable="false" />
               </picture>
             ))}

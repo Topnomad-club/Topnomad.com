@@ -7,7 +7,7 @@ import { CompactNavMenu } from "../gpt_PersistentNavigation";
 import gsap from "gsap";
 import TransitionLink from "../gpt_TransitionLink";
 import CampaignGlyph from "../gpt_CampaignGlyph";
-import { campaigns, campaignFormContext } from "../gpt_campaign_sales/gpt_salesCampaigns";
+import { campaigns, campaignFormContext, getCampaign } from "../gpt_campaign_sales/gpt_salesCampaigns";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { track } from "@/components/gpt_analytics/gpt_Analytics";
 import { capturePosthog, getAnalyticsContext } from "@/components/gpt_analytics/gpt_posthogClient";
@@ -18,7 +18,7 @@ import PlanButton from "./gpt_PlanButton";
 import PlanFields from "./gpt_PlanFields";
 import PlanContact from "./gpt_PlanContact";
 import { submitPlan } from "./gpt_submitPlan";
-import { PATHS, campaignAnswers, fieldsFor, isBudgetExempt, isPath, pathLabel, requestText, resolveContext, reviewGroups, textAnswer, validateContact, validateFields, type Answers, type Errors, type Field, type PathId, type PlanRequest, type PublicContext } from "./gpt_planConfig";
+import { CANTON_EXTEND, PATHS, TOUR_CITIES, TOUR_ELSEWHERE, campaignAnswers, fieldsFor, isBudgetExempt, isPath, pathLabel, requestText, resolveContext, reviewGroups, textAnswer, validateContact, validateFields, type Answers, type Errors, type Field, type PathId, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 import styles from "./gpt_PlanFlow.module.css";
 import { readPlanReturn } from "../gpt_trips/gpt_tripsReturn";
 
@@ -40,7 +40,16 @@ function createInitialDraft(context: PublicContext): Draft {
     if (trip) initial.destination = campaignFormContext(trip, context.destination).destinations;
   }
   if (context.dest) initial.destination = [...new Set(context.dest.split("|").filter((country) => (APPLY_COUNTRIES as readonly string[]).includes(country)))];
-  if (resolved.tour) initial.tour = resolved.tour.title;
+  if (path === "visa" && context.campaign === "canton-fair-2027") {
+    initial.visaCampaign = "canton-fair-2027";
+    initial.extend = "No, fair only";
+  } else if (path === "visa" && context.campaign) initial.purpose = getCampaign(context.campaign)?.title ?? "";
+  if (resolved.tour) {
+    initial.tour = resolved.tour.title;
+    initial.tourCity = resolved.tour.place === "Lagos" ? "Lagos" : resolved.tour.place.startsWith("Abuja") ? "Abuja" : TOUR_ELSEWHERE;
+    initial.tourDuration = resolved.tour.duration === "3 days" ? "Multi-day / help me choose" : resolved.tour.duration;
+  }
+  if (resolved.tourCity) { initial.tourCity = resolved.tourCity[1]; initial.tour = resolved.tourCity[3]; }
   if (resolved.service) initial.service = resolved.service;
 
   return { path, stage: 0, highest: 0, screen: item ? "arrival" : path ? "details" : "choose", branches: path ? { [path]: initial } : {}, contact: { channel: "Email" } };
@@ -59,6 +68,15 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const [draft, setDraft] = useState<Draft>(() => createInitialDraft(context));
   const [restoredKey, setRestoredKey] = useState<string | null>(null);
   const [returnHref, setReturnHref] = useState("/");
+  const [compactNav, setCompactNav] = useState(false);
+  useEffect(() => {
+    // Two thresholds, so the header cannot flicker while a finger rests on the edge.
+    const sync = () => setCompactNav((compact) => window.scrollY > (compact ? 40 : 80));
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("gpt:scroll-restored", sync);
+    return () => { window.removeEventListener("scroll", sync); window.removeEventListener("gpt:scroll-restored", sync); };
+  }, []);
   useEffect(() => { setReturnHref(readPlanReturn()?.href ?? "/"); }, []);
   const { path, stage, screen, contact } = draft;
   const answers = campaignAnswers(path, path ? draft.branches[path] ?? {} : {}, context);
@@ -160,7 +178,13 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     markStarted();
     const picked = key === "campaign" ? campaigns.find((item) => item.title === value) : undefined;
     if (picked) setEditingCampaign(false);
-    setDraft((current) => ({ ...current, branches: { ...current.branches, [path]: { ...current.branches[path], [key]: value, ...(picked ? { timing: picked.dateLabel, destination: [...(picked.countries ?? [])], campaignSelection: "full-journey" } : {}) } } }));
+    // Answers that only made sense for the previous choice must not travel with the new one.
+    const reset: Answers = key === "tourCity" ? { tour: TOUR_CITIES.find(([, city]) => city === value)?.[3] ?? "" }
+      : key === "phase" ? { extend: "No, fair only", extensionEnd: "", exploration: "" }
+      : key === "extend" && value !== CANTON_EXTEND ? { extensionEnd: "", exploration: "" }
+      : key === "visaScope" ? { support: [], budget: "" }
+      : picked ? { tripPurpose: "" } : {};
+    setDraft((current) => ({ ...current, branches: { ...current.branches, [path]: { ...current.branches[path], [key]: value, ...reset, ...(picked ? { timing: picked.dateLabel, destination: [...(picked.countries ?? [])], campaignSelection: "full-journey" } : {}) } } }));
     const field = fieldsFor(path, stage, { ...answers, [key]: value }).find((item) => item.id === key);
     if (errors[key]) {
       const next = { ...answers, [key]: value };
@@ -261,6 +285,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
         } else {
           capturePosthog("plan_submit_failed", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, reason: "rejected", duration_ms: performance.now() - startedAt });
           setDeliveryError(result.message);
+          requestAnimationFrame(() => document.getElementById("gpt_plan_delivery_error")?.scrollIntoView({ block: "center" }));
         }
       } catch {
         capturePosthog("plan_submit_failed", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, reason: "network", duration_ms: performance.now() - startedAt });
@@ -279,11 +304,18 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const introduction = screen === "choose" ? "Start with what you know. We will ask only for the details that help us plan the next step." : screen === "tripKind" ? "Choose the type of journey you have in mind." : stage === 0 ? "No need to have it all figured out. Tell us what you know and we will take it from there." : stage === 1 ? path === "visa" ? "Our team will review the appropriate support. This is not an eligibility decision or a visa guarantee." : "Choose the parts you would like taken off your hands." : stage === 2 ? "A real conversation starts here. No account needed." : "Check the details below. You can go back and change anything.";
 
   return <main className={`${styles.page} ${(screen === "choose" || screen === "tripKind") ? styles.chooser : ""}`} data-gpt-plan>
-    <header className={styles.header} data-gpt-nav-access>
-      <TransitionLink href="/" aria-label="Top Nomads home" onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave this request? Your draft stays available in this tab until you refresh or close it.")) event.preventDefault(); }}><img src="/brand/gpt_logo_h_color.png" alt="Top Nomads" width="150" height="58" /></TransitionLink>
+    <header className={styles.header} data-gpt-nav-access data-compact={compactNav || undefined}>
+      <TransitionLink className={styles.homeLink} href="/" aria-label="Top Nomads home" onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave this request? Your draft stays available in this tab until you refresh or close it.")) event.preventDefault(); }}>
+        <img className={styles.fullBrand} src="/brand/gpt_logo_h_color.png" alt="Top Nomads" width="150" height="58" />
+        <span className="gpt-quick-home" aria-hidden="true"><img src="/brand/gpt_mark_color.png" alt="" width="29" height="30" /></span>
+      </TransitionLink>
       <span className={styles.routeTitle}>Plan My Trip</span>
       <TransitionLink className={styles.returnLink} href={returnHref} returnToSource onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave the form? Your draft stays available in this tab until you refresh or close it.")) event.preventDefault(); }}><span>{returnHref === "/" ? "Exit to home" : "Return to previous page"}</span></TransitionLink>
-      <CompactNavMenu onLeave={() => !dirty || Boolean(receipt) || window.confirm("Leave the form? Your draft stays available in this tab until you refresh or close it.")}/>
+      <CompactNavMenu
+        compact={compactNav}
+        onLeave={() => !dirty || Boolean(receipt) || window.confirm("Leave the form? Your draft stays available in this tab until you refresh or close it.")}
+        returnLink={compactNav ? <TransitionLink href={returnHref} returnToSource onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave the form? Your draft stays available in this tab until you refresh or close it.")) event.preventDefault(); }}>{returnHref === "/" ? "Exit to home" : "Return to previous page"}</TransitionLink> : undefined}
+      />
     </header>
     <div className={styles.canvas}>
       <div id="gpt_plan_progress" className={styles.progressAnchor}><JourneyRibbon stage={stage} highest={draft.highest} path={path ? pathLabel(path) : ""} busy={busy || sending || Boolean(receipt)} go={edit} /></div>
@@ -347,11 +379,12 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                   {group.rows.length ? <dl>{group.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl> : <p>No additional details. You can discuss this with the team.</p>}
                 </section>)}</div>
 <div className={styles.nextStep}><h2>What happens next?</h2><p>We check your answers{path && !isBudgetExempt(path, answers) && " and budget"}, then invite suitable requests to continue on WhatsApp. Availability, quotes and arrangements are confirmed before booking.</p></div>
-                {deliveryError && <p className={styles.errorSummary} role="alert">{deliveryError} <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a></p>}
+                {deliveryError && <p id="gpt_plan_delivery_error" className={styles.errorSummary} role="alert">{deliveryError} <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a></p>}
                 <div className={styles.sendActions}>
-                  <div><h3>Ready when you are.</h3><p id="gpt_plan_submission_note">An enquiry, not a booking. No payment is taken.</p><PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => void copyRequest()}>Copy details</PlanButton></div>
-                  <PlanButton className={styles.primary} type="submit" disabled={sending} aria-describedby="gpt_plan_submission_note gpt_plan_delivery_status">{sending ? "Sending your request…" : "Send request"}{!sending && <Arrow />}</PlanButton>
+                  <div><h3>Ready when you are.</h3><p id="gpt_plan_submission_note">An enquiry, not a booking. No payment is taken.</p></div>
+                  <PlanButton className={styles.primary} type="submit" disabled={sending} aria-describedby="gpt_plan_submission_note gpt_plan_delivery_status">{sending ? "Sending your request…" : "Submit my enquiry"}{!sending && <Arrow />}</PlanButton>
                 </div>
+                <PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => void copyRequest()}>Copy details</PlanButton>
                 <p id="gpt_plan_delivery_status" className={styles.fieldHint}>{!deliveryAvailable && "Email delivery is temporarily unavailable. We will still check your answers before offering the next step."}</p><p role="status" className={styles.fieldHint}>{copyState}</p>
                 {showCopy && <label className={styles.copyLabel}>Your request<textarea readOnly rows={12} value={fullText} onFocus={(event) => event.target.select()} /></label>}
               </>}
