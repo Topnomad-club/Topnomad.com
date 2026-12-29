@@ -15,8 +15,8 @@ import HomeScrollRestoration from "@/components/gpt_HomeScrollRestoration";
 import { JsonLd } from "@/components/gpt_seo/gpt_JsonLd";
 import { homeShareImage, pageMetadata, websiteJsonLd } from "@/data/gpt_seo";
 
-export const metadata = pageMetadata("/", "Travel Concierge & Curated Trips | Top Nomads",
-  "Top Nomads plans travel from Africa to the world. Explore curated trips or get help with visas, flights, stays and on-trip support.", homeShareImage);
+export const metadata = pageMetadata("/", "Travel Concierge, Visa Assistance & Tours | Top Nomads",
+  "Plan trips from Africa to the world with Top Nomads. Explore cultural tours, visa assistance, flights, stays and tailor-made travel.", homeShareImage);
 
 // Run at document parse time, before the hero can paint. Client navigation
 // already has its own cover, and the static page stays readable without JS.

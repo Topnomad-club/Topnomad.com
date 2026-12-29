@@ -219,7 +219,7 @@ export default function Hero() {
           </span>
         </h1>
         <p className="gpt-hero-copy">
-          Visas, stays, drivers and the details between, planned around you.
+          Visas, flights, stays and tours, planned around you.
         </p>
         <TransitionLink id="gpt_plan_hero_cta" className="gpt-hero-cta" href="/plan">
           <span>Plan My Trip</span>

@@ -2462,14 +2462,24 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hero-content {
     position: absolute;
-    top: auto;
-    bottom: clamp(2.25rem, calc(var(--gpt-mobile-vh, 1svh) * 6), 4rem);
+    /* Below the dark roof, above the terrace. */
+    top: calc(var(--gpt-mobile-vh, 1svh) * 29);
     left: 1.25rem;
     width: calc(100% - 2.5rem);
     max-width: 24rem;
     padding: 0;
     background: transparent;
     transform: none;
+  }
+
+  /* Soft cream light behind the words only, so they read over the sea. */
+  .gpt-hero-content::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1.5rem -1.25rem 3rem;
+    background: radial-gradient(closest-side, rgb(246 243 237 / 62%), rgb(246 243 237 / 45%) 55%, transparent);
+    pointer-events: none;
   }
 
   .gpt-hero-content h1 {
@@ -2481,6 +2491,7 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hero-copy {
     max-width: 20rem;
+    text-wrap: balance;
     margin-top: 1.2rem;
     font-size: 0.94rem;
     font-weight: 600;
@@ -3064,7 +3075,81 @@ button.gpt-nav-expanded-close span:last-child {
   }
 }
 
+/* Owner review: Africa chapter copy is a title above its existing film.
+   Preserve the hero destruction canvas, pin and film source. */
+.gpt-handoff-track .gpt-africa-film-stage {
+  display: flex;
+  flex-direction: column;
+  background: var(--gpt-cream);
+}
+.gpt-handoff-track .gpt-africa-copy {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  flex: 0 0 auto;
+  color: var(--gpt-ink);
+  text-align: center;
+  margin: 0;
+  padding: clamp(1.5rem, 3.5vh, 3rem) 1.25rem;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.gpt-handoff-track .gpt-africa-copy .gpt-africa-kicker {
+  margin: 0 0 .8rem;
+  font-size: clamp(.68rem, .82vw, .9rem);
+  font-weight: 760;
+  letter-spacing: .16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.gpt-handoff-track .gpt-africa-copy h2 {
+  font-size: clamp(2rem, 3.1vw, 3.8rem);
+  font-weight: 520;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+  text-transform: none;
+  text-wrap: balance;
+  margin: 0 auto .85rem;
+  max-width: 44rem;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.gpt-handoff-track .gpt-africa-copy h2::before,
+.gpt-handoff-track .gpt-africa-copy h2::after { display: none; }
+.gpt-handoff-track .gpt-africa-copy .gpt-africa-description {
+  max-width: 40rem;
+  margin: 0 auto;
+  font-size: clamp(.93rem, 1.18vw, 1.125rem);
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.gpt-handoff-track .gpt-africa-video-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--gpt-ink);
+}
+.gpt-handoff-track .gpt-africa-video-frame video { object-fit: cover; }
+.gpt-handoff-track:not([data-motion="on"]) .gpt-africa-film-stage {
+  display: flex;
+  min-height: auto;
+}
+.gpt-handoff-track:not([data-motion="on"]) .gpt-africa-video-frame {
+  height: calc(var(--gpt-mobile-vh, 1svh) * 64);
+  flex: none;
+}
+@media (max-width: 780px) {
+  .gpt-handoff-track .gpt-africa-copy { padding: 1.55rem 1.25rem 1.4rem; }
+  .gpt-handoff-track .gpt-africa-copy h2 {
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    margin-bottom: .65rem;
+  }
+  .gpt-handoff-track .gpt-africa-copy .gpt-africa-description { font-size: .9rem; }
+}
 /* While a chapter is pinned, the persistent header sits over it: start its copy below. */
+.gpt-handoff-track[data-motion="on"] .gpt-africa-copy { padding-top: calc(var(--gpt-header-h) + 1.25rem); }
 @media (min-width: 781px) {
   .gpt-jt-root[data-motion="on"] .gpt-acts {
     --gpt-band-h: clamp(120px, calc((var(--gpt-mobile-vh, 1svh) * 100 - var(--gpt-header-h) - 11rem) / 3), 250px);
@@ -3079,6 +3164,22 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-jt-root[data-motion="on"] .gpt-acts-bands { top: max(25%, calc(var(--gpt-header-h) + 5.75rem)); bottom: 3%; height: auto; }
   .gpt-jt-root[data-motion="on"] .gpt-tours-copy { top: calc(var(--gpt-header-h) + .75rem); }
   .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-header { padding-top: calc(var(--gpt-header-h) + .75rem); }
+}
+
+/* Stable original poster while the film buffers; no blank or flashing frame. */
+.gpt-handoff-track .gpt-africa-video-frame {
+  background: var(--gpt-ink) url("/images/gpt_africa_poster_desktop.webp") center / cover no-repeat;
+}
+.gpt-handoff-track .gpt-africa-video-frame .gpt-handoff-video {
+  opacity: 0;
+  transition: opacity 140ms linear;
+  filter: none;
+}
+.gpt-handoff-track .gpt-africa-video-frame[data-playing="true"] .gpt-handoff-video { opacity: 1; }
+@media(max-width:780px) {
+  .gpt-handoff-track .gpt-africa-video-frame {
+    background-image: url("/images/gpt_africa_poster_mobile.webp");
+  }
 }
 
 /* Logo and menu access beyond each existing page header. */

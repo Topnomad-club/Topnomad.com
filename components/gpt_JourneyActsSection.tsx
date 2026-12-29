@@ -28,8 +28,7 @@ const JourneyActsSection = forwardRef<HTMLElement>(function JourneyActsSection(_
         <p className="gpt-acts-lede">
           <span className="gpt-rise">
             <span className="gpt-rise-i">
-              From the first question to the final arrival, one team keeps every part moving
-              together.
+              One team, from your first enquiry to your arrival.
             </span>
           </span>
         </p>
