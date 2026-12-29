@@ -69,5 +69,10 @@ export const mobileCampaignImages: Record<string, { hero: string; spotlight: str
     "hero": "/images/gpt_mobile_campaigns/gpt_china_hero_390.webp 390w, /images/gpt_mobile_campaigns/gpt_china_hero_640.webp 640w, /images/gpt_mobile_campaigns/gpt_china_hero_780.webp 780w",
     "spotlight": "/images/gpt_mobile_campaigns/gpt_china_spotlight_390.webp 390w, /images/gpt_mobile_campaigns/gpt_china_spotlight_640.webp 640w, /images/gpt_mobile_campaigns/gpt_china_spotlight_780.webp 780w",
     "preview": "/images/gpt_mobile_campaigns/gpt_china_preview_96.webp 96w, /images/gpt_mobile_campaigns/gpt_china_preview_102.webp 102w"
+  },
+  "china-scholarship": {
+    "hero": "/images/gpt_mobile_campaigns/gpt_china_hero_390.webp 390w, /images/gpt_mobile_campaigns/gpt_china_hero_640.webp 640w, /images/gpt_mobile_campaigns/gpt_china_hero_780.webp 780w",
+    "spotlight": "/images/gpt_mobile_campaigns/gpt_china_spotlight_390.webp 390w, /images/gpt_mobile_campaigns/gpt_china_spotlight_640.webp 640w, /images/gpt_mobile_campaigns/gpt_china_spotlight_780.webp 780w",
+    "preview": "/images/gpt_mobile_campaigns/gpt_china_preview_96.webp 96w, /images/gpt_mobile_campaigns/gpt_china_preview_102.webp 102w"
   }
 };

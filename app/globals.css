@@ -6,6 +6,8 @@
 
 
 :root {
+  /* Height of .gpt-persistent-nav, which covers the top of every pinned chapter. */
+  --gpt-header-h: calc(clamp(8.5rem, 11vw, 10rem) * 90 / 220 + max(.75rem, env(safe-area-inset-top)) + .75rem);
   --gpt-cream: #f6f3ed;
   --gpt-ink: #0b0b0b;
   --gpt-savanna: #505e38;
@@ -2325,6 +2327,9 @@ button.gpt-nav-expanded-close span:last-child {
   outline-offset: 4px;
 }
 
+/* Headings take focus from script after navigation; they are not controls, so no box. */
+:is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
+
 @media (max-width: 780px) {
   /* The mobile band entrance offsets each band by 10% horizontally,
      which briefly pushes it past the viewport edge. clip contains
@@ -3131,6 +3136,23 @@ button.gpt-nav-expanded-close span:last-child {
     margin-bottom: .65rem;
   }
   .gpt-handoff-track .gpt-africa-copy .gpt-africa-description { font-size: .9rem; }
+}
+/* While a chapter is pinned, the persistent header sits over it: start its copy below. */
+.gpt-handoff-track[data-motion="on"] .gpt-africa-copy { padding-top: calc(var(--gpt-header-h) + 1.25rem); }
+@media (min-width: 781px) {
+  .gpt-jt-root[data-motion="on"] .gpt-acts {
+    --gpt-band-h: clamp(120px, calc((var(--gpt-mobile-vh, 1svh) * 100 - var(--gpt-header-h) - 11rem) / 3), 250px);
+    padding-top: calc(var(--gpt-header-h) + 1rem);
+  }
+}
+.gpt-hr-desktop { padding-top: max(clamp(4.5rem, 8vh, 7rem), calc(var(--gpt-header-h) + 1rem)); }
+@media (max-width: 780px) {
+  .gpt-jt-root[data-motion="on"] .gpt-acts-intro { top: calc(var(--gpt-header-h) + 1rem); }
+  .gpt-jt-root[data-motion="on"] .gpt-acts-connector { top: max(56%, calc(var(--gpt-header-h) + 18.5rem)); }
+  .gpt-jt-root[data-motion="on"] .gpt-acts-promise { top: calc(var(--gpt-header-h) + .5rem); }
+  .gpt-jt-root[data-motion="on"] .gpt-acts-bands { top: max(25%, calc(var(--gpt-header-h) + 5.75rem)); bottom: 3%; height: auto; }
+  .gpt-jt-root[data-motion="on"] .gpt-tours-copy { top: calc(var(--gpt-header-h) + .75rem); }
+  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-header { padding-top: calc(var(--gpt-header-h) + .75rem); }
 }
 
 /* Private review copy: never mask the real homepage behind a boot overlay. */

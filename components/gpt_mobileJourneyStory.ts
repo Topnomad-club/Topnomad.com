@@ -129,11 +129,12 @@ export function buildMobileJourneyStory(root: HTMLElement) {
       timeline.to(copies[i], { autoAlpha: 1, y: 0, duration: 0.045 }, 0.2 + i * 0.015);
     });
     timeline.to(arrows, { autoAlpha: 0, duration: 0.025 }, 0.14);
-    timeline.to(intro, { autoAlpha: 0, y: -12, duration: 0.045 }, 0.17);
+    // Gone before the photographs arrive, so its copy never sits on one.
+    timeline.to(intro, { autoAlpha: 0, y: -12, duration: 0.03 }, 0.125);
     timeline.to(promise, { autoAlpha: 1, yPercent: 0, duration: 0.045 }, 0.225);
     timeline.to([media[0], media[1]], { yPercent: -115, autoAlpha: 0, stagger: 0.01, duration: 0.07 }, 0.35);
     timeline.to([labels[0], labels[1], copies[0], copies[1]], { autoAlpha: 0, y: -20, duration: 0.04 }, 0.35);
-    timeline.to(promise, { autoAlpha: 0, yPercent: -25, duration: 0.04 }, 0.36);
+    timeline.to(promise, { autoAlpha: 0, yPercent: -25, duration: 0.025 }, 0.33);
     timeline.to(frame, { ...map(destination), borderRadius: 12, duration: 0.07, ease: "power3.inOut" }, 0.36);
     timeline.to(photo, { ...windowFit, duration: 0.07, ease: "power3.inOut" }, 0.36);
     timeline.to([labels[2], copies[2], veil], { autoAlpha: 0, duration: 0.04 }, 0.365);

@@ -32,7 +32,9 @@ export type Campaign = {
   disclaimer?: string;
   addOns?: string[];
   offers?: { title: string; price: number; description: string }[];
-  priceBasis?: "per person";
+  priceBasis?: "per person sharing";
+  /** Journey card wording for visa campaigns, which have no destinations or days. */
+  cardText?: { heading: string; label: string; place: string; note: string };
   instalmentsAvailable?: boolean;
   depositPercent?: number;
   balanceDate?: string;
@@ -128,7 +130,7 @@ const promoServices: Campaign["services"] = [
   { id: "transfers", label: "Transfers" },
 ];
 const coordination = {
-  price: 6_500_000,
+  price: 5_500_000,
   whatsappNumber: "2349124868201",
   inclusionsConfirmed: true,
   balanceDate: "2026-12-31",
@@ -227,8 +229,8 @@ const originalFeaturedCampaigns: readonly Campaign[] = featuredWeekOffers.map(({
     dateLabel: "April 2027",
     dateNote: "Exact travel dates and availability confirmed on request.",
     days: 7,
-    price: 3_000_000,
-    priceBasis: "per person",
+    price: 3_300_000,
+    priceBasis: "per person sharing",
     instalmentsAvailable: true,
     departureMonths: [4],
     countries: [country],

@@ -77,7 +77,7 @@ export function tripJsonLd(trip: Campaign, pricing: CurrencyPricing) {
       ...(trip.priceFrom ? { lowPrice: price ?? trip.price } : { price: price ?? trip.price }),
       priceCurrency: price === null ? trip.baseCurrency ?? "NGN" : pricing.currency,
       url,
-      description: `${trip.kind === "visa" ? "Visa assistance only. Embassy fees extra" : "Per person"}. ${trip.dateLabel}.`,
+      description: `${trip.kind === "visa" ? `Visa assistance only${trip.offers ? ". Embassy fees extra" : ""}` : "Per person sharing"}. ${trip.dateLabel}.`,
     },
   };
 }
@@ -94,7 +94,7 @@ export const chinaServicesJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "China travel services",
-  serviceType: "Visa services for business, leisure and education",
+  serviceType: "Visa services for business and leisure",
   url: `${SITE_URL}/campaigns/china`,
   provider: { "@id": `${SITE_URL}/#organization` },
   hasOfferCatalog: {

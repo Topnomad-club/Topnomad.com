@@ -121,8 +121,6 @@
 
 .serviceDeck {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
-  grid-template-areas: "travel education";
   gap: 18px;
 }
 
@@ -132,9 +130,6 @@
   border-radius: 20px;
 }
 
-.purpose:nth-child(1) { grid-area: travel; }
-.purpose:nth-child(2) { grid-area: education; }
-.sand { background: #e9e3d7; }
 
 .purpose h3 {
   margin-bottom: clamp(20px, 3vw, 32px);
@@ -144,7 +139,7 @@
   letter-spacing: -.035em;
 }
 
-.purpose ul { display: grid; gap: clamp(26px, 4vw, 50px); padding: 0; list-style: none; }
+.purpose ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(26px, 4vw, 50px); padding: 0; list-style: none; }
 .purpose li h4 { margin: 0 0 4px; font-size: clamp(18px, 2vw, 24px); line-height: 1.24; }
 .purpose li p { max-width: 46ch; }
 .offerAction { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 12px; }
@@ -185,7 +180,7 @@
   .heroCopy .introduction { margin-top: 12px; }
   .heroActions { margin-top: 20px; }
   .serviceDeck, .reasons { grid-template-columns: minmax(0, 1fr); }
-  .serviceDeck { grid-template-areas: "travel" "education"; gap: 12px; }
+  .serviceDeck { gap: 12px; }
   .purpose { border-radius: 16px; }
   .closing > a { width: 100%; }
 }
