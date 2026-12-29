@@ -1,3 +1,4 @@
+import { CompactNavMenu } from "../gpt_PersistentNavigation";
 import Image from "next/image";
 import { mobileCampaignImages } from "@/data/gpt_mobileCampaignImages";
 import type { CSSProperties } from "react";
@@ -113,11 +114,11 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
     <CampaignMotion>
       <main className={styles.page} id="gpt-campaign-main">
         <section className={styles.hero} aria-labelledby="gpt-campaign-title" data-campaign-hero data-current-package={campaign.dateNote ? "true" : undefined} data-single-destination={campaign.journey.length === 1 ? "true" : undefined}>
-          <nav className={styles.campaignNavigation} aria-label="Campaign navigation">
+          <nav className={styles.campaignNavigation} aria-label="Campaign navigation" data-gpt-nav-access>
             <TransitionLink className={styles.campaignBrand} id="gpt-campaign-brand-link" href="/" aria-label="Top Nomads home">
               <Image src="/brand/gpt_logo_h_color.png" alt="Top Nomads" width={220} height={90} />
             </TransitionLink>
-            <CampaignBackLink slug={campaign.slug} />
+            <CampaignBackLink slug={campaign.slug} /><CompactNavMenu/>
           </nav>
           <div className={styles.heroScene} data-campaign-hero-scene>
           <div className={styles.heroMedia} data-campaign-hero-media>

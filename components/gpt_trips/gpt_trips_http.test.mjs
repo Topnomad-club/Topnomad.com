@@ -16,10 +16,10 @@ async function page(path, status = 200) {
 }
 const articles = (html) => (html.match(/<article\b/g) ?? []).length;
 
-test("catalogue serves thirteen distinct campaigns with independent sales and gallery exits", async () => {
+test("catalogue serves eleven distinct campaigns with independent sales and gallery exits", async () => {
   const { html } = await page("/campaigns");
-  assert.equal(articles(html), 13);
-  assert.match(html, /Trips worth making/); assert.match(html, /13 campaigns found/);
+  assert.equal(articles(html), 11);
+  assert.match(html, /Trips worth making/); assert.match(html, /11 campaigns found/);
   for (const slug of [...weekSlugs, ...slugs]) {
     assert.ok(html.includes(`href="/campaigns/${slug}"`));
     assert.ok(!html.includes(`href="/campaigns/${slug}/gallery"`));
@@ -27,7 +27,7 @@ test("catalogue serves thirteen distinct campaigns with independent sales and ga
   assert.doesNotMatch(html, /₦5,500,000|December 2026 · Group trip|Trip title pending|Campaign media pending|—/);
 });
 test("server search, facets, amounts and zero-results all reflect the URL", async () => {
-  for (const [query, count] of [["q=Cancun", 1], ["country=Mexico", 1], ["country=Malaysia", 1], ["region=Asia", 9], ["region=Africa", 3], ["region=Oceania", 0], ["country=Tanzania", 1], ["country=Mexico&region=Asia", 0], ["min=6500000&max=6500000", 3], ["sort=price-high", 13]]) {
+  for (const [query, count] of [["q=Cancun", 1], ["country=Mexico", 1], ["country=Malaysia", 1], ["region=Asia", 7], ["region=Africa", 3], ["region=Oceania", 0], ["country=Tanzania", 1], ["country=Mexico&region=Asia", 0], ["min=6500000&max=6500000", 3], ["sort=price-high", 11]]) {
     const { html } = await page(`/campaigns?${query}`);
     assert.equal(articles(html), count, query);
     assert.ok(html.includes(`${count} ${count === 1 ? "campaign" : "campaigns"} found`), query);
@@ -79,6 +79,12 @@ test("aliases, old links and nonexistent offers resolve deliberately", async () 
   for (const [path, status, location] of aliases) {
     const { response } = await page(path, status); assert.equal(response.headers.get("location"), location);
   }
+  for (const slug of ["seoul-thailand-retreat", "seoul-thailand-qatar-retreat"]) {
+    for (const path of [`/campaigns/${slug}`, `/campaigns/${slug}/gallery`]) {
+      const { response } = await page(path, 307);
+      assert.equal(response.headers.get("location"), "/campaigns");
+    }
+  }
   await page("/campaigns/no-such-package", 404);
   await page("/campaigns/no-such-package/gallery", 404);
   for (const slug of ["turkey", "gambia"]) {
@@ -99,7 +105,7 @@ test("legacy enquiry and apply links retain the enquiry context", async () => {
 test("homepage uses Trips navigation and the current package, while Plan My Trip still serves", async () => {
   const { html } = await page("/");
   assert.match(html, /id="gpt-nav-trips"[^>]*href="\/campaigns"/);
-  assert.ok(html.includes(`/campaigns/${slugs[0]}`));
+  for (const slug of weekSlugs) assert.ok(html.includes(`/campaigns/${slug}`));
   const plan = await page("/plan"); assert.match(plan.html, /data-gpt-plan="true"/);
 });
 test("logo, all generated assets and optimized cover responses are served locally", async () => {

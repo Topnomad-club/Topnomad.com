@@ -154,7 +154,7 @@ const multiDestinationCampaigns: readonly Campaign[] = [
     countries: ["Thailand", "Malaysia", "Singapore"], region: "Asia", days: 11,
     promise: "11 days. Three destinations.",
     introduction: "Five days in Thailand, one in Malaysia and five in Singapore. One considered journey.",
-    hero: { src: "/images/gpt_campaign_singapore_hero.webp", alt: "Singapore's Marina Bay waterfront at sunset.", width: 1672, height: 941 },
+    hero: { src: "/images/gpt_campaign_bangkok_stock_cover.webp", alt: "Wat Arun temple in Bangkok at dusk. Destination photograph.", width: 1672, height: 941 },
     journeyIntroduction: "Thailand for five days, Malaysia for one, Singapore for five.",
     handledLead: "Three destinations. One plan brought together.",
     journey: [
@@ -172,13 +172,13 @@ const multiDestinationCampaigns: readonly Campaign[] = [
     promise: "11 days. Three destinations.",
     introduction: "Four days in Thailand, three in Cambodia and four in Vietnam. Travel at a different rhythm.",
     dateNote: "February / March 2027 is a proposed travel window. Exact departures and availability confirmed on request.",
-    hero: { src: "/images/gpt_package_02_vietnam_cover.webp", alt: "AI-generated destination illustration of limestone islands and boats in Vietnam. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },
+    hero: { src: "/images/gpt_package_02_vietnam_cover.webp", alt: "Colourful lanterns in Hội An, Vietnam. Destination photograph.", width: 1672, height: 941, illustrative: false },
     journeyIntroduction: "Thailand for four days, Cambodia for three, Vietnam for four.",
     handledLead: "Three destinations. One plan brought together.",
     journey: [
       destination("thailand", "Thailand", 4, "savanna", "/images/gpt_campaign_thailand_journey.jpg", "Thailand's limestone coast. Destination imagery, not a confirmed itinerary stop."),
       destination("cambodia", "Cambodia", 3, "terracotta", "/images/gpt_package_02_cambodia_support.webp", "AI-generated destination illustration of Angkor Wat, Cambodia. Not trip documentation or a confirmed itinerary stop."),
-      destination("vietnam", "Vietnam", 4, "savanna", "/images/gpt_package_02_vietnam_cover.webp", "AI-generated destination illustration of a Vietnamese limestone bay. Not trip documentation."),
+      destination("vietnam", "Vietnam", 4, "savanna", "/images/gpt_package_02_vietnam_cover.webp", "Colourful lanterns in Hội An, Vietnam. Destination photograph, not trip documentation."),
       summary(11, "Thailand 4 days. Cambodia 3 days. Vietnam 4 days."),
     ],
   },
@@ -191,12 +191,12 @@ const multiDestinationCampaigns: readonly Campaign[] = [
     handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, Mexico visa application support, accommodation, tours and transfers. Your concierge plans the trip with you.",
     promise: "10 days. Two coastlines.",
     introduction: "Five days in Cancún and five in Cabo San Lucas. Two sides of Mexico, one journey.",
-    hero: { src: "/images/gpt_package_03_cabo_cover.webp", alt: "AI-generated destination illustration of Cabo San Lucas's coastal arch and blue water. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },
+    hero: { src: "/images/gpt_package_03_cabo_cover.webp", alt: "Cabo San Lucas coastal rock formations and the sea. Destination photograph.", width: 1672, height: 941, illustrative: false },
     journeyIntroduction: "Cancún for five days, Cabo San Lucas for five.",
     handledLead: "Two destinations. One plan brought together.",
     journey: [
       destination("cancun", "Cancún", 5, "savanna", "/images/gpt_package_03_cancun_support.webp", "AI-generated destination illustration of Cancún's beach and Caribbean water. Not trip documentation."),
-      destination("cabo-san-lucas", "Cabo San Lucas", 5, "terracotta", "/images/gpt_package_03_cabo_cover.webp", "AI-generated destination illustration of Cabo San Lucas. Not trip documentation."),
+      destination("cabo-san-lucas", "Cabo San Lucas", 5, "terracotta", "/images/gpt_package_03_cabo_cover.webp", "Cabo San Lucas coastal rock formations and the sea. Destination photograph, not trip documentation."),
       summary(10, "Cancún 5 days. Cabo San Lucas 5 days."),
     ],
   },
@@ -206,15 +206,15 @@ const multiDestinationCampaigns: readonly Campaign[] = [
 const featuredWeekOffers = [
   {
     slug: "zanzibar", place: "Zanzibar", country: "Tanzania", promise: "Take the long way to the sea.",
-    alt: "A dhow sails past the tidal flats at Jambiani, Zanzibar.", width: 1800, height: 1200,
+    alt: "Turquoise sea and white sand in Zanzibar.", width: 1800, height: 1200,
   },
   {
     slug: "egypt", place: "Egypt", country: "Egypt", promise: "See the pyramids up close.",
-    alt: "Three pyramids rise above the desert at Giza, Egypt.", width: 1800, height: 1200,
+    alt: "The Great Pyramid and surrounding stone ruins at Giza, Egypt.", width: 1800, height: 1200,
   },
   {
     slug: "morocco", place: "Morocco", country: "Morocco", promise: "Follow the scent of spice.",
-    alt: "Visitors in the ornate courtyard of Bahia Palace in Marrakesh, Morocco.", width: 1440, height: 1064,
+    alt: "A Moroccan courtyard with arches and a central fountain.", width: 1440, height: 1064,
   },
 ] as const;
 

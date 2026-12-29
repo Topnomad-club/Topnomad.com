@@ -1,4 +1,5 @@
 "use client";
+import { CompactNavMenu } from "./gpt_PersistentNavigation";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import gsap from "gsap";
@@ -212,13 +213,13 @@ export default function CampaignGallery({ campaign }: { campaign: Campaign }) {
 
   return (
     <main className={styles.gallery} data-gpt-gallery data-ready={ready ? "true" : undefined} aria-label={campaign.title + " campaign gallery"}>
-      <header className={styles.galleryHeader} inert={Boolean(viewer)}>
+      <header className={styles.galleryHeader} inert={Boolean(viewer)} data-gpt-nav-access>
         <a className={styles.galleryBack} href={backHref} aria-disabled={transitioning || undefined} onClick={(event) => {
           if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           navigate(backHref);
         }}><CampaignGlyph name="arrow" /> Back</a>
-        <div className={styles.galleryIdentity}><span>Campaign gallery</span><strong>{campaign.title}</strong></div>
+        <div className={styles.galleryIdentity}><span>Campaign gallery</span><strong>{campaign.title}</strong></div><div className="gpt-gallery-access"><a href="/" className="gpt-brand" aria-label="Top Nomads home"><img src="/brand/gpt_logo_h_color.png" alt="Top Nomads" width="220" height="90"/></a><CompactNavMenu/></div>
       </header>
 
       <div className={styles.gallerySurface + (reduced ? " " + styles.staticSurface : "")} data-gallery-surface

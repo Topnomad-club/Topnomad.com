@@ -3,6 +3,7 @@
 import { startTransition, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
+import { CompactNavMenu } from "../gpt_PersistentNavigation";
 import gsap from "gsap";
 import TransitionLink from "../gpt_TransitionLink";
 import CampaignGlyph from "../gpt_CampaignGlyph";
@@ -21,7 +22,7 @@ import { PATHS, campaignAnswers, fieldsFor, isPath, pathLabel, requestText, reso
 import styles from "./gpt_PlanFlow.module.css";
 import { readPlanReturn } from "../gpt_trips/gpt_tripsReturn";
 
-type Screen = "choose" | "arrival" | "details";
+type Screen = "choose" | "tripKind" | "arrival" | "details";
 type Draft = { path: PathId | ""; stage: number; highest: number; screen: Screen; branches: Partial<Record<PathId, Answers>>; contact: Answers };
 // Memory only: returning through client-side navigation can recover an unfinished
 // request. No contact details or free text are written to browser storage.
@@ -183,9 +184,9 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   }
   function continueFlow() {
     if (busy || sending) return;
-    if (screen === "choose") {
-      if (!path) { showErrors({ path: "Please choose what you would like us to handle." }); return; }
-      move({ screen: "details" }); return;
+    if (screen === "choose" || screen === "tripKind") {
+      if (!path || (screen === "choose" && !["trip", "visa", "tour"].includes(path)) || (screen === "tripKind" && !["trip", "group", "campaign"].includes(path))) { showErrors({ path: "Please choose what you would like us to handle." }); return; }
+      move({ screen: screen === "choose" && path === "trip" ? "tripKind" : "details" }); return;
     }
     if (screen === "arrival") { move({ screen: "details" }); return; }
     const next = stage === 2 ? validateContact(contact) : path ? validateFields(fieldsFor(path, stage, answers), answers) : { path: "Please choose a request type." };
@@ -194,7 +195,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     move({ stage: Math.min(stage + 1, 3), highest: Math.max(draft.highest, stage + 1) });
   }
   function back() {
-    if (stage === 0) move({ screen: item && path === context.type ? "arrival" : "choose" }, -1);
+    if (stage === 0) move({ screen: item && path === context.type ? "arrival" : !context.type && (path === "trip" || path === "group" || path === "campaign") ? "tripKind" : "choose" }, -1);
     else move({ stage: stage - 1 }, -1);
   }
   function recoverInvalid(before = 3) {
@@ -239,7 +240,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   function chooseAndContinue(selected: PathId) {
     choose(selected);
     window.clearTimeout(advanceTimer.current);
-    advanceTimer.current = window.setTimeout(() => move({ screen: "details" }), 240);
+    advanceTimer.current = window.setTimeout(() => move({ screen: screen === "choose" && selected === "trip" ? "tripKind" : "details" }), 240);
   }
   async function send() {
     if (!request || receipt || locked.current || sending) return;
@@ -274,14 +275,15 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     catch { setShowCopy(true); setCopyState("Select and copy the request below."); }
   }
 
-  const title = receipt ? qualified ? "Your journey starts here." : "Thanks for sharing your travel plans." : screen === "choose" ? "What would you like us to handle?" : screen === "arrival" ? item?.title ?? "Your selected journey" : stage === 0 ? path === "visa" ? "A few details for your visa support." : path === "unsure" ? "Start with what you have in mind." : "Tell us about your journey." : stage === 1 ? "The details, handled." : stage === 2 ? "How should we reach you?" : "Review your request.";
-  const introduction = screen === "choose" ? "Start with what you know. We will ask only for the details that help us plan the next step." : stage === 0 ? "No need to have it all figured out. Tell us what you know and we will take it from there." : stage === 1 ? path === "visa" ? "Our team will review the appropriate support. This is not an eligibility decision or a visa guarantee." : "Choose the parts you would like taken off your hands." : stage === 2 ? "A real conversation starts here. No account needed." : "Check the details below. You can go back and change anything.";
+  const title = receipt ? qualified ? "Your journey starts here." : "Thanks for sharing your travel plans." : screen === "choose" ? "What would you like us to handle?" : screen === "tripKind" ? "How would you like to travel?" : screen === "arrival" ? item?.title ?? "Your selected journey" : stage === 0 ? path === "visa" ? "A few details for your visa support." : path === "unsure" ? "Start with what you have in mind." : "Tell us about your journey." : stage === 1 ? "The details, handled." : stage === 2 ? "How should we reach you?" : "Review your request.";
+  const introduction = screen === "choose" ? "Start with what you know. We will ask only for the details that help us plan the next step." : screen === "tripKind" ? "Choose the type of journey you have in mind." : stage === 0 ? "No need to have it all figured out. Tell us what you know and we will take it from there." : stage === 1 ? path === "visa" ? "Our team will review the appropriate support. This is not an eligibility decision or a visa guarantee." : "Choose the parts you would like taken off your hands." : stage === 2 ? "A real conversation starts here. No account needed." : "Check the details below. You can go back and change anything.";
 
-  return <main className={`${styles.page} ${screen === "choose" ? styles.chooser : ""}`} data-gpt-plan>
-    <header className={styles.header}>
+  return <main className={`${styles.page} ${(screen === "choose" || screen === "tripKind") ? styles.chooser : ""}`} data-gpt-plan>
+    <header className={styles.header} data-gpt-nav-access>
       <TransitionLink href="/" aria-label="Top Nomads home" onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave this request? Your draft stays available in this tab until you refresh or close it.")) event.preventDefault(); }}><img src="/brand/gpt_logo_h_color.png" alt="Top Nomads" width="150" height="58" /></TransitionLink>
       <span className={styles.routeTitle}>Plan My Trip</span>
       <TransitionLink className={styles.returnLink} href={returnHref} returnToSource onClick={(event) => { if (dirty && !receipt && !window.confirm("Leave the form? Your draft stays available in this tab until you refresh or close it.")) event.preventDefault(); }}><span>{returnHref === "/" ? "Exit to home" : "Return to previous page"}</span></TransitionLink>
+      <CompactNavMenu onLeave={() => !dirty || Boolean(receipt) || window.confirm("Leave the form? Your draft stays available in this tab until you refresh or close it.")}/>
     </header>
     <div className={styles.canvas}>
       <div id="gpt_plan_progress" className={styles.progressAnchor}><JourneyRibbon stage={stage} highest={draft.highest} path={path ? pathLabel(path) : ""} busy={busy || sending || Boolean(receipt)} go={edit} /></div>
@@ -323,14 +325,15 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
               {context.interest && !fixedCampaign && <p className={styles.fieldHint}><strong>You are asking about:</strong> {context.interest}</p>}
               {resolved.unavailable && <p className={styles.notice}>The item in your link is not currently listed for booking. We have kept its reference for the team. Choose another option or ask us to review it.</p>}
               {Object.keys(errors).length > 0 && <div className={styles.errorSummary} role="alert"><strong>A few details need checking.</strong><p>{Object.values(errors)[0]}</p></div>}
-              {screen === "choose" ? <fieldset className={styles.pathList} id="gpt_plan_path" aria-invalid={Boolean(errors.path)} aria-describedby={errors.path ? "gpt_plan_path_error" : undefined}>
+              {screen === "choose" || screen === "tripKind" ? <fieldset className={styles.pathList} id="gpt_plan_path" aria-invalid={Boolean(errors.path)} aria-describedby={errors.path ? "gpt_plan_path_error" : undefined}>
                 <legend className={styles.srOnly}>Choose what you would like us to handle</legend>
-                {PATHS.map((option) => <label key={option.id} className={styles.pathRow} data-selected={path === option.id || undefined}
+                {PATHS.filter(option => screen === "choose" ? ["trip", "visa", "tour"].includes(option.id) : ["trip", "group", "campaign"].includes(option.id)).map((option) => <label key={option.id} className={styles.pathRow} data-selected={path === option.id || undefined}
                   onPointerDown={() => { pointerChoice.current = Date.now(); }}
                   onTouchStart={() => { pointerChoice.current = Date.now(); }}>
                   <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => chooseByPointer(option.id)} onClick={() => { if (path === option.id) chooseByPointer(option.id); }} />
-                  <span><strong>{option.label}</strong><small>{option.description}</small></span><span className={styles.choiceArrow} aria-hidden="true">{path === option.id ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m5 12 4 4 10-10" /></svg> : <Arrow />}</span>
+                  <span><strong>{screen === "tripKind" && option.id === "trip" ? "Plan a bespoke trip" : option.label}</strong><small>{screen === "tripKind" && option.id === "trip" ? "A journey arranged around you, your family or your private group." : option.description}</small></span><span className={styles.choiceArrow} aria-hidden="true">{path === option.id ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m5 12 4 4 10-10" /></svg> : <Arrow />}</span>
                 </label>)}
+                {screen === "choose" && <div><PlanButton className={styles.textButton} type="button" onClick={() => chooseAndContinue("service")}>Only need one travel service?</PlanButton><br /><PlanButton className={styles.textButton} type="button" onClick={() => chooseAndContinue("unsure")}>Not sure where to start?</PlanButton></div>}
                 {errors.path && <p id="gpt_plan_path_error" className={styles.errorText}>{errors.path}</p>}
               </fieldset> : stage < 2 && path ? <>
                 {path === "campaign" && <>
@@ -353,7 +356,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                 {showCopy && <label className={styles.copyLabel}>Your request<textarea readOnly rows={12} value={fullText} onFocus={(event) => event.target.select()} /></label>}
               </>}
               {stage === 3 && <div className={styles.navigation}><PlanButton className={styles.back} type="button" onClick={back} disabled={busy || sending}><Arrow back />Previous: Contact</PlanButton></div>}
-              {stage < 3 && (screen === "choose"
+              {stage < 3 && ((screen === "choose" || screen === "tripKind")
                 /* Choosing a row continues on its own, so no visible button.
                    This one stays for keyboard and screen-reader users, who
                    select with arrow keys and then press Enter. */

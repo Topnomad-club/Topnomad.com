@@ -3,7 +3,8 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { CAMPAIGNS } from "@/data/gpt_campaigns";
+import { CAMPAIGNS as ALL_CAMPAIGNS } from "@/data/gpt_campaigns";
+const CAMPAIGNS = ALL_CAMPAIGNS.filter(campaign => ["zanzibar", "egypt", "morocco"].includes(campaign.slug));
 import { mobileCampaignImages } from "@/data/gpt_mobileCampaignImages";
 import { usePageTransition } from "./gpt_PageTransitionProvider";
 import CampaignGlyph from "./gpt_CampaignGlyph";

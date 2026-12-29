@@ -10,6 +10,7 @@ import { clearGalleryReturn, clearTripsReturn, readCampaignReturn, readGalleryRe
 
 type TransitionContextValue = { navigate: (href: string, restoreSelector?: string, returnToSource?: boolean) => void; transitioning: boolean };
 type Phase = "idle" | "cover" | "covered" | "reveal";
+const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
 const TransitionContext = createContext<TransitionContextValue | null>(null);
 
 function restoreSourceFocus(selector: string) {
@@ -27,12 +28,13 @@ export function usePageTransition() {
 
 export default function PageTransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = normalizePath(usePathname());
   const overlayRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const blocksRef = useRef<(HTMLSpanElement | null)[]>([]);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const lockedRef = useRef(false);
+  const transitionTimer = useRef<number>(0);
   const pendingRef = useRef<string | null>(null);
   const pendingHashRef = useRef("");
   const aliveRef = useRef(true);
@@ -44,11 +46,33 @@ export default function PageTransitionProvider({ children }: { children: React.R
     homeReturnRef.current = saveHomeReturn(selector);
   }, []);
 
+  // A route may fail to hydrate or canonicalize a trailing slash.
+  // Never leave an opaque transition covering the underlying page.
+  const clearCover = useCallback(() => {
+    window.clearTimeout(transitionTimer.current);
+    timelineRef.current?.kill();
+    if (overlayRef.current) gsap.set(overlayRef.current, { clearProps: "visibility" });
+    lockedRef.current = false;
+    pendingRef.current = null;
+    pendingHashRef.current = "";
+    setPhase("idle");
+  }, []);
+  const armCoverDeadline = useCallback((destination?: string) => {
+    window.clearTimeout(transitionTimer.current);
+    transitionTimer.current = window.setTimeout(() => {
+      const arrived = !pendingRef.current || normalizePath(window.location.pathname) === pendingRef.current;
+      clearCover();
+      if (!arrived && destination) window.location.assign(destination);
+    }, 3600);
+  }, [clearCover]);
   const navigate = useCallback((href: string, restoreSelector?: string, returnToSource = false) => {
     if (lockedRef.current || href === pathname) return;
-    lockedRef.current = true;
     const destination = tripsDestination(href);
-    pendingRef.current = new URL(destination, window.location.origin).pathname;
+    const targetPath = normalizePath(new URL(destination, window.location.origin).pathname);
+    if (targetPath === pathname) { router.push(destination, {scroll:false}); return; }
+    lockedRef.current = true;
+    pendingRef.current = targetPath;
+    armCoverDeadline(destination);
     pendingHashRef.current = returnToSource || destination === readTripsReturn()?.href || destination === readGalleryReturn()?.href
       ? "" : new URL(destination, window.location.origin).hash;
     if (pathname === "/") saveHome(restoreSelector);
@@ -75,7 +99,7 @@ export default function PageTransitionProvider({ children }: { children: React.R
       .set(blocksRef.current, { scaleX: 0, transformOrigin: "left center" })
       .to(blocksRef.current, { scaleX: 1, duration: .24, stagger: .009, ease: "power3.out" }, 0)
       .fromTo(markRef.current, { opacity: 0 }, { opacity: 1, duration: .12 }, .16);
-  }, [pathname, router, saveHome]);
+  }, [pathname, router, saveHome, armCoverDeadline]);
 
   useEffect(() => {
     // Native links and campaign GET forms keep their no-JavaScript semantics,
@@ -85,7 +109,7 @@ export default function PageTransitionProvider({ children }: { children: React.R
       const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
       if (!anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) return;
       const url = new URL(anchor.href, location.href);
-      if (url.origin !== location.origin || url.pathname === location.pathname) return;
+      if (url.origin !== location.origin || normalizePath(url.pathname) === normalizePath(location.pathname)) return;
       event.preventDefault();
       navigate(url.pathname + url.search + url.hash, anchor.id ? `#${anchor.id}` : undefined);
     };
@@ -93,7 +117,7 @@ export default function PageTransitionProvider({ children }: { children: React.R
       const form = event.target;
       if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form.method.toLowerCase() !== "get" || form.target) return;
       const url = new URL(form.action, location.href);
-      if (url.origin !== location.origin || url.pathname !== "/plan") return;
+      if (url.origin !== location.origin || normalizePath(url.pathname) !== "/plan") return;
       event.preventDefault();
       const data = new FormData(form, event.submitter);
       url.search = "";
@@ -112,10 +136,11 @@ export default function PageTransitionProvider({ children }: { children: React.R
     // Browser history cannot wait for an outgoing animation. Cover synchronously
     // before React commits its incoming surface, then use the same reveal path.
     const pop = () => {
-      if (window.location.pathname === currentPathRef.current) return;
-      if (currentPathRef.current === "/" && window.location.pathname !== "/") saveHome();
+      if (normalizePath(window.location.pathname) === currentPathRef.current) return;
+      if (currentPathRef.current === "/" && normalizePath(window.location.pathname) !== "/") saveHome();
       lockedRef.current = true;
-      pendingRef.current = window.location.pathname;
+      pendingRef.current = normalizePath(window.location.pathname);
+      armCoverDeadline();
       pendingHashRef.current = "";
       timelineRef.current?.kill();
       setPhase("covered");
@@ -128,11 +153,12 @@ export default function PageTransitionProvider({ children }: { children: React.R
     window.addEventListener("popstate", pop);
     return () => {
       aliveRef.current = false;
+      window.clearTimeout(transitionTimer.current);
       timelineRef.current?.kill();
       window.removeEventListener("popstate", pop);
       window.history.scrollRestoration = previous;
     };
-  }, [saveHome]);
+  }, [saveHome, armCoverDeadline]);
 
   useEffect(() => {
     const previousPath = currentPathRef.current;
@@ -156,6 +182,7 @@ export default function PageTransitionProvider({ children }: { children: React.R
     const focusSelector = snapshot?.selector ?? tripSnapshot?.selector;
     const finish = () => {
       if (cancelled || !aliveRef.current) return;
+      window.clearTimeout(transitionTimer.current);
       gsap.set(overlayRef.current, { clearProps: "visibility" });
       setPhase("idle");
       lockedRef.current = false;

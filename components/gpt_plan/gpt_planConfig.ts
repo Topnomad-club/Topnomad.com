@@ -182,8 +182,8 @@ export function reviewGroups(request: Pick<PlanRequest, "path" | "answers" | "co
     if (!tier) return value;
     if (!pricing || pricing.usdRate === null) return `${tier.label} USD`;
     const money = (amount: number) => formatPrice(amount, pricing, "USD");
-    const range = tier.minUsd === null ? `Under ${money(tier.maxUsd!)}` : tier.maxUsd === null ? `Above ${money(tier.minUsd)}` : `${money(tier.minUsd)} to ${money(tier.maxUsd)}`;
-    return `${"tier" in tier ? `${tier.tier}: ` : ""}${range}`;
+    const range = tier.maxUsd === null ? `Above ${money(tier.minUsd)}` : `${money(tier.minUsd)} to ${money(tier.maxUsd)}`;
+    return `${tier.tier}: ${range}`;
   };
   const rows = (fields: Field[]) => fields.flatMap((field) => {
     const value = answers[field.id];

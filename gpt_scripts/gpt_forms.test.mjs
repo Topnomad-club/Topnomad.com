@@ -311,12 +311,13 @@ test('qualification and per-process rate limits apply even when email is unavail
   const run = runtime();
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
   const submit = run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan;
-  const request = { path: 'trip', answers: answersFor(config, 'trip', { budget: '< $2k' }), contact, context: {} };
+  const request = { path: 'trip', answers: answersFor(config, 'trip', { budget: '$2k-$5k' }), contact, context: {} };
+  assert.equal((await submit({ ...request, answers: { ...request.answers, budget: '< $2k' } })).ok, false);
   for (let i = 0; i < 5; i++) {
     const result = await submit(request);
     assert.equal(result.ok, true);
-    assert.equal(result.qualified, false);
-    assert.equal(result.whatsappUrl, undefined);
+    assert.equal(result.qualified, true);
+    assert.match(result.whatsappUrl, /^https:\/\/wa\.me\//);
     assert.equal(result.delivered, false);
   }
   assert.equal((await submit(request)).ok, false);
@@ -381,6 +382,8 @@ test('campaign flows preserve countries through Continue, Back/Edit, Review and 
         const context = selection === 'manual' ? {} : { type: 'campaign', campaign: campaign.slug, ...(selection ? { destination: selection } : {}) };
         const flow = mountFlow(run, context);
         if (selection === 'manual') {
+          find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'trip').props.onChange();
+          flow.next();
           find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'campaign').props.onChange();
           flow.next();
           flow.change('campaign', campaign.title);
@@ -450,6 +453,11 @@ test('pointer activation of the already-selected request type resumes the form',
     assert.equal(radio.props.checked, true);
     find(flow.render(), n => n.type === 'label' && n.props.onPointerDown && nodes(n).some(child => child.props?.name === 'path' && child.props.value === 'trip')).props.onPointerDown();
     radio.props.onClick();
+    flushTimers();
+    assert.match(text(flow.render()), /How would you like to travel/);
+    const bespoke = find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'trip');
+    find(flow.render(), n => n.type === 'label' && n.props.onPointerDown && nodes(n).some(child => child.props?.name === 'path' && child.props.value === 'trip')).props.onPointerDown();
+    bespoke.props.onClick();
     flushTimers();
     assert.ok(flow.fields().fields.length);
   });

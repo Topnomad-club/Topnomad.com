@@ -62,7 +62,7 @@ export async function generateMetadata({ params, searchParams }: CampaignRoutePr
 export default async function CampaignGalleryPage({ params, searchParams }: CampaignRouteProps) {
   const { slug } = await params;
   const view = (await searchParams).gpt_view;
-  if (slug === "gpt_services" && view === "services") return <ServicePage />;
+  if (["seoul-thailand-retreat", "seoul-thailand-qatar-retreat"].includes(slug)) redirect("/campaigns");
   if (view === "service") {
     const service = travelServices.find(item => item.slug === slug);
     if (!service) notFound();
@@ -84,7 +84,7 @@ export default async function CampaignGalleryPage({ params, searchParams }: Camp
     }
     return <CurrencyProvider pricing={pricing}><JsonLd data={catalogueJsonLd} /><TripsIndex initialFilters={filters} /></CurrencyProvider>;
   }
-  if (slug === "gpt_plan" && (await searchParams).gpt_view === "plan") {
+  if ((slug === "gpt_plan" && view === "plan") || (slug === "gpt_services" && view === "services")) {
     const query = await searchParams;
     if (query.gpt_legacy === "enquire") {
       const interest = [query.tour, query.service, query.topic].find((value): value is string => typeof value === "string");
