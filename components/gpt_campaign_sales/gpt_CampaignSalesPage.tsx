@@ -10,6 +10,7 @@ import {
   campaignDuration,
   destinationDuration,
   type Campaign,
+  REFUND_TEXT,
 } from "./gpt_salesCampaigns";
 import { CampaignIcon } from "./gpt_CampaignIcons";
 import { CampaignMotion } from "./gpt_CampaignMotion";
@@ -35,7 +36,7 @@ function PaymentTerms({ campaign }: { campaign: Campaign }) {
     {campaign.paymentNote && <p>{campaign.paymentNote}</p>}
     {campaign.firstPaymentDate && <p>First instalment by <time dateTime={campaign.firstPaymentDate}>{new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(campaign.firstPaymentDate + "T12:00:00Z"))}</time></p>}
     {campaign.balanceDate && <p>{deposit === null && !campaign.firstPaymentDate ? "Full payment by" : "Balance by"} <time dateTime={campaign.balanceDate}>{campaignBalanceLabel(campaign)}</time></p>}
-    {campaign.refundNote && <p>{campaign.refundNote}</p>}
+    <p>{campaign.kind === "visa" && "For trip bookings: "}{REFUND_TEXT}</p>
     {campaign.instalmentsAvailable && !campaign.paymentNote && <p>Instalments available.</p>}
     {deposit === null && !campaign.balanceDate && !campaign.paymentNote && <p>{campaign.dateNote ?? "Travel dates, inclusions and payment terms confirmed with our team."}</p>}
   </>;

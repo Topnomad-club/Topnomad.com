@@ -38,7 +38,6 @@ export type Campaign = {
   instalmentsAvailable?: boolean;
   depositPercent?: number;
   balanceDate?: string;
-  refundNote?: string;
   countries?: string[];
   region?: "Africa" | "Asia" | "North America";
   departureMonths?: number[];
@@ -129,12 +128,14 @@ const promoServices: Campaign["services"] = [
   { id: "hotels", label: "Hotels" }, { id: "tours", label: "Tours" },
   { id: "transfers", label: "Transfers" },
 ];
+/** Founder, 29 Dec 2026: the one refund sentence every campaign page shows. */
+export const REFUND_TEXT = "Visa refused by the embassy? We refund your payment minus the visa fee and 10% service charge. Booking terms and your legal rights apply.";
+
 const coordination = {
   price: 5_500_000,
   whatsappNumber: "2349124868201",
   inclusionsConfirmed: true,
   balanceDate: "2026-12-31",
-  refundNote: "If a visa is refused, everything is refunded except the visa fee and the processing fee.",
   dateNote: "Exact dates and availability confirmed on request.",
   services: promoServices,
   handledDescription: "The all-in price covers round-trip flights from Lagos or Abuja, visa processing, accommodation, tours and transfers. Your concierge plans the trip with you.",
@@ -306,7 +307,7 @@ export function campaignBookingMessage(campaign: Campaign, destination?: Campaig
     qualified applicants then continue on WhatsApp with this interest pre-filled. */
 export function applyUrl(interest: string, campaign?: Campaign): string {
   const params = new URLSearchParams({ interest });
-  if (campaign?.kind === "visa") { params.set("type", "visa"); (campaign.countries ?? []).forEach(country => params.append("dest", country)); }
+  if (campaign?.kind === "visa") { params.set("type", "visa"); params.set("campaign", campaign.slug); (campaign.countries ?? []).forEach(country => params.append("dest", country)); }
   else if (campaign) { params.set("type", "campaign"); params.set("campaign", campaign.slug); }
   return `/plan?${params}`;
 }

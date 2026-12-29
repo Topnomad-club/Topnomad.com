@@ -71,25 +71,25 @@ export const TOUR_CARDS: TourCard[] = [
   {
     id: "tour-1",
     isInherited: false,
-    imageSrc: "/images/gpt_curated_tour_01.webp",
-    alt: "Travellers crossing a suspended walkway through a dense green forest canopy",
+    imageSrc: "/images/stock/pexels-32067804.webp",
+    alt: "Aerial view of Abuja cityscape with the National Mosque in Nigeria.",
   },
   {
     id: "tour-2",
     isInherited: false,
-    imageSrc: "/images/gpt_curated_tour_02.webp",
-    alt: "Hands selecting richly patterned textiles in a market",
+    imageSrc: "/images/stock/pexels-30227330.webp",
+    alt: "The Lekki–Ikoyi Link Bridge over Lagos lagoon in Nigeria.",
   },
   {
     id: "tour-3",
     isInherited: false,
-    imageSrc: "/images/gpt_curated_tour_03.webp",
-    alt: "A traveller pausing beside a canal, stone bridge and traditional waterside buildings",
+    imageSrc: "/images/stock/pexels-13132357.webp",
+    alt: "A woman walking along a Zanzibar beach in Tanzania.",
   },
   {
     id: "tour-4",
     isInherited: false,
-    imageSrc: "/images/gpt_curated_tour_04.webp",
-    alt: "A quiet road leading toward a monumental rock formation beneath an open sky",
+    imageSrc: "/images/stock/pexels-34058573.webp",
+    alt: "Aerial view of the Guangzhou skyline with Canton Tower in China.",
   },
 ];

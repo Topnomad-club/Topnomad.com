@@ -492,3 +492,43 @@ test('named packages derive their countries and omit the redundant destination q
   assert.equal(config.campaignAnswers('trip', custom), custom);
   assert.ok(config.fieldsFor('campaign', 1, { campaign: 'Another campaign / ask the team' }).some(field => field.id === 'destination'));
 });
+
+test('the plan keeps campaign and tour context and scopes visa fields', () => {
+  const run = runtime();
+  const cfg = run.load('components/gpt_plan/gpt_planConfig.ts');
+  const sales = run.load('components/gpt_campaign_sales/gpt_salesCampaigns.ts');
+  for (const campaign of sales.campaigns.filter(c => !c.archived && c.kind !== 'visa')) {
+    const a = cfg.campaignAnswers('campaign', {campaign: campaign.title});
+    assert.equal(a.timing, campaign.dateLabel);
+    assert.ok(a.tripPurpose);
+    assert.deepEqual(Array.from(a.destination), Array.from(campaign.countries));
+    assert.ok(!cfg.fieldsFor('campaign', 0, a).some(f => f.id === 'extraDays'));
+  }
+  const fair = new URL(sales.applyUrl('Canton Fair', sales.getCampaign('canton-fair-2027')), 'https://www.topnomads.com');
+  assert.equal(fair.searchParams.get('campaign'), 'canton-fair-2027');
+  assert.equal(fair.searchParams.get('type'), 'visa');
+  for (const [phase,timing] of cfg.CANTON_PHASES) {
+    const a = cfg.campaignAnswers('visa', {visaCampaign:'canton-fair-2027', phase});
+    assert.ok(cfg.reviewGroups({path:'visa',answers:a,contact:{},context:{}})[0].rows.some(r=>r.value===timing));
+    assert.equal(a.timing, timing);
+    const fields = cfg.fieldsFor('visa',0,{...a, extend:cfg.CANTON_EXTEND});
+    const dates=fields.find(f=>f.id==='extensionEnd').options;
+    assert.equal(dates.length,14);
+    const extra=cfg.campaignAnswers('visa',{...a,extend:cfg.CANTON_EXTEND,extensionEnd:dates[13],exploration:'Shanghai'});
+    assert.equal(extra.extraDays,'14');
+    // An end date from another phase, or a dropped extension, never survives.
+    assert.equal(cfg.campaignAnswers('visa',{...extra,extensionEnd:'1 June 2027'}).extensionEnd,'');
+    assert.equal(cfg.campaignAnswers('visa',{...extra,extend:'No, fair only'}).exploration,'');
+    assert.equal(cfg.fieldsFor('visa',0,extra).find(f=>f.id==='exploration').required,true);
+  }
+  assert.equal(cfg.resolveContext({tour:'abuja'}).tourCity[3], 'Abuja Heritage & Art Trail');
+  assert.equal(cfg.resolveContext({tour:'zanzibar-city'}).tourCity[3], 'Stone Town Stories & Spice Trail');
+  assert.equal(cfg.resolveContext({tour:'ethiopia'}).unavailable,true);
+  assert.equal(cfg.fieldsFor('visa',1,{visaScope:'Visa assistance only'}).some(f=>f.id==='budget'),false);
+  assert.equal(cfg.fieldsFor('visa',1,{visaScope:'Add a complete trip package'}).some(f=>f.id==='budget'),true);
+  assert.equal(cfg.fieldsFor('visa',1,{visaScope:'Select specific travel services'}).find(f=>f.id==='support').type,'checkboxes');
+  assert.equal(cfg.fieldsFor('tour',1,{}).some(f=>f.id==='budget'),false);
+  assert.equal(cfg.campaignAnswers('visa',{}).visaScope,'Visa assistance only');
+  assert.equal(cfg.isBudgetExempt('visa',{visaScope:'Add a complete trip package'}),false);
+  assert.deepEqual(Array.from(run.load('data/gpt_enquiryOptions.ts').APPLY_STAY_PREFERENCE.options).slice(0,3),['An Airbnb or holiday rental','A 4-star hotel','A 5-star hotel']);
+});

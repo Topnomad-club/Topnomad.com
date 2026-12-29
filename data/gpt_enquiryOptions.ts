@@ -3,12 +3,12 @@ export const APPLY_STAY_PREFERENCE = {
   label: "When you’re away, where do you usually call home?",
   hint: "Choose the option closest to where you typically stay.",
   options: [
-    "With friends or relatives",
     "An Airbnb or holiday rental",
-    "A 3-star hotel",
     "A 4-star hotel",
+    "A 5-star hotel",
     "A villa, private resort or presidential suite",
     "Hybrid (a mix of accommodation types)",
+    "With friends or relatives",
   ],
 } as const;
 

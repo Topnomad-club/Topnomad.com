@@ -6,7 +6,7 @@ import TransitionLink from "./gpt_TransitionLink";
 const THERE_BAND = JOURNEY_BANDS.find((band) => band.id === "there")!;
 
 /**
- * Pure markup for Section 04, "Curated African Tours".
+ * Pure markup for Section 04, "African & Asian Tours".
  * The THERE frame from Section 03 is transform-moved into card zero
  * by gpt_JourneyToursExperience, then crossfaded to this card's
  * identical image only after both measured frames align. Mobile and
@@ -19,12 +19,12 @@ const CuratedToursSection = forwardRef<HTMLElement>(function CuratedToursSection
       <div className="gpt-tours-copy">
         <h2 id="gpt-tours-title">
           <span className="gpt-rise">
-            <span className="gpt-rise-i">Curated African Tours</span>
+            <span className="gpt-rise-i">African & Asian Tours</span>
           </span>
         </h2>
         <div className="gpt-tours-actions">
-          <TransitionLink id="gpt_plan_tours_cta" href="/plan?type=tour" className="gpt-tours-cta">
-            <span>Explore African Tours</span>
+          <TransitionLink id="gpt_plan_tours_cta" href="/tours" className="gpt-tours-cta">
+            <span>Explore African & Asian Tours</span>
           </TransitionLink>
           <TransitionLink id="gpt_plan_custom_cta" href="/plan?type=trip&region=africa" className="gpt-tours-cta-secondary">
             <span>Create a Custom Tour</span>
