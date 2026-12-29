@@ -78,7 +78,7 @@ test("Trips shows departures before a dedicated China service feature", () => {
 test("China keeps recurring services separate from the Canton Fair campaign", () => {
   const html = renderToStaticMarkup(React.createElement(ChinaCampaignPage, { image: "/images/gpt_spotlight_china_campaign_1536.webp" }));
   assert.match(html, /Travel/);
-  for (const price of ['₦3,900,000', '₦780,000', '₦2,600,000']) {
+  for (const price of ['₦2,250,000', '₦450,000', '₦1,500,000']) {
     assert.ok(html.includes(price));
   }
   const requests = [...html.matchAll(/id="gpt-china-service-\d+" href="([^"]+)"/g)];
