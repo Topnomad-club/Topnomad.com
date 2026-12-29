@@ -229,7 +229,7 @@ async function buildDesktop(
       transformOrigin: "center center",
     });
   });
-  gsap.set([introHeading, introLede], { yPercent: 110 });
+  // The heading is readable on arrival, so the stage never opens blank.
   gsap.set(promiseLine, { yPercent: 110 });
   gsap.set(connectorArrowLines, {
     strokeDasharray: 112,
@@ -340,13 +340,6 @@ async function buildDesktop(
   // Section 03 keeps the same physical scroll duration it had in the
   // original 740svh track. Its normalized range is compressed because
   // Section 04 now receives a full template-style arc and expansion phase.
-  tl.to([introHeading, introLede], {
-    yPercent: 0,
-    duration: 0.067,
-    stagger: 0.009,
-    ease: "power4.out",
-  }, 0.037);
-
   // Connected statement.
   labelI.forEach((el, i) => {
     const start = 0.096 + i * 0.034;
