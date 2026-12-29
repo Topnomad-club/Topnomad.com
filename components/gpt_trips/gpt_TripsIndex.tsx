@@ -294,7 +294,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <h3>{trip.title}</h3><p className={styles.cardDate}>{trip.dateLabel}</p><p className={styles.cardPromise}>{campaignDuration(trip)}</p>
             <div className={styles.packageOffer}>
               {tripPackageInclusions(trip) && <p className={styles.packageInclusions}>{tripPackageInclusions(trip)}</p>}
-              <p className={styles.packagePriceLead}>{trip.kind === "visa" ? "Visa support from" : trip.priceFrom ? "From" : trip.inclusionsConfirmed ? "All for" : "Your retreat"}</p>
+              <p className={styles.packagePriceLead}>{trip.kind === "visa" ? trip.priceFrom ? "Visa support from" : "Visa support" : trip.priceFrom ? "From" : trip.inclusionsConfirmed ? "All for" : "Your retreat"}</p>
               <p className={styles.cardPrice}><strong><Money amount={trip.price} base={trip.baseCurrency ?? "NGN"} /></strong><span>{trip.kind === "visa" ? "visa assistance" : trip.priceBasis ?? "per person"}</span></p>
             </div>
             {actionLinks(trip.slug, "catalogue")}
@@ -310,7 +310,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           const uncovered = filters.countries.filter((country) => !results.some((trip) => trip.countries?.includes(country)));
           return uncovered.length > 0 && <p className={styles.uncovered}>No promo trip to {uncovered.join(", ")} yet. <a href={`${applyUrl(`A trip to ${uncovered.join(", ")}`)}${uncovered.slice(0, 3).map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip to {uncovered.slice(0, 3).join(", ")}</a></p>;
         })()}
-        <p className={styles.collectionNote}>Prices are per person for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
+        <p className={styles.collectionNote}>Trip prices are per person sharing a room for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
       </section>
       <section className={styles.chinaFeature} id="gpt-china-catalogue" aria-labelledby="gpt-china-feature-heading">
         <div className={styles.chinaStage}>
@@ -318,10 +318,10 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <Image src={CHINA_CAMPAIGN.coverImage} alt={CHINA_CAMPAIGN.coverAlt} style={{ objectPosition: CHINA_CAMPAIGN.coverPosition }} fill sizes="(max-width: 760px) 100vw, 54vw" quality={82} data-campaign-photo-settle />
           </div>
           <div className={styles.chinaFeatureCopy}>
-            <p className={styles.chinaPurposes}>Business · Leisure · Education</p>
+            <p className={styles.chinaPurposes}>Business · Leisure</p>
             <h2 id="gpt-china-feature-heading">China travel services</h2>
             <p className={styles.chinaStatement}>{CHINA_CAMPAIGN.statement}</p>
-            <p>Find support for sourcing trips, first or repeat visits, group travel and scholarship applications.</p>
+            <p>Find support for sourcing trips, first or repeat visits and group travel.</p>
             <div className={styles.actions}>
               <TransitionLink id="gpt-trips-china-campaign" href={CHINA_CAMPAIGN.detailsHref} className={styles.primary}>Explore China services <Arrow /></TransitionLink>
             </div>

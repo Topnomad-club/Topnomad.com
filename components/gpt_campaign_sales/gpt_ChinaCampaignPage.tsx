@@ -12,11 +12,10 @@ import styles from "./gpt_ChinaCampaignPage.module.css";
 
 const purposes = [
   { title: "Travel", offers: [0, 1, 2], surface: campaign.savanna },
-  { title: "Education", offers: [3], surface: styles.sand },
 ] as const;
 
 const reasons = [
-  ["Trusted expertise", "Support for travel, business and study in China."],
+  ["Trusted expertise", "Support for travel and business in China."],
   ["Personalised guidance", "A dedicated team from application to departure."],
   ["Efficient process", "Clear steps from enquiry to departure."],
   ["Value for money", "Transparent inclusions so you know what the fee covers."],
@@ -43,7 +42,7 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
           <div className={styles.heroCopy}>
             <h1 id="gpt-china-title">China.</h1>
             <p className={styles.promise}>Your next move starts here.</p>
-            <p className={styles.introduction}>Meet new suppliers. Discover new markets. Explore extraordinary cities. Pursue your education. Whatever takes you to China, we help you navigate the journey.</p>
+            <p className={styles.introduction}>Meet new suppliers. Discover new markets. Explore extraordinary cities. Whatever takes you to China, we help you navigate the journey.</p>
             <div className={styles.heroActions}>
               <a className={campaign.bookingButton} href="#gpt-china-services">Explore services <span className={styles.down}><CampaignGlyph name="arrow" /></span></a>
             </div>

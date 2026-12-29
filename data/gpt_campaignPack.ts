@@ -26,7 +26,7 @@ const qatarCover = cover("seoul-qatar-retreat", "Doha skyline across the Gulf. D
 const additions: Campaign[] = [
   {
     ...common, slug: "valentines-dubai-qatar", title: "Valentine’s in Dubai & Qatar", titleLines: ["Dubai & Qatar", "for Valentine’s"],
-    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 6_110_000, priceBasis: "per person", region: "Asia",
+    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 6_600_000, priceBasis: "per person sharing", region: "Asia",
     countries: ["United Arab Emirates", "Qatar"], promise: "Two cities. One love story.",
     introduction: "Seven days across Dubai and Qatar, with your travel essentials arranged for two.",
     journeyIntroduction: "Two cities, one Valentine journey. The team confirms the nights in each destination.",
@@ -36,7 +36,7 @@ const additions: Campaign[] = [
   },
   {
     ...common, slug: "valentines-singapore", title: "Valentine’s in Singapore", titleLines: ["Singapore,", "for two"],
-    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 3_999_000, priceBasis: "per person", region: "Asia",
+    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 3_999_000, priceBasis: "per person sharing", region: "Asia",
     countries: ["Singapore"], promise: "Meet me by the bay.", introduction: "A seven-day Singapore Valentine journey, with the travel essentials and tours arranged.",
     journeyIntroduction: "Seven days in Singapore. Confirm your exact travel dates and itinerary with our team.",
     journey: [stop("singapore", "Singapore", "Singapore", "A Valentine journey in Singapore, with a minimum 4-star hotel and tours included.", singaporeCover, 7)],
@@ -55,6 +55,7 @@ const additions: Campaign[] = [
       { id: "phase-2", kind: "summary", title: "Phase 2", days: null, description: "23 to 27 April 2027. Home, gifts and building.", surface: "terracotta" },
       { id: "phase-3", kind: "summary", title: "Phase 3", days: null, description: "1 to 5 May 2027. Fashion, textiles and food.", surface: "gold" },
     ],
+    cardText: { heading: "The three fair phases", label: "Fair phase", place: "Guangzhou, China", note: "Fair phase. Visa support available." },
     offers: [
       { title: "Normal visa support", price: 300_000, description: "Approximately six weeks. Embassy fees are extra." },
       { title: "Express visa support", price: 600_000, description: "Approximately three weeks. Embassy fees are extra." },
@@ -65,27 +66,44 @@ const additions: Campaign[] = [
     addOns: ["Flights, hotel accommodation, airport pickup and a guide can be arranged separately."],
   },
   {
+    // Visa support only: never imply a guaranteed scholarship, school place, visa or partner campus.
+    ...common, slug: "china-scholarship", kind: "visa", title: "China scholarship visa support", titleLines: ["China scholarship", "visa support"],
+    dateLabel: "Undergraduate or postgraduate", dateNote: "Timelines, inclusions and payment terms are confirmed with our team.",
+    days: null, durationLabel: "Student visa support", price: 4_420_000, region: "Asia", countries: ["China"],
+    promise: "Your next campus could be in China.", introduction: "Visa application support for undergraduate or postgraduate students heading to China on a scholarship.",
+    hero: { src: "/images/gpt_spotlight_china_campaign_1536.webp", alt: "University campus beside a pond in China. Illustrative destination photograph; not a partner campus.", width: 1536, height: 1024, illustrative: false },
+    journeyIntroduction: "Tell us which level you are applying for and we will take the visa application from there.",
+    journey: [
+      { id: "undergraduate", kind: "summary", title: "Undergraduate", days: null, description: "Visa application support for undergraduate study in China.", surface: "savanna" },
+      { id: "postgraduate", kind: "summary", title: "Postgraduate", days: null, description: "Visa application support for postgraduate study in China.", surface: "terracotta" },
+    ],
+    cardText: { heading: "Two levels of study", label: "Student visa", place: "China", note: "Student visa support available." },
+    services: [{ id: "visas", label: "Visa assistance" }], inclusionsConfirmed: true,
+    handledLead: "Student visa support, coordinated.", handledDescription: "The fee covers visa application support for scholarship students. Confirm exactly what is included and the timeline with our team before paying.",
+    disclaimer: "No scholarship, school place or visa is guaranteed.",
+  },
+  {
     ...common, slug: "wyd-seoul-2027", title: "World Youth Day, Seoul", titleLines: ["World Youth Day", "Seoul"],
-    dateLabel: "1 to 9 August 2027 · Group trip", departureMonths: [8], days: 9, price: 3500, baseCurrency: "USD", region: "Asia", countries: ["South Korea"],
+    dateLabel: "1 to 9 August 2027 · Group trip", departureMonths: [8], days: 9, price: 5_250_000, priceBasis: "per person sharing", region: "Asia", countries: ["South Korea"],
     promise: "You pray. We’ll handle the visa.", introduction: "A Seoul group journey for World Youth Day, with flights, visa support, WYD registration and a 4-star hotel.",
     hero: seoulCover, flyer: flyer("wyd-seoul-2027", true),
     journeyIntroduction: "Travel to Seoul from 1 to 9 August 2027. Confirm your full programme with our team.",
     journey: [stop("seoul", "Seoul", "South Korea", "A group journey with WYD registration and a 4-star hotel. Exact activities are confirmed with the team.", seoulCover, 9)],
     services: [{ id: "flights", label: "Flights" }, { id: "visas", label: "Visa support" }, { id: "hotels", label: "4-star hotel" }, { id: "registration", label: "WYD registration" }], inclusionsConfirmed: true,
     handledLead: "The essentials for your Seoul journey.", handledDescription: "The advertised package includes flights, visa support, WYD registration and a 4-star hotel. Ask for the full programme and booking terms before proceeding.",
-    instalmentsAvailable: true, paymentNote: "US$3,500 per person, payable in instalments.",
+    instalmentsAvailable: true, paymentNote: "Payable in instalments.",
     disclaimer: "This is an independent Top Nomads offer, not an official World Youth Day package. Top Nomads is independent of the WYD organisers.",
   },
   ...[
-    { slug: "seoul-qatar-retreat", title: "Seoul, then Qatar", lines: ["Seoul,", "then Qatar"], price: 4500, countries: ["South Korea", "Qatar"], image: qatarCover, promise: "Pray in Seoul. Breathe in Doha." },
+    { slug: "seoul-qatar-retreat", title: "Seoul, then Qatar", lines: ["Seoul,", "then Qatar"], price: 6_750_000, countries: ["South Korea", "Qatar"], image: qatarCover, promise: "Pray in Seoul. Breathe in Doha." },
   ].map(item => ({
-    ...common, slug: item.slug, title: item.title, titleLines: item.lines, dateLabel: "August 2027, after World Youth Day", departureMonths: [8],
-    days: null, durationLabel: "Retreat duration to be confirmed", price: item.price, baseCurrency: "USD" as const, region: "Asia" as const, countries: item.countries,
-    promise: item.promise, introduction: "Prayer, culture and rest at your own pace, after World Youth Day in Seoul.",
+    ...common, slug: item.slug, title: item.title, titleLines: item.lines, dateLabel: "1 to 12 August 2027", departureMonths: [8],
+    days: 12, price: item.price, priceBasis: "per person sharing" as const, region: "Asia" as const, countries: item.countries,
+    promise: item.promise, introduction: "Nine days in Seoul around World Youth Day, then three days of rest in Qatar.",
     hero: item.image, flyer: flyer(item.slug, true), services: [], inclusionsConfirmed: false,
-    journeyIntroduction: "The route follows World Youth Day. Exact travel dates, duration and detailed arrangements are confirmed with the team.",
-    journey: item.countries.map((country, index) => stop(index === 0 ? "seoul" : country.toLowerCase(), index === 0 ? "Seoul" : country, country, "Stay length and activities are confirmed with the team before booking.", index === 0 ? seoulCover : item.image)),
-    handledLead: "A retreat at your own pace.", handledDescription: "Tell us how you want to spend your time in prayer, culture and rest. The team confirms the exact dates, duration, inclusions and payment terms before booking.",
+    journeyIntroduction: "Seoul from 1 to 9 August, then Qatar from 10 to 12 August. The team confirms the detailed arrangements.",
+    journey: item.countries.map((country, index) => stop(index === 0 ? "seoul" : country.toLowerCase(), index === 0 ? "Seoul" : country, country, `${index === 0 ? "1 to 9" : "10 to 12"} August 2027. Activities are confirmed with the team before booking.`, index === 0 ? seoulCover : item.image, index === 0 ? 9 : 3)),
+    handledLead: "A retreat at your own pace.", handledDescription: "Tell us how you want to spend your time in prayer, culture and rest. The team confirms the inclusions and payment terms before booking.",
     disclaimer: "Top Nomads is independent of the World Youth Day organisers. This is not an official WYD package.",
   })),
 ];
@@ -104,7 +122,7 @@ export function buildCampaignPack(existing: readonly Campaign[]): Campaign[] {
     }
     const mexico = item.slug === "cancun-cabo-san-lucas";
     const slug = mexico ? "cancun-cabo" : item.slug;
-    return { ...item, slug, flyer: flyer(slug), priceBasis: "per person" as const, instalmentsAvailable: true,
+    return { ...item, slug, flyer: flyer(slug), priceBasis: "per person sharing" as const, instalmentsAvailable: true,
       balanceDate: undefined,
       paymentNote: "Pay in full or in two instalments. The first instalment secures your place.",
       services: item.services.map(service => service.id === "hotels" ? { ...service, label: "Minimum 4-star hotel" } : service),

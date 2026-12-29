@@ -35,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: CampaignRoutePr
   }
   if (slug === "china" && view === "trip") {
     return pageMetadata("/campaigns/china", "China Travel Services | Top Nomads",
-      "Get China visa support for first and repeat visits, group trips and scholarship applications. Compare the service options and prices.",
+      "Get China visa support for first and repeat visits and group trips. Compare the service options and prices.",
       { src: CHINA_CAMPAIGN.coverImage, alt: CHINA_CAMPAIGN.coverAlt, width: 1536, height: 1024 });
   }
   if (slug === "gpt_trips" && view === "index") {

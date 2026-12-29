@@ -23,7 +23,7 @@ import { Money } from "@/components/gpt_currency/gpt_Currency";
 function BookingLink({ campaign, source }: { campaign: Campaign; source: "offer" | "closing" }) {
   return (
     <a id={`gpt-sales-request-${source}-${campaign.slug}`} className={styles.bookingButton} href={applyUrl(campaignInterest(campaign), campaign)}>
-      <span>{campaign.archived ? "Ask about new departures" : "Discuss the trip"}</span>
+      <span>{campaign.archived ? "Ask about new departures" : campaign.kind === "visa" ? "Discuss your visa" : "Discuss the trip"}</span>
     </a>
   );
 }
@@ -141,7 +141,7 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
 
         <section className={styles.journey} aria-labelledby="gpt-journey-heading" data-campaign-deck data-single-card={campaign.journey.length === 1 ? "true" : undefined}>
           <div className={styles.chapterHeading} data-campaign-deck-heading>
-            <h2 id="gpt-journey-heading" data-campaign-display>{campaign.kind === "visa" ? "The three fair phases" : campaign.days ? `The ${campaign.days}-day journey` : "Your retreat route"}</h2>
+            <h2 id="gpt-journey-heading" data-campaign-display>{campaign.cardText ? campaign.cardText.heading : `The ${campaign.days}-day journey`}</h2>
             <p data-campaign-copy>{campaign.journeyIntroduction}</p>
           </div>
           <div className={styles.deckStage} data-campaign-stage>
@@ -149,15 +149,15 @@ export function CampaignSalesPage({ campaign }: { campaign: Campaign }) {
             <ol className={styles.deckList}>
               {campaign.journey.map((card, index) => (
                 <li key={card.id} className={`${styles.journeyCard} ${styles[card.surface]}`} data-campaign-card>
-                  <div className={styles.cardHeader}><span>({index + 1})</span><span>{card.title} · {campaign.kind === "visa" ? "Fair phase" : destinationDuration(card)}</span></div>
-                  <h3 className={styles.cardTitle}>{card.title}<span>{campaign.kind === "visa" ? "Guangzhou, China" : destinationDuration(card)}</span></h3>
+                  <div className={styles.cardHeader}><span>({index + 1})</span><span>{card.title} · {campaign.cardText ? campaign.cardText.label : destinationDuration(card)}</span></div>
+                  <h3 className={styles.cardTitle}>{card.title}<span>{campaign.cardText ? campaign.cardText.place : destinationDuration(card)}</span></h3>
                   <p className={styles.cardCopy}>{card.description}</p>
                   {card.image ? (
                     <div className={styles.cardMedia}>
                       <Image src={card.image.src} alt={card.image.alt} fill sizes="(max-width: 767px) 42vw, 36vw" quality={82} style={{ objectPosition: card.image.position }} />
                     </div>
                   ) : (
-                    <div className={styles.cardSummary}><span>{campaign.kind === "visa" ? index + 1 : campaign.days ?? ""}</span><p>{campaign.kind === "visa" ? "Fair phase. Visa support available." : "One considered journey."}</p></div>
+                    <div className={styles.cardSummary}><span>{campaign.kind === "visa" ? index + 1 : campaign.days ?? ""}</span><p>{campaign.cardText ? campaign.cardText.note : "One considered journey."}</p></div>
                   )}
                 </li>
               ))}

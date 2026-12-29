@@ -39,7 +39,7 @@ export const CHINA_CAMPAIGN = {
   title: "China",
   titleLines: ["China"],
   statement: "Your next move starts here.",
-  summary: "Explore Top Nomads’ China services for business, leisure and education.",
+  summary: "Explore Top Nomads’ China services for business and leisure.",
   detailsHref: "/campaigns/china",
   ...cover("china_campaign"),
   coverAlt: "University campus beside a pond in China. Illustrative destination photograph; not a partner campus.",
