@@ -17,7 +17,7 @@ import PlanButton from "./gpt_PlanButton";
 import PlanFields from "./gpt_PlanFields";
 import PlanContact from "./gpt_PlanContact";
 import { submitPlan } from "./gpt_submitPlan";
-import { PATHS, campaignAnswers, fieldsFor, isPath, pathLabel, requestText, resolveContext, reviewGroups, textAnswer, validateContact, validateFields, type Answers, type Errors, type Field, type PathId, type PlanRequest, type PublicContext } from "./gpt_planConfig";
+import { PATHS, campaignAnswers, fieldsFor, isBudgetExempt, isPath, pathLabel, requestText, resolveContext, reviewGroups, textAnswer, validateContact, validateFields, type Answers, type Errors, type Field, type PathId, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 import styles from "./gpt_PlanFlow.module.css";
 import { readPlanReturn } from "../gpt_trips/gpt_tripsReturn";
 
@@ -343,7 +343,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                   <div className={styles.reviewHeading}><h2 id={`gpt_plan_review_${group.stage}`}>{group.title}</h2><PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => edit(group.stage)} aria-label={`Edit ${group.title.toLowerCase()}`}>Edit <Arrow /></PlanButton></div>
                   {group.rows.length ? <dl>{group.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl> : <p>No additional details. You can discuss this with the team.</p>}
                 </section>)}</div>
-<div className={styles.nextStep}><h2>What happens next?</h2><p>We check your answers and budget, then invite suitable requests to continue on WhatsApp. Availability, quotes and arrangements are confirmed before booking.</p></div>
+<div className={styles.nextStep}><h2>What happens next?</h2><p>We check your answers{path && !isBudgetExempt(path, answers) && " and budget"}, then invite suitable requests to continue on WhatsApp. Availability, quotes and arrangements are confirmed before booking.</p></div>
                 {deliveryError && <p className={styles.errorSummary} role="alert">{deliveryError} <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a></p>}
                 <div className={styles.sendActions}>
                   <div><h3>Ready when you are.</h3><p id="gpt_plan_submission_note">An enquiry, not a booking. No payment is taken.</p><PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => void copyRequest()}>Copy details</PlanButton></div>

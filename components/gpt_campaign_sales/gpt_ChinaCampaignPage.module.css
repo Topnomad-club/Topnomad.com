@@ -122,7 +122,7 @@
 .serviceDeck {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
-  grid-template-areas: "travel education";
+  grid-template-areas: "travel fair";
   gap: 18px;
 }
 
@@ -133,7 +133,7 @@
 }
 
 .purpose:nth-child(1) { grid-area: travel; }
-.purpose:nth-child(2) { grid-area: education; }
+.purpose:nth-child(2) { grid-area: fair; }
 .sand { background: #e9e3d7; }
 
 .purpose h3 {
@@ -185,7 +185,7 @@
   .heroCopy .introduction { margin-top: 12px; }
   .heroActions { margin-top: 20px; }
   .serviceDeck, .reasons { grid-template-columns: minmax(0, 1fr); }
-  .serviceDeck { grid-template-areas: "travel" "education"; gap: 12px; }
+  .serviceDeck { grid-template-areas: "travel" "fair"; gap: 12px; }
   .purpose { border-radius: 16px; }
   .closing > a { width: 100%; }
 }

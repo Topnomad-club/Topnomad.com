@@ -93,13 +93,13 @@ export const catalogueJsonLd = {
 export const chinaServicesJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  name: "China travel services",
-  serviceType: "Visa services for business, leisure and education",
+  name: "China visa support",
+  serviceType: "Visa services for business and leisure",
   url: `${SITE_URL}/campaigns/china`,
   provider: { "@id": `${SITE_URL}/#organization` },
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: "China travel services",
+    name: "China visa support",
     itemListElement: CHINA_OFFERS.map(offer => ({
       "@type": "Offer",
       price: offer.price,

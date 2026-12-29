@@ -10,16 +10,16 @@ import campaign from "./gpt_CampaignSalesPage.module.css";
 import styles from "./gpt_ChinaCampaignPage.module.css";
 
 const purposes = [
-  { title: "Travel", offers: [0, 1, 2], surface: campaign.savanna },
-  { title: "Education", offers: [3], surface: styles.sand },
+  { title: "Visa support", offers: [0, 1, 2], surface: campaign.savanna },
+  { title: "Canton Fair", offers: [3, 4], surface: styles.sand },
 ] as const;
 
 const reasons = [
-  ["Trusted expertise", "Support for travel, business and study in China."],
-  ["Personalised guidance", "A dedicated team from application to departure."],
-  ["Efficient process", "Clear steps from enquiry to departure."],
+  ["Trusted expertise", "Visa support for business and leisure visits to China."],
+  ["Personalised guidance", "A dedicated team for your application."],
+  ["Efficient process", "Clear steps from enquiry to submission."],
   ["Value for money", "Transparent inclusions so you know what the fee covers."],
-  ["Ongoing support", "Support before, during and after your trip."],
+  ["Ongoing support", "Support throughout your visa application."],
 ] as const;
 
 export default function ChinaCampaignPage({ image }: { image: string }) {
@@ -42,9 +42,9 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
           <div className={styles.heroCopy}>
             <h1 id="gpt-china-title">China.</h1>
             <p className={styles.promise}>Your next move starts here.</p>
-            <p className={styles.introduction}>Meet new suppliers. Discover new markets. Explore extraordinary cities. Pursue your education. Whatever takes you to China, we help you navigate the journey.</p>
+            <p className={styles.introduction}>Meet new suppliers. Discover new markets. Explore extraordinary cities. Whatever takes you to China, we help you with the visa.</p>
             <div className={styles.heroActions}>
-              <a className={campaign.bookingButton} href="#gpt-china-services">Explore services <span className={styles.down}><CampaignGlyph name="arrow" /></span></a>
+              <a className={campaign.bookingButton} href="#gpt-china-services">See visa options <span className={styles.down}><CampaignGlyph name="arrow" /></span></a>
             </div>
           </div>
         </section>
@@ -78,7 +78,7 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
           </div>
           <div className={styles.expedited}>
             <h3>Travelling sooner?</h3>
-            <p>Expedited service support is available at an additional 50%, subject to availability.</p>
+            <p>For the other China visas, expedited support is available at an additional 50%, subject to availability.</p>
           </div>
         </section>
 
@@ -89,10 +89,10 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
 
         <section className={styles.closing} aria-labelledby="gpt-china-closing-heading">
           <div>
-            <h2 id="gpt-china-closing-heading">Let’s plan your China journey.</h2>
+            <h2 id="gpt-china-closing-heading">Let’s start your China visa.</h2>
             <p>Visa application support. Approval and processing timelines rest with the relevant authorities. Confirm service inclusions before payment.</p>
           </div>
-          <TransitionLink className={campaign.bookingButton} id="gpt-china-enquiry" href={chinaEnquiryHref("General enquiry")}>Plan my China journey <CampaignGlyph name="arrow" /></TransitionLink>
+          <TransitionLink className={campaign.bookingButton} id="gpt-china-enquiry" href={chinaEnquiryHref("General enquiry")}>Ask about a China visa <CampaignGlyph name="arrow" /></TransitionLink>
         </section>
       </main>
     </CampaignMotion>

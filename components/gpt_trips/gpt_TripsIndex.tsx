@@ -259,7 +259,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
       </section>
 
       <section className={styles.catalogue} id="gpt-trip-catalogue" aria-labelledby="gpt-trips-catalogue-heading">
-        <div className={styles.catalogueHeading}><h2 id="gpt-trips-catalogue-heading">Find your next journey.</h2><a className={styles.chinaJump} href="#gpt-china-catalogue">China travel services <CampaignGlyph name="arrow-down" size={16} /></a></div>
+        <div className={styles.catalogueHeading}><h2 id="gpt-trips-catalogue-heading">Find your next journey.</h2><a className={styles.chinaJump} href="#gpt-china-catalogue">China visa support <CampaignGlyph name="arrow-down" size={16} /></a></div>
         <div className={styles.toolbar}>
           <form className={styles.search} action="/campaigns" method="get" role="search" onSubmit={(event) => { event.preventDefault(); commit({ ...filters, q: search }); }}>
             <SearchIcon /><label className={styles.srOnly} htmlFor="gpt-trip-search">Search trips by destination or country</label>
@@ -318,12 +318,12 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <Image src={CHINA_CAMPAIGN.coverImage} alt={CHINA_CAMPAIGN.coverAlt} style={{ objectPosition: CHINA_CAMPAIGN.coverPosition }} fill sizes="(max-width: 760px) 100vw, 54vw" quality={82} data-campaign-photo-settle />
           </div>
           <div className={styles.chinaFeatureCopy}>
-            <p className={styles.chinaPurposes}>Business · Leisure · Education</p>
-            <h2 id="gpt-china-feature-heading">China travel services</h2>
+            <p className={styles.chinaPurposes}>Business · Leisure</p>
+            <h2 id="gpt-china-feature-heading">China visa support</h2>
             <p className={styles.chinaStatement}>{CHINA_CAMPAIGN.statement}</p>
-            <p>Find support for sourcing trips, first or repeat visits, group travel and scholarship applications.</p>
+            <p>Visa application support for first visits, regular visitors and groups of five.</p>
             <div className={styles.actions}>
-              <TransitionLink id="gpt-trips-china-campaign" href={CHINA_CAMPAIGN.detailsHref} className={styles.primary}>Explore China services <Arrow /></TransitionLink>
+              <TransitionLink id="gpt-trips-china-campaign" href={CHINA_CAMPAIGN.detailsHref} className={styles.primary}>See China visa options <Arrow /></TransitionLink>
             </div>
           </div>
         </div>

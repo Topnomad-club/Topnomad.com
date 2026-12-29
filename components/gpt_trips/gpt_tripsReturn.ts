@@ -47,7 +47,6 @@ export function readCampaignReturn(campaignPath: string) {
 export function clearTripsReturn() { memory.delete(CATALOGUE_KEY); try { window.sessionStorage.removeItem(CATALOGUE_KEY); } catch { /* Optional. */ } }
 export function clearGalleryReturn() { memory.delete(GALLERY_KEY); try { window.sessionStorage.removeItem(GALLERY_KEY); } catch { /* Optional. */ } }
 export function tripsDestination(href: string) {
-  if (href === "/campaigns/singapore-thailand-december-2026") return "/campaigns/thailand-malaysia-singapore";
-  if (href === "/campaigns/singapore-thailand-december-2026/gallery") return "/campaigns/thailand-malaysia-singapore/gallery";
+  if (/^\/campaigns\/singapore-thailand-december-2026(?:\/gallery)?$/.test(href)) return "/campaigns";
   return href === "/campaigns" ? readTripsReturn()?.href ?? href : href;
 }
