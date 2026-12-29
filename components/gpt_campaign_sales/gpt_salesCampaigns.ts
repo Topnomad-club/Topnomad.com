@@ -230,7 +230,7 @@ const originalFeaturedCampaigns: readonly Campaign[] = featuredWeekOffers.map(({
     dateLabel: "April 2027",
     dateNote: "Exact travel dates and availability confirmed on request.",
     days: 7,
-    price: 3_300_000,
+    price: 3_000_000,
     priceBasis: "per person sharing",
     instalmentsAvailable: true,
     departureMonths: [4],

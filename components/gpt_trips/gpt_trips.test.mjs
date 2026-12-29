@@ -340,7 +340,7 @@ test("developer pack publishes twelve unique QR routes and keeps the old Mexico 
 test("developer pack has naira prices, starting prices and specific payment terms", () => {
   for (const slug of ['morocco', 'egypt', 'zanzibar']) {
     const offer = sales.getCampaign(slug);
-    assert.equal(offer.price, 3300000); assert.equal(offer.priceFrom, true);
+    assert.equal(offer.price, 3000000); assert.equal(offer.priceFrom, true);
     assert.match(offer.paymentNote, /two instalments/); assert.doesNotMatch(offer.paymentNote, /deadline|2027/);
   }
   assert.equal(sales.getCampaign('valentines-dubai-qatar').price, 6600000);
