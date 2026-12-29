@@ -280,7 +280,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
           if (result.delivered) memoryDrafts.delete(key);
           setReceipt(result.reference);
           setQualified(result.qualified); setDelivered(result.delivered); setWhatsapp(result.whatsappUrl ?? "");
-          track("lead_submit", { form: "plan_your_trip", routing: result.qualified ? "qualified" : "declined", budget_tier: textAnswer(answers, "budget"), request_type: path });
+          if (result.delivered) track("lead_submit", { form: "plan_your_trip", routing: result.qualified ? "qualified" : "declined", budget_tier: textAnswer(answers, "budget"), request_type: path });
           requestAnimationFrame(() => heading.current?.focus());
         } else {
           capturePosthog("plan_submit_failed", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, reason: "rejected", duration_ms: performance.now() - startedAt });
