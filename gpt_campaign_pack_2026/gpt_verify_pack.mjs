@@ -31,7 +31,7 @@ for (const [oldPath, target] of [['/campaigns/cancun-cabo-san-lucas', '/campaign
 }
 const china = (await (await fetch(base + '/campaigns/china')).text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
 assert.doesNotMatch(china, /Canton Fair|520,000|520000/);
-for (const price of ['3,900,000', '780,000', '2,600,000', '4,420,000']) assert.ok(china.includes(price));
+for (const price of ['2,250,000', '450,000', '1,500,000', '4,420,000']) assert.ok(china.includes(price));
 const qr = JSON.parse(readFileSync(new URL('gpt_QR_AUDIT.json', import.meta.url)));
 assert.ok(qr.length === 13 && qr.every(item => item.decoded === item.expected));
 writeFileSync(new URL('gpt_HTTP_REPORT.json', import.meta.url), JSON.stringify({ campaigns: report, count: 13, aliases: 'passed', chinaRecurringServices: 'four offers, no Canton or 520k', suppliedQrs: '13 decoded matches' }, null, 2));
