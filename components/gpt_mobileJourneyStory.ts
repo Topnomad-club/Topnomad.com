@@ -108,7 +108,8 @@ export function buildMobileJourneyStory(root: HTMLElement) {
     labels.forEach((label, i) => gsap.set(label, { ...placements[i], autoAlpha: 0, color: "#0B0B0B", transformOrigin: "center center" }));
     gsap.set(copies, { autoAlpha: 0, y: 14 });
     gsap.set(arrows, { autoAlpha: 0, y: -8 });
-    gsap.set(intro, { autoAlpha: 0, y: 16 });
+    // The heading is readable on arrival, so the stage never opens blank.
+    gsap.set(intro, { autoAlpha: 1, y: 0 });
     gsap.set(promise, { autoAlpha: 0, yPercent: 100 });
     gsap.set(tours, { autoAlpha: 0 });
     gsap.set(toursCopy, { autoAlpha: 0, y: 18 });
@@ -121,7 +122,6 @@ export function buildMobileJourneyStory(root: HTMLElement) {
       setPlaneScaleX(scaleX);
       setPlaneScaleY(scaleY);
     } });
-    timeline.to(intro, { autoAlpha: 1, y: 0, duration: 0.035 }, 0);
     labels.forEach((label, i) => {
       timeline.to(label, { autoAlpha: 1, duration: 0.025 }, 0.025 + i * 0.035);
       if (i < 2) timeline.to(arrows[i], { autoAlpha: 1, y: 0, duration: 0.02 }, 0.045 + i * 0.035);
