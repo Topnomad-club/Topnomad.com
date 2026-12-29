@@ -263,7 +263,7 @@ export default function CampaignSpotlightsSection() {
                 aria-labelledby={"gpt-campaign-heading-" + entry.slug}>
                 <a className={styles.mainMedia} data-media-frame id={"gpt-campaign-frame-" + entry.slug}
                   href={entry.detailsHref ?? "/campaigns/" + entry.slug}
-                  aria-label={entry.slug === "china" ? "View China services" : "View " + entry.title + " trip"}
+                  aria-label={entry.slug === "china" ? "View China visas" : "View " + entry.title + " trip"}
                   draggable={false} onClick={(event) => follow(event, entry.detailsHref ?? "/campaigns/" + entry.slug, entry.slug)}>
                   <div className={styles.photoClip} style={{ clipPath: "url(#gpt-campaign-window-edge)" }}>
                   <div className={styles.curveReveal} data-cover-clip>
@@ -296,7 +296,7 @@ export default function CampaignSpotlightsSection() {
                     <div className={styles.actions} data-copy-rise>
                       {entry.detailsHref && <a id={"gpt-view-trip-" + entry.slug} className={styles.primaryAction}
                         href={entry.detailsHref} onClick={(event) => follow(event, entry.detailsHref!, entry.slug)}>
-                        {entry.slug === "china" ? "View China services" : "View trip"} <CampaignGlyph name="arrow" />
+                        {entry.slug === "china" ? "View China visas" : "View trip"} <CampaignGlyph name="arrow" />
                       </a>}
                     </div>
                   </div>

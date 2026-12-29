@@ -32,7 +32,9 @@ export type Campaign = {
   disclaimer?: string;
   addOns?: string[];
   offers?: { title: string; price: number; description: string }[];
-  priceBasis?: "per person";
+  priceBasis?: "per person sharing";
+  /** Per person in a room of their own, in the same currency as price. */
+  singleRoomPrice?: number;
   instalmentsAvailable?: boolean;
   depositPercent?: number;
   balanceDate?: string;
@@ -120,7 +122,7 @@ const singaporeThailand: Campaign = {
   ],
 };
 
-// Inclusions, deadline and refund rule from the founder's Sales Pipeline sheet, Offers tab (read 30 Nov 2026).
+// Inclusions and refund rule from the founder's Sales Pipeline sheet, Offers tab (read 30 Nov 2026).
 // Owner confirmed transfers are included in all current packages on 22 December 2026.
 const promoServices: Campaign["services"] = [
   { id: "flights", label: "Flights" }, { id: "visas", label: "Visas" },
@@ -128,10 +130,11 @@ const promoServices: Campaign["services"] = [
   { id: "transfers", label: "Transfers" },
 ];
 const coordination = {
-  price: 6_500_000,
+  price: 5_500_000,
+  singleRoomPrice: 6_500_000,
+  priceBasis: "per person sharing" as const,
   whatsappNumber: "2349124868201",
   inclusionsConfirmed: true,
-  balanceDate: "2026-12-31",
   refundNote: "If a visa is refused, everything is refunded except the visa fee and the processing fee.",
   dateNote: "Exact dates and availability confirmed on request.",
   services: promoServices,
@@ -147,41 +150,6 @@ const summary = (days: number, description: string): CampaignJourneyCard => ({ i
 // Month labels are founder-supplied windows, not dated departures or availability claims.
 // These stable, year-free URLs do not relabel the historical December campaign.
 const multiDestinationCampaigns: readonly Campaign[] = [
-  {
-    ...coordination,
-    slug: "thailand-malaysia-singapore", title: "Thailand, Malaysia & Singapore",
-    titleLines: ["Thailand, Malaysia", "& Singapore"], dateLabel: "February 2027 · Group trip", departureMonths: [2],
-    countries: ["Thailand", "Malaysia", "Singapore"], region: "Asia", days: 11,
-    promise: "11 days. Three destinations.",
-    introduction: "Five days in Thailand, one in Malaysia and five in Singapore. One considered journey.",
-    hero: { src: "/images/gpt_campaign_singapore_hero.webp", alt: "Singapore's Marina Bay waterfront at sunset.", width: 1672, height: 941 },
-    journeyIntroduction: "Thailand for five days, Malaysia for one, Singapore for five.",
-    handledLead: "Three destinations. One plan brought together.",
-    journey: [
-      destination("thailand", "Thailand", 5, "savanna", "/images/gpt_campaign_thailand_journey.jpg", "Limestone cliffs and turquoise water off the Thai coast. Destination imagery, not a confirmed itinerary stop."),
-      destination("malaysia", "Malaysia", 1, "terracotta", "/images/gpt_package_01_malaysia_support.webp", "AI-generated destination illustration of Kuala Lumpur, Malaysia. Not trip documentation."),
-      destination("singapore", "Singapore", 5, "savanna", "/images/gpt_campaign_singapore_journey.jpg", "Singapore waterfront at dusk. Destination imagery."),
-      summary(11, "Thailand 5 days. Malaysia 1 day. Singapore 5 days."),
-    ],
-  },
-  {
-    ...coordination,
-    slug: "thailand-cambodia-vietnam", title: "Thailand, Cambodia & Vietnam",
-    titleLines: ["Thailand, Cambodia", "& Vietnam"], dateLabel: "February / March 2027 · Group trip", departureMonths: [2, 3],
-    countries: ["Thailand", "Cambodia", "Vietnam"], region: "Asia", days: 11,
-    promise: "11 days. Three destinations.",
-    introduction: "Four days in Thailand, three in Cambodia and four in Vietnam. Travel at a different rhythm.",
-    dateNote: "February / March 2027 is a proposed travel window. Exact departures and availability confirmed on request.",
-    hero: { src: "/images/gpt_package_02_vietnam_cover.webp", alt: "AI-generated destination illustration of limestone islands and boats in Vietnam. Not a photograph of a Top Nomads trip.", width: 1672, height: 941, illustrative: true },
-    journeyIntroduction: "Thailand for four days, Cambodia for three, Vietnam for four.",
-    handledLead: "Three destinations. One plan brought together.",
-    journey: [
-      destination("thailand", "Thailand", 4, "savanna", "/images/gpt_campaign_thailand_journey.jpg", "Thailand's limestone coast. Destination imagery, not a confirmed itinerary stop."),
-      destination("cambodia", "Cambodia", 3, "terracotta", "/images/gpt_package_02_cambodia_support.webp", "AI-generated destination illustration of Angkor Wat, Cambodia. Not trip documentation or a confirmed itinerary stop."),
-      destination("vietnam", "Vietnam", 4, "savanna", "/images/gpt_package_02_vietnam_cover.webp", "AI-generated destination illustration of a Vietnamese limestone bay. Not trip documentation."),
-      summary(11, "Thailand 4 days. Cambodia 3 days. Vietnam 4 days."),
-    ],
-  },
   {
     ...coordination,
     slug: "cancun-cabo-san-lucas", title: "Cancún & Cabo San Lucas",
@@ -227,8 +195,9 @@ const originalFeaturedCampaigns: readonly Campaign[] = featuredWeekOffers.map(({
     dateLabel: "April 2027",
     dateNote: "Exact travel dates and availability confirmed on request.",
     days: 7,
-    price: 3_000_000,
-    priceBasis: "per person",
+    price: 3_300_000,
+    singleRoomPrice: 3_900_000,
+    priceBasis: "per person sharing",
     instalmentsAvailable: true,
     departureMonths: [4],
     countries: [country],

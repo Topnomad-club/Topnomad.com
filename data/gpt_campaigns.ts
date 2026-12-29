@@ -39,7 +39,7 @@ export const CHINA_CAMPAIGN = {
   title: "China",
   titleLines: ["China"],
   statement: "Your next move starts here.",
-  summary: "Explore Top Nomads’ China services for business, leisure and education.",
+  summary: "China visa support for business and leisure visits.",
   detailsHref: "/campaigns/china",
   ...cover("china_campaign"),
   coverAlt: "Illustrative portrait of a traveller in a Chinese temple courtyard.",
@@ -62,13 +62,7 @@ export const CHINA_CAMPAIGN = {
 } satisfies Campaign;
 
 export const CAMPAIGNS: readonly Campaign[] = [
-  ...TRIP_GALLERIES.map((trip) => trip.slug === "thailand-malaysia-singapore" ? {
-    ...trip,
-    titleLines: ["Thailand, Malaysia", "& Singapore"],
-    ...cover("singapore"),
-    coverAlt: "Singapore's Marina Bay waterfront and lotus-shaped museum in the evening light.",
-    coverPosition: "62% 54%",
-  } : trip),
+  ...TRIP_GALLERIES,
   CHINA_CAMPAIGN,
 ];
 

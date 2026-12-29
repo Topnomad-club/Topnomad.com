@@ -55,6 +55,7 @@ function CampaignOffer({ campaign }: { campaign: Campaign }) {
       </div>
       <div className={styles.offerPrice}>
         <p className={styles.price}>{campaign.priceFrom && <span>From</span>}<strong><Money amount={campaign.price} base={campaign.baseCurrency ?? "NGN"} /></strong><span>{campaign.kind === "visa" ? "visa assistance" : campaign.priceBasis ?? "per person"}</span></p>
+        {campaign.singleRoomPrice && <p className={styles.singleRoom}>Single room: <Money amount={campaign.singleRoomPrice} base={campaign.baseCurrency ?? "NGN"} /> per person</p>}
         <div className={styles.paymentTerms}>
           <PaymentTerms campaign={campaign} />
         </div>

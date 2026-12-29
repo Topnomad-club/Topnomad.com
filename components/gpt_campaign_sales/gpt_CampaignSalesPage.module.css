@@ -141,6 +141,7 @@
 .offerDestination p > span { white-space: nowrap; font-style: normal; }
 .offerDestinationDescription { display: none; }
 
+.singleRoom { margin-top: 4px; font-weight: 600; }
 .price { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; }
 .price strong {
   font-family: var(--campaign-serif);

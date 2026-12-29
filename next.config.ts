@@ -56,7 +56,12 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return [{ source: "/apply", destination: "/plan", permanent: false }, { source: "/trips", destination: "/campaigns", permanent: true }];
+    return [
+      { source: "/apply", destination: "/plan", permanent: false }, { source: "/trips", destination: "/campaigns", permanent: true },
+      // Withdrawn campaigns: printed QR codes and shared links must still land somewhere useful.
+      { source: "/campaigns/:slug(thailand-malaysia-singapore|thailand-cambodia-vietnam|seoul-thailand-retreat|seoul-thailand-qatar-retreat)/:rest*", destination: "/campaigns", permanent: false },
+      { source: "/campaigns/canton-fair-2027/:rest*", destination: "/campaigns/china", permanent: false },
+    ];
   },
   images: {
     formats: ["image/avif", "image/webp"],
