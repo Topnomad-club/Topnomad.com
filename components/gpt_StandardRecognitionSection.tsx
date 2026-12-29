@@ -5,9 +5,9 @@ import { createStandardMotion } from "./gpt_standardMotion";
 import styles from "./gpt_StandardRecognition.module.css";
 
 const promises = [
-  { title: "Vetted & local", copy: "Trusted partners and a team on the ground everywhere we operate." },
-  { title: "Responsive", copy: "Fast replies before you travel, and someone reachable while you are there." },
-  { title: "Done for you", copy: "Research, bookings and quality control handled on our side, not yours." },
+  { title: "Vetted & local", copy: "We check the people and services we recommend." },
+  { title: "Responsive", copy: "A point of contact before and during your trip." },
+  { title: "Done for you", copy: "We coordinate the details, so you don’t have to." },
 ];
 
 const organisations = [
