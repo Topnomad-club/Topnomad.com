@@ -18,32 +18,11 @@ import { homeShareImage, pageMetadata, websiteJsonLd } from "@/data/gpt_seo";
 export const metadata = pageMetadata("/", "Travel Concierge & Curated Trips | Top Nomads",
   "Top Nomads plans travel from Africa to the world. Explore curated trips or get help with visas, flights, stays and on-trip support.", homeShareImage);
 
-// Run at document parse time, before the hero can paint. Client navigation
-// already has its own cover, and the static page stays readable without JS.
-const homeIntro = `
-(() => {
-  const boot = document.currentScript;
-  const navigation = performance.getEntriesByType("navigation")[0];
-  if (!boot || location.pathname !== "/" || (location.hash && location.hash !== "#top") ||
-      navigation?.type === "back_forward" || matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      scrollY > innerHeight) return;
-  try {
-    if (sessionStorage.getItem("gpt-home-scroll-y") !== null) return;
-    if (navigation?.type === "reload") {
-      const saved = JSON.parse(sessionStorage.getItem("gpt-home-reload-position") || "null");
-      if (saved?.width === innerWidth && Number.isFinite(saved.y) && saved.y > innerHeight) return;
-    }
-  } catch { /* Storage is optional. */ }
-  boot.dataset.gptHomeIntro = String(performance.now());
-  setTimeout(() => { delete boot.dataset.gptHomeIntro; }, 2300);
-})();
-`;
-
+// Show the hero immediately, without a full-screen boot cover.
 export default function Home() {
   return (
     <>
     <JsonLd data={websiteJsonLd} />
-    <script id="gpt-home-intro" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: homeIntro }} />
     <main className="gpt-home-main">
       <MobileViewport />
       <HeroAfricaExperience />

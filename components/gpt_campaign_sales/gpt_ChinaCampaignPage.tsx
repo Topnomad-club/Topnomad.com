@@ -1,3 +1,4 @@
+import { CompactNavMenu } from "../gpt_PersistentNavigation";
 import Image from "next/image";
 import { mobileCampaignImages } from "@/data/gpt_mobileCampaignImages";
 import TransitionLink from "../gpt_TransitionLink";
@@ -27,16 +28,16 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
     <CampaignMotion>
       <main className={`${campaign.page} ${styles.page}`}>
         <section className={styles.hero} aria-labelledby="gpt-china-title">
-          <nav className={campaign.campaignNavigation} aria-label="Campaign navigation">
+          <nav className={campaign.campaignNavigation} aria-label="Campaign navigation" data-gpt-nav-access>
             <TransitionLink className={campaign.campaignBrand} href="/" aria-label="Top Nomads home">
               <Image src="/brand/gpt_logo_h_color.png" width={220} height={90} alt="Top Nomads" />
             </TransitionLink>
-            <CampaignBackLink slug="china" />
+            <CampaignBackLink slug="china" /><CompactNavMenu/>
           </nav>
           <div className={styles.heroMedia}>
             <picture>
               <source media="(max-width: 767px)" srcSet={mobileCampaignImages.china.hero} sizes="100vw" />
-              <Image src={image} alt="Illustrative portrait of a traveller in a Chinese temple courtyard" fill loading="eager" fetchPriority="high" sizes="(max-width: 767px) 100vw, 70vw" className={styles.heroImage} data-campaign-photo-settle />
+              <Image src={image} alt="University campus beside a pond in China; destination illustration, not a partner campus" fill loading="eager" fetchPriority="high" sizes="(max-width: 767px) 100vw, 70vw" className={styles.heroImage} data-campaign-photo-settle />
             </picture>
           </div>
           <div className={styles.heroCopy}>

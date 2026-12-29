@@ -259,3 +259,12 @@
   .dateDay:not(:disabled):hover { background: #e5e8de; }
   .dateDay[data-selected]:hover { background: var(--gpt-savanna); }
 }
+
+@media(max-width:760px) {
+ .header {gap:8px;padding-inline:14px}
+ .header .routeTitle {min-width:0;padding-left:8px}
+ .header .returnLink {min-width:0}
+ .header :global(.gpt-compact-menu) {flex-shrink:0}
+}
+
+@media(min-width:761px){.header{position:sticky;top:0;z-index:40;background:var(--gpt-cream)}.progressAnchor{scroll-margin-top:88px}}

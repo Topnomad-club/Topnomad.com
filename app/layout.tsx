@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import PersistentNavigation from "@/components/gpt_PersistentNavigation";
 import PageTransitionProvider from "@/components/gpt_PageTransitionProvider";
 import "./globals.css";
 import { Analytics } from "@/components/gpt_analytics/gpt_Analytics";
@@ -33,7 +34,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={raleway.variable}>
-      <body><Analytics /><PostHogAnalytics /><CtaTracker /><JsonLd data={organizationJsonLd} /><PageTransitionProvider>{children}</PageTransitionProvider></body>
+      <body><Analytics /><PostHogAnalytics /><CtaTracker /><JsonLd data={organizationJsonLd} /><PageTransitionProvider>{children}<PersistentNavigation/></PageTransitionProvider></body>
     </html>
   );
 }

@@ -37,7 +37,7 @@ export default function ServicePage({ service }: { service?: TravelService }) {
         <div>
           {service && <TransitionLink className={styles.back} href="/services">All travel services</TransitionLink>}
           <h1 id="gpt-service-title" tabIndex={-1}>{title}</h1>
-          <p>{service?.answer ?? "Top Nomads coordinates complete trips and individual travel services. Choose help with visas, flights, accommodation, transfers, tours or the details of a group journey. Our deepest expertise is in Africa, with travel planning available for destinations worldwide."}</p>
+          <p>{service?.answer ?? "Visa assistance, curated tours and complete trips. From Africa to the world, we handle the details so you can enjoy the journey."}</p>
           <TransitionLink id="gpt-service-enquiry" className={styles.primary} href={service ? serviceHref(service) : "/plan"}>{service ? "Request this service" : "Plan My Trip"}</TransitionLink>
         </div>
         <div className={styles.photo}><Image src={service?.image ?? "/images/gpt_hero_environment.webp"} alt={service ? `Illustrative travel setting for ${service.title.toLowerCase()}` : "A coastal terrace overlooking the sea"} fill sizes="(max-width: 760px) 100vw, 45vw" preload /></div>

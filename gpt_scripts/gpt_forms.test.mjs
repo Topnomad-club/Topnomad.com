@@ -311,16 +311,31 @@ test('qualification and per-process rate limits apply even when email is unavail
   const run = runtime();
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
   const submit = run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan;
-  const request = { path: 'trip', answers: answersFor(config, 'trip', { budget: '< $2k' }), contact, context: {} };
+  const request = { path: 'trip', answers: answersFor(config, 'trip', { budget: '$2k-$5k' }), contact, context: {} };
+  assert.equal((await submit({ ...request, answers: { ...request.answers, budget: '< $2k' } })).ok, false);
   for (let i = 0; i < 5; i++) {
     const result = await submit(request);
     assert.equal(result.ok, true);
-    assert.equal(result.qualified, false);
-    assert.equal(result.whatsappUrl, undefined);
+    assert.equal(result.qualified, true);
+    assert.match(result.whatsappUrl, /^https:\/\/wa\.me\//);
     assert.equal(result.delivered, false);
   }
   assert.equal((await submit(request)).ok, false);
   assert.equal(run.sent.length, 0);
+});
+
+test('visa-only and tour-only requests skip the budget filter, other requests keep it', async () => {
+  const run = runtime();
+  const config = run.load('components/gpt_plan/gpt_planConfig.ts');
+  const submit = run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan;
+  const tourService = { service: 'Guides and experiences', serviceDetails: 'A guide' };
+  for (const [path, patch, exempt] of [['visa', {}, true], ['tour', {}, true], ['service', tourService, true], ['service', { service: 'Flights', serviceDetails: 'A flight' }, false]]) {
+    const answers = answersFor(config, path, patch);
+    assert.equal(config.fieldsFor(path, 1, answers).some(field => field.id === 'budget'), !exempt, path);
+    // A stale budget answer from another path must not block an exempt request.
+    const result = await submit({ path, answers: { ...answers, budget: '< $2k' }, contact, context: {} });
+    assert.equal(result.ok, exempt, path); assert.equal(Boolean(result.whatsappUrl), exempt, path);
+  }
 });
 
 test('contact validation accepts pasted email whitespace and rejects malformed domains', () => {
@@ -381,6 +396,8 @@ test('campaign flows preserve countries through Continue, Back/Edit, Review and 
         const context = selection === 'manual' ? {} : { type: 'campaign', campaign: campaign.slug, ...(selection ? { destination: selection } : {}) };
         const flow = mountFlow(run, context);
         if (selection === 'manual') {
+          find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'trip').props.onChange();
+          flow.next();
           find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'campaign').props.onChange();
           flow.next();
           flow.change('campaign', campaign.title);
@@ -450,6 +467,11 @@ test('pointer activation of the already-selected request type resumes the form',
     assert.equal(radio.props.checked, true);
     find(flow.render(), n => n.type === 'label' && n.props.onPointerDown && nodes(n).some(child => child.props?.name === 'path' && child.props.value === 'trip')).props.onPointerDown();
     radio.props.onClick();
+    flushTimers();
+    assert.match(text(flow.render()), /How would you like to travel/);
+    const bespoke = find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'trip');
+    find(flow.render(), n => n.type === 'label' && n.props.onPointerDown && nodes(n).some(child => child.props?.name === 'path' && child.props.value === 'trip')).props.onPointerDown();
+    bespoke.props.onClick();
     flushTimers();
     assert.ok(flow.fields().fields.length);
   });

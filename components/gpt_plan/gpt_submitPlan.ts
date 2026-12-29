@@ -4,7 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { captureFormServer } from "@/components/gpt_analytics/gpt_posthogServer";
-import { BOOKABLE_CAMPAIGNS, campaignAnswers, fieldsFor, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type PlanRequest, type PublicContext } from "./gpt_planConfig";
+import { BOOKABLE_CAMPAIGNS, campaignAnswers, fieldsFor, isBudgetExempt, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 
 type Result = { ok: true; reference: string; qualified: boolean; delivered: boolean; whatsappUrl?: string } | { ok: false; message: string };
 const attempts = new Map<string, { count: number; expires: number }>();
@@ -57,7 +57,7 @@ export async function submitPlan(input: unknown): Promise<Result> {
   attempts.set(identity, { ...attempt, count: attempt.count + 1 });
   const reference = `TN-${randomUUID().slice(0, 8).toUpperCase()}`;
   const request: PlanRequest = { path: raw.path, answers, contact, context, company: "" };
-  const qualified = answers.budget !== "< $2k";
+  const qualified = isBudgetExempt(raw.path, answers) || answers.budget !== "< $2k";
   const analyticsCampaign = raw.path === "campaign" ? BOOKABLE_CAMPAIGNS.find(item => item.title === textAnswer(answers, "campaign"))?.id : undefined;
   captureFormServer(raw.telemetry, "plan_request_validated", { form: "plan_your_trip", request_type: raw.path, campaign: analyticsCampaign, qualified });
   const text = requestText(request);

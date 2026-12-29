@@ -3058,3 +3058,121 @@ button.gpt-nav-expanded-close span:last-child {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Owner review: Africa chapter copy is a title above its existing film.
+   Preserve the hero destruction canvas, pin and film source. */
+.gpt-handoff-track .gpt-africa-film-stage {
+  display: flex;
+  flex-direction: column;
+  background: var(--gpt-cream);
+}
+.gpt-handoff-track .gpt-africa-copy {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  flex: 0 0 auto;
+  color: var(--gpt-ink);
+  text-align: center;
+  margin: 0;
+  padding: clamp(1.5rem, 3.5vh, 3rem) 1.25rem;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.gpt-handoff-track .gpt-africa-copy .gpt-africa-kicker {
+  margin: 0 0 .8rem;
+  font-size: clamp(.68rem, .82vw, .9rem);
+  font-weight: 760;
+  letter-spacing: .16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.gpt-handoff-track .gpt-africa-copy h2 {
+  font-size: clamp(2rem, 3.1vw, 3.8rem);
+  font-weight: 520;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+  text-transform: none;
+  text-wrap: balance;
+  margin: 0 auto .85rem;
+  max-width: 44rem;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.gpt-handoff-track .gpt-africa-copy h2::before,
+.gpt-handoff-track .gpt-africa-copy h2::after { display: none; }
+.gpt-handoff-track .gpt-africa-copy .gpt-africa-description {
+  max-width: 40rem;
+  margin: 0 auto;
+  font-size: clamp(.93rem, 1.18vw, 1.125rem);
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.gpt-handoff-track .gpt-africa-video-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--gpt-ink);
+}
+.gpt-handoff-track .gpt-africa-video-frame video { object-fit: cover; }
+.gpt-handoff-track:not([data-motion="on"]) .gpt-africa-film-stage {
+  display: flex;
+  min-height: auto;
+}
+.gpt-handoff-track:not([data-motion="on"]) .gpt-africa-video-frame {
+  height: calc(var(--gpt-mobile-vh, 1svh) * 64);
+  flex: none;
+}
+@media (max-width: 780px) {
+  .gpt-handoff-track .gpt-africa-copy { padding: 1.55rem 1.25rem 1.4rem; }
+  .gpt-handoff-track .gpt-africa-copy h2 {
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    margin-bottom: .65rem;
+  }
+  .gpt-handoff-track .gpt-africa-copy .gpt-africa-description { font-size: .9rem; }
+}
+
+/* Private review copy: never mask the real homepage behind a boot overlay. */
+.gpt-home-main .gpt-preloader { display: none !important; }
+
+/* Stable original poster while the film buffers; no blank or flashing frame. */
+.gpt-handoff-track .gpt-africa-video-frame {
+  background: var(--gpt-ink) url("/images/gpt_africa_poster_desktop.webp") center / cover no-repeat;
+}
+.gpt-handoff-track .gpt-africa-video-frame .gpt-handoff-video {
+  opacity: 0;
+  transition: opacity 140ms linear;
+  filter: none;
+}
+.gpt-handoff-track .gpt-africa-video-frame[data-playing="true"] .gpt-handoff-video { opacity: 1; }
+@media(max-width:780px) {
+  .gpt-handoff-track .gpt-africa-video-frame {
+    background-image: url("/images/gpt_africa_poster_mobile.webp");
+  }
+}
+
+/* Logo and menu access beyond each existing page header. */
+.gpt-compact-menu { position: relative; flex: 0 0 auto; display: inline-flex; align-items:center; }
+.gpt-compact-menu .gpt-compact-menu-panel {
+  position:absolute; display:flex; top:calc(100% + 10px); right:0;
+  width:min(22rem, calc(100vw - 2.5rem)); max-height:calc(100svh - 8rem); overflow:auto;
+  color:var(--gpt-ink); z-index:100;
+}
+.gpt-compact-menu-panel .gpt-menu-primary {display:flex;flex-direction:column}
+.gpt-persistent-nav {
+  position:fixed; z-index:90; left:0; right:0; top:0;
+  padding:max(.75rem, env(safe-area-inset-top)) clamp(1rem,4.3vw,4.75rem) .75rem;
+  display:flex; justify-content:space-between; align-items:center;
+  background:var(--gpt-cream); border-bottom:1px solid rgb(11 11 11 / 10%);
+}
+.gpt-persistent-nav .gpt-brand img {width:clamp(8.5rem,11vw,10rem);height:auto}
+.gpt-gallery-access {display:flex;align-items:center;gap:10px}
+.gpt-gallery-access .gpt-brand {padding:5px 8px;background:var(--gpt-cream);border-radius:8px}
+.gpt-gallery-access .gpt-brand img {width:100px;height:auto}
+@media(max-width:780px) {
+  .gpt-compact-menu .gpt-menu-button {width:44px;height:44px}
+  .gpt-gallery-access .gpt-brand img {width:82px}
+  .gpt-gallery-access {gap:6px}
+  .gpt-gallery-access .gpt-brand {padding:4px}
+}

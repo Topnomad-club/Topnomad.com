@@ -93,6 +93,11 @@ function pathFields(path: PathId, stage: number, answers: Answers): Field[] {
   }
 }
 
+/** Founder, 29 Dec 2026: visa-only and tour-only requests are not measured against the trip budget. */
+export function isBudgetExempt(path: PathId, answers: Answers): boolean {
+  return path === "visa" || path === "tour" || (path === "service" && textAnswer(answers, "service") === "Guides and experiences");
+}
+
 /** Keep the existing stages and controls; qualification belongs within What you need. */
 export function fieldsFor(path: PathId, stage: number, answers: Answers): Field[] {
   const fields = pathFields(path, stage, answers);
@@ -104,7 +109,7 @@ export function fieldsFor(path: PathId, stage: number, answers: Answers): Field[
     ...(!first.some((field) => field.id === "travellers") ? [count] : []),
     { id: "travellerType", label: "Which profile best describes you?", type: "select", required: true, options: APPLY_TRAVELLER_TYPES.map((item) => item.value) },
     ...(!first.some((field) => field.id === "purpose" && field.required) ? [{ id: "tripPurpose", label: "Main purpose of your trip", type: "select" as const, required: true, options: APPLY_PURPOSES.map((item) => item.value) }] : []),
-    { id: "budget", label: "Estimated budget per person", type: "budget", required: true, options: APPLY_BUDGETS.map((item) => item.value) },
+    ...(!isBudgetExempt(path, answers) ? [{ id: "budget", label: "Estimated budget per person", type: "budget" as const, required: true, options: APPLY_BUDGETS.map((item) => item.value) }] : []),
     { id: "stayPreference", label: APPLY_STAY_PREFERENCE.label, type: "select", hint: `${APPLY_STAY_PREFERENCE.hint} Optional.`, options: APPLY_STAY_PREFERENCE.options },
     ...fields,
   ];
@@ -182,8 +187,8 @@ export function reviewGroups(request: Pick<PlanRequest, "path" | "answers" | "co
     if (!tier) return value;
     if (!pricing || pricing.usdRate === null) return `${tier.label} USD`;
     const money = (amount: number) => formatPrice(amount, pricing, "USD");
-    const range = tier.minUsd === null ? `Under ${money(tier.maxUsd!)}` : tier.maxUsd === null ? `Above ${money(tier.minUsd)}` : `${money(tier.minUsd)} to ${money(tier.maxUsd)}`;
-    return `${"tier" in tier ? `${tier.tier}: ` : ""}${range}`;
+    const range = tier.maxUsd === null ? `Above ${money(tier.minUsd)}` : `${money(tier.minUsd)} to ${money(tier.maxUsd)}`;
+    return `${tier.tier}: ${range}`;
   };
   const rows = (fields: Field[]) => fields.flatMap((field) => {
     const value = answers[field.id];

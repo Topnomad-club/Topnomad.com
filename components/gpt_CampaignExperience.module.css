@@ -187,3 +187,5 @@
   .portal [data-cover-clip] { clip-path: none !important; }
   .nextEdge:hover img { transform: none; }
 }
+
+@media(max-width:780px){.galleryHeader{flex-wrap:wrap;gap:8px}.galleryHeader :global(.gpt-gallery-access){margin-left:auto}}
