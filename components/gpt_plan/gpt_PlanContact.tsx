@@ -9,19 +9,13 @@ export default function PlanContact({ contact, errors, change, setErrors }: { co
     if (errors[key] && !validateContact({ ...contact, [key]: value })[key]) { const next = { ...errors }; delete next[key]; setErrors(next); }
   };
   const phone = ["WhatsApp", "Phone"].includes(textAnswer(contact, "channel"));
-  function blur(key: string) {
-    const error = validateContact(contact)[key];
-    const next = { ...errors };
-    if (error) next[key] = error; else delete next[key];
-    setErrors(next);
-  }
   return <div className={styles.fields}>
     {([
       { key: "name", label: "Full name", type: "text", complete: "name" },
       { key: "email", label: "Email address", type: "email", complete: "email" },
     ] as const).map((field) => <div className={styles.field} key={field.key}>
       <label htmlFor={`gpt_plan_${field.key}`}>{field.label}</label>
-      <input id={`gpt_plan_${field.key}`} name={field.key} type={field.type} autoComplete={field.complete} required maxLength={field.key === "name" ? 120 : 254} spellCheck={field.key === "email" ? false : undefined} value={textAnswer(contact, field.key)} onChange={(event) => update(field.key, event.target.value)} onBlur={() => blur(field.key)} aria-invalid={Boolean(errors[field.key])} aria-describedby={errors[field.key] ? `gpt_plan_${field.key}_error` : undefined} />
+      <input id={`gpt_plan_${field.key}`} name={field.key} type={field.type} autoComplete={field.complete} required maxLength={field.key === "name" ? 120 : 254} spellCheck={field.key === "email" ? false : undefined} value={textAnswer(contact, field.key)} onChange={(event) => update(field.key, event.target.value)} aria-invalid={Boolean(errors[field.key])} aria-describedby={errors[field.key] ? `gpt_plan_${field.key}_error` : undefined} />
       {errors[field.key] && <p className={styles.errorText} id={`gpt_plan_${field.key}_error`}>{errors[field.key]}</p>}
     </div>)}
     <fieldset className={styles.channel} id="gpt_plan_channel" aria-invalid={Boolean(errors.channel)} aria-describedby={errors.channel ? "gpt_plan_channel_error" : undefined}>
@@ -31,7 +25,7 @@ export default function PlanContact({ contact, errors, change, setErrors }: { co
     </fieldset>
     {phone && <div className={styles.field}>
       <label htmlFor="gpt_plan_phone">Phone number, including country code</label>
-      <input id="gpt_plan_phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={30} value={textAnswer(contact, "phone")} onChange={(event) => update("phone", event.target.value)} onBlur={() => blur("phone")} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "gpt_plan_phone_error" : undefined} />
+      <input id="gpt_plan_phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={30} value={textAnswer(contact, "phone")} onChange={(event) => update("phone", event.target.value)} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "gpt_plan_phone_error" : undefined} />
       {errors.phone && <p className={styles.errorText} id="gpt_plan_phone_error">{errors.phone}</p>}
     </div>}
     <div className={styles.permission}>

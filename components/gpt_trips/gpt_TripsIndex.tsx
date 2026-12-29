@@ -250,7 +250,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <div className={styles.packageOffer}>
               <p className={styles.packageInclusions}>{tripPackageInclusions(featured)}</p>
               <p className={styles.packagePriceLead}>{featured.priceFrom ? "From" : "All for"}</p>
-              <p className={styles.price}><strong><Money amount={featured.price} base={featured.baseCurrency ?? "NGN"} /></strong><span>{featured.priceBasis ?? "per person"}</span></p>
+              <p className={styles.price}><strong><Money amount={featured.price} base={featured.baseCurrency ?? "NGN"} /></strong><span>per person</span></p>
             </div>
             <p className={styles.availability}>Exact dates and availability on request.</p>
             {actionLinks(featured.slug, "featured")}
@@ -295,7 +295,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <div className={styles.packageOffer}>
               {tripPackageInclusions(trip) && <p className={styles.packageInclusions}>{tripPackageInclusions(trip)}</p>}
               <p className={styles.packagePriceLead}>{trip.kind === "visa" ? trip.priceFrom ? "Visa support from" : "Visa support" : trip.priceFrom ? "From" : trip.inclusionsConfirmed ? "All for" : "Your retreat"}</p>
-              <p className={styles.cardPrice}><strong><Money amount={trip.price} base={trip.baseCurrency ?? "NGN"} /></strong><span>{trip.kind === "visa" ? "visa assistance" : trip.priceBasis ?? "per person"}</span></p>
+              <p className={styles.cardPrice}><strong><Money amount={trip.price} base={trip.baseCurrency ?? "NGN"} /></strong><span>{trip.kind === "visa" ? "visa assistance" : "per person"}</span></p>
             </div>
             {actionLinks(trip.slug, "catalogue")}
           </article></li>)}

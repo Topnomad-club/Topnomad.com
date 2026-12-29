@@ -39,7 +39,7 @@ test("server search, facets, amounts and zero-results all reflect the URL", asyn
 test("all current package pages have the confirmed price, exact logo and minimal hero navigation", async () => {
   for (const [index, slug] of slugs.entries()) {
     const { html } = await page(`/campaigns/${slug}`);
-    assert.match(html, /₦5,500,000/); assert.match(html, /per person sharing/);
+    assert.match(html, /₦5,500,000/); assert.match(html, /per person/);
     assert.match(html, /gpt_logo_h_color/); assert.match(html, /id="gpt-campaign-brand-link"[^>]*href="\/"/);
     assert.match(html, /id="gpt-campaign-back"[^>]*href="\/campaigns"/);
     assert.doesNotMatch(html, /returnToSource=/);
@@ -53,7 +53,7 @@ test("all current package pages have the confirmed price, exact logo and minimal
 test("the featured weeks have the confirmed shared-room price, terms, gallery and qualification link", async () => {
   for (const slug of weekSlugs) {
     const { html } = await page(`/campaigns/${slug}`);
-    assert.match(html, /₦3,000,000<\/span><\/strong><span>per person sharing/);
+    assert.match(html, /₦3,000,000<\/span><\/strong><span>per person/);
     assert.match(html, /April 2027/);
     assert.match(html, /Pay in two instalments/);
     assert.match(html, /return international flights, minimum 4-star hotel accommodation, visa concierge/);

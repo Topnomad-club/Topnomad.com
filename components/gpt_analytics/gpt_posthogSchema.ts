@@ -12,14 +12,14 @@ export const POSTHOG_EVENTS = new Set([
 const campaignIds = new Set([...campaigns.map(item => item.slug), "china", "custom"]);
 const requestTypes = new Set(["trip", "visa", "campaign", "tour", "service", "group", "unsure"]);
 const fieldIds = new Set(["path", "destination", "departure", "timing", "flexibility", "travellers", "purpose", "support", "notes", "nationality", "residence", "visaSupport", "campaign", "tour", "pickup", "dropoff", "time", "service", "serviceDetails", "checkin", "checkout", "organisation", "decision", "hopes", "help", "travellerType", "tripPurpose", "budget", "stayPreference", "name", "email", "channel", "phone", "consent"]);
-const reasons = new Set(["network", "rejected", "invalid_request", "validation", "rate_limit", "not_configured", "provider_failed", "provider_unacknowledged"]);
+const reasons = new Set(["network", "timeout", "rejected", "invalid_request", "validation", "rate_limit", "not_configured", "provider_failed", "provider_unacknowledged"]);
 const serviceIds = new Set(["travel-concierge", "visa-assistance", "flight-booking", "hotel-booking", "airport-transfers", "private-tours", "group-travel", "reservations", "on-trip-support"]);
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export type AnalyticsContext = { distinctId: string; sessionId: string; attemptId: string };
 
 export function safePath(value: string): string {
   const pathname = value.split(/[?#]/)[0].replace(/\/$/, "") || "/";
-  if (["/", "/plan", "/campaigns", "/services"].includes(pathname)) return pathname;
+  if (["/", "/plan", "/campaigns", "/services", "/tours"].includes(pathname)) return pathname;
   const campaign = /^\/campaigns\/([^/]+)(\/gallery)?$/.exec(pathname);
   if (campaign && campaignIds.has(campaign[1])) return pathname;
   const service = /^\/services\/([^/]+)$/.exec(pathname);
@@ -33,9 +33,10 @@ export function safeAnalyticsProperties(raw: Record<string, unknown> = {}): Reco
     if (key === "request_type" && typeof value === "string" && requestTypes.has(value)) result[key] = value;
     else if (key === "campaign" && typeof value === "string") result[key] = campaignIds.has(value) ? value : "custom";
     else if (key === "form" && ["plan_your_trip", "newsletter"].includes(String(value))) result[key] = String(value);
-    else if (key === "screen" && ["choose", "arrival", "details"].includes(String(value))) result[key] = String(value);
+    else if (key === "screen" && ["choose", "tripKind", "arrival", "details"].includes(String(value))) result[key] = String(value);
     else if (key === "source" && ["client", "server"].includes(String(value))) result[key] = String(value);
     else if (key === "reason" && typeof value === "string" && reasons.has(value)) result[key] = value;
+    else if (key === "status" && ["accepted", "failed", "unconfirmed"].includes(String(value))) result[key] = String(value);
     else if (key === "routing" && ["qualified", "declined"].includes(String(value))) result[key] = String(value);
     else if (key === "delivery_route" && ["primary", "fallback", "unavailable", "failed", "audience", "team_request"].includes(String(value))) result[key] = String(value);
     else if (["delivered", "qualified", "retry"].includes(key) && typeof value === "boolean") result[key] = value;

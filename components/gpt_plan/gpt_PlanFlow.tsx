@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import { CompactNavMenu } from "../gpt_PersistentNavigation";
@@ -27,6 +27,8 @@ type Draft = { path: PathId | ""; stage: number; highest: number; screen: Screen
 // Memory only: returning through client-side navigation can recover an unfinished
 // request. No contact details or free text are written to browser storage.
 const memoryDrafts = new Map<string, Draft>();
+// Keep retry identity with the tab draft. Resend retains idempotency keys for 24 hours.
+const pendingEnquiries = new Map<string, { request: string; id: string; started: number }>();
 
 function createInitialDraft(context: PublicContext): Draft {
   const resolved = resolveContext(context);
@@ -84,9 +86,9 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const [busy, setBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [deliveryError, setDeliveryError] = useState("");
+  const [failedReference, setFailedReference] = useState("");
   const [receipt, setReceipt] = useState("");
   const [qualified, setQualified] = useState(false);
-  const [delivered, setDelivered] = useState(false);
   const [whatsapp, setWhatsapp] = useState("");
   const [copyState, setCopyState] = useState("");
   const [showCopy, setShowCopy] = useState(false);
@@ -95,8 +97,6 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const heading = useRef<HTMLHeadingElement>(null);
   const motion = useRef<gsap.core.Timeline | null>(null);
   const locked = useRef(false);
-  const pointerChoice = useRef(0);
-  const advanceTimer = useRef(0);
   const company = useRef<HTMLInputElement>(null);
   const formViewed = useRef(false);
   const formStarted = useRef(false);
@@ -119,19 +119,19 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   }, [context, key]);
   useEffect(() => {
     // Do not overwrite a saved request with the initial hydration snapshot.
-    if (restoredKey === key && (!receipt || !delivered)) {
+    if (restoredKey === key && !receipt) {
       // Bound the in-memory cache; no durable storage or server persistence.
       if (!memoryDrafts.has(key) && memoryDrafts.size >= 8) memoryDrafts.delete(memoryDrafts.keys().next().value!);
       memoryDrafts.set(key, draft);
     }
-  }, [draft, key, receipt, delivered, restoredKey]);
+  }, [draft, key, receipt, restoredKey]);
   useEffect(() => {
     if (!dirty || receipt) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty, receipt]);
-  useEffect(() => () => { motion.current?.kill(); window.clearTimeout(advanceTimer.current); }, []);
+  useEffect(() => () => { motion.current?.kill(); }, []);
   useEffect(() => {
     if (restoredKey !== key || receipt) return;
     const properties = { form: "plan_your_trip", request_type: path, stage, screen, campaign: analyticsCampaign };
@@ -153,7 +153,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     if (locked.current || sending) return;
     const commit = () => {
       setDraft((current) => ({ ...current, ...next }));
-      setErrors({}); setDeliveryError(""); setCopyState("");
+      setErrors({}); setDeliveryError(""); setFailedReference(""); setCopyState("");
     };
     const focus = () => {
       locked.current = false; setBusy(false);
@@ -244,55 +244,78 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     setDraft((current) => ({ ...current, path: selected, highest: selected === current.path ? current.highest : 0 }));
     setErrors({});
   }
-  /* Tapping a request type is the decision, so it continues on its own and the
-     chooser carries no Continue button — on a phone that button sat below a
-     long list and was easy to miss.
+  function showSubmissionError(message: string, reference = "") {
+    flushSync(() => { setDeliveryError(message); setFailedReference(reference); });
+    const summary = document.getElementById("gpt_plan_delivery_error");
+    summary?.focus({ preventScroll: true });
+    summary?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
 
-     Only pointer activation may advance: a radio group also fires change on
-     every arrow key, and advancing there would make the list impossible to
-     browse with a keyboard. The test is "did a pointer touch this row just
-     now", recorded on pointerdown, rather than the click event's `detail`.
-     Safari forwards a label's click to its input with detail 0, so the
-     detail check silently never fired on iOS. pointerdown is consistent
-     across engines and never fires for a key press. */
-  function chooseByPointer(selected: PathId) {
-    const byPointer = pointerChoice.current > 0 && Date.now() - pointerChoice.current < 700;
-    pointerChoice.current = 0;
-    if (!byPointer) { choose(selected); return; }
-    chooseAndContinue(selected);
-  }
-  function chooseAndContinue(selected: PathId) {
-    choose(selected);
-    window.clearTimeout(advanceTimer.current);
-    advanceTimer.current = window.setTimeout(() => move({ screen: screen === "choose" && selected === "trip" ? "tripKind" : "details" }), 240);
-  }
   async function send() {
     if (!request || receipt || locked.current || sending) return;
     if (!recoverInvalid()) return;
-    locked.current = true; setSending(true); setDeliveryError("");
+    const requestKey = JSON.stringify(request);
+    let pending = pendingEnquiries.get(key);
+    if (!pending || pending.request !== requestKey) {
+      pending = { request: requestKey, id: crypto.randomUUID(), started: Date.now() };
+      if (pendingEnquiries.size >= 8) pendingEnquiries.delete(pendingEnquiries.keys().next().value!);
+      pendingEnquiries.set(key, pending);
+    }
+    const reference = `TN-${pending.id.slice(0, 8).toUpperCase()}`;
+    if (Date.now() - pending.started >= 23 * 60 * 60 * 1000) {
+      showSubmissionError(`This retry has expired. Contact us with reference ${reference} to check your enquiry.`, reference);
+      return;
+    }
+
+    locked.current = true;
+    setSending(true);
     const telemetry = getAnalyticsContext();
     const startedAt = performance.now();
+    const fail = (reason: "rejected" | "network" | "timeout" | "provider_failed" | "provider_unacknowledged") =>
+      capturePosthog("plan_submit_failed", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, reason, duration_ms: performance.now() - startedAt });
     capturePosthog("plan_submit_attempted", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, retry: submitAttempts.current++ > 0 });
-    startTransition(async () => {
-      try {
-        const result = await submitPlan({ ...request, company: company.current?.value ?? "", telemetry });
-        if (result.ok) {
-          if (result.delivered) memoryDrafts.delete(key);
-          setReceipt(result.reference);
-          setQualified(result.qualified); setDelivered(result.delivered); setWhatsapp(result.whatsappUrl ?? "");
-          if (result.delivered) track("lead_submit", { form: "plan_your_trip", routing: result.qualified ? "qualified" : "declined", budget_tier: textAnswer(answers, "budget"), request_type: path });
-          requestAnimationFrame(() => heading.current?.focus());
+    let timer = 0;
+    try {
+      const result = await Promise.race([
+        submitPlan({ ...request, company: company.current?.value ?? "", telemetry, submissionId: pending.id }),
+        new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new DOMException("Enquiry response timed out", "TimeoutError")), 18000); }),
+      ]);
+      if (result?.status === "invalid" && typeof result.message === "string") {
+        if (result.errors && result.stage !== undefined) {
+          locked.current = false;
+          flushSync(() => {
+            setDraft(current => ({ ...current, stage: result.stage!, screen: "details" }));
+            setDeliveryError("");
+          });
+          showErrors(result.errors, result.stage);
         } else {
-          capturePosthog("plan_submit_failed", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, reason: "rejected", duration_ms: performance.now() - startedAt });
-          setDeliveryError(result.message);
-          requestAnimationFrame(() => document.getElementById("gpt_plan_delivery_error")?.scrollIntoView({ block: "center" }));
+          fail("rejected");
+          showSubmissionError(result.message);
         }
-      } catch {
-        capturePosthog("plan_submit_failed", { form: "plan_your_trip", request_type: path, stage: 3, attempt_id: telemetry?.attemptId, reason: "network", duration_ms: performance.now() - startedAt });
-        setDeliveryError("We could not confirm delivery. Your request is still here. Please try again, copy your details, or email us.");
+      } else if (result?.status === "accepted" && result.reference === reference && typeof result.qualified === "boolean") {
+        memoryDrafts.delete(key);
+        pendingEnquiries.delete(key);
+        flushSync(() => {
+          setReceipt(reference);
+          setQualified(result.qualified);
+          setWhatsapp(result.whatsappUrl ?? "");
+        });
+        track("lead_submit", { form: "plan_your_trip", routing: result.qualified ? "qualified" : "declined", budget_tier: textAnswer(answers, "budget"), request_type: path });
+        heading.current?.focus();
+      } else if ((result?.status === "failed" || result?.status === "unconfirmed") && result.reference === reference && typeof result.message === "string") {
+        fail(result.status === "failed" ? "provider_failed" : "provider_unacknowledged");
+        showSubmissionError(`${result.message} Reference ${reference}.`, reference);
+      } else {
+        throw new Error("Invalid enquiry response");
       }
-      finally { locked.current = false; setSending(false); }
-    });
+    } catch (error) {
+      fail(error instanceof DOMException && error.name === "TimeoutError" ? "timeout" : "network");
+      showSubmissionError(`We could not confirm that your enquiry was sent. Retry to check the same enquiry. Reference ${reference}.`, reference);
+    } finally {
+      window.clearTimeout(timer);
+      locked.current = false;
+      setSending(false);
+    }
   }
   async function copyRequest() {
     if (locked.current || !recoverInvalid()) return;
@@ -300,7 +323,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     catch { setShowCopy(true); setCopyState("Select and copy the request below."); }
   }
 
-  const title = receipt ? qualified ? "Your journey starts here." : "Thanks for sharing your travel plans." : screen === "choose" ? "What would you like us to handle?" : screen === "tripKind" ? "How would you like to travel?" : screen === "arrival" ? item?.title ?? "Your selected journey" : stage === 0 ? path === "visa" ? "A few details for your visa support." : path === "unsure" ? "Start with what you have in mind." : "Tell us about your journey." : stage === 1 ? "The details, handled." : stage === 2 ? "How should we reach you?" : "Review your request.";
+  const title = receipt ? "Enquiry submitted" : screen === "choose" ? "What would you like us to handle?" : screen === "tripKind" ? "How would you like to travel?" : screen === "arrival" ? item?.title ?? "Your selected journey" : stage === 0 ? path === "visa" ? "A few details for your visa support." : path === "unsure" ? "Start with what you have in mind." : "Tell us about your journey." : stage === 1 ? "The details, handled." : stage === 2 ? "How should we reach you?" : "Review your request.";
   const introduction = screen === "choose" ? "Start with what you know. We will ask only for the details that help us plan the next step." : screen === "tripKind" ? "Choose the type of journey you have in mind." : stage === 0 ? "No need to have it all figured out. Tell us what you know and we will take it from there." : stage === 1 ? path === "visa" ? "Our team will review the appropriate support. This is not an eligibility decision or a visa guarantee." : "Choose the parts you would like taken off your hands." : stage === 2 ? "A real conversation starts here. No account needed." : "Check the details below. You can go back and change anything.";
 
   return <main className={`${styles.page} ${(screen === "choose" || screen === "tripKind") ? styles.chooser : ""}`} data-gpt-plan>
@@ -326,21 +349,14 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
           {receipt ? <section className={styles.receipt} aria-labelledby="gpt_plan_heading">
             <span className={styles.receiptMark} aria-hidden="true"><CampaignGlyph name="check" size={26} /></span>
             <h1 id="gpt_plan_heading" tabIndex={-1} ref={heading}>{title}</h1>
-            {qualified ? <p>Your plans match our concierge range. Continue on WhatsApp with your answers ready for the team.</p> : <>
-              {delivered && <p>Our team has received your enquiry.</p>}
-              <p>Join our newsletter for new departures and travel notes, or follow us for a closer look at where we&rsquo;re going next.</p>
-            </>}
-            {!delivered && <>
-              <p className={styles.notice} role="status">We could not confirm the email notification. {qualified ? "You can send the checked details through WhatsApp below." : `Please email ${SITE_CONTACT.email} if you need help.`}</p>
-              <PlanButton className={styles.textButton} type="button" onClick={() => { setReceipt(""); requestAnimationFrame(() => heading.current?.focus()); }}>Review and retry email <Arrow /></PlanButton>
-            </>}
+            <p>Your enquiry was submitted for our team to review. You can use the reference below if you get in touch.</p>
             {qualified && whatsapp && <a className={styles.primary} href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_handoff", { request_type: path, budget_tier: textAnswer(answers, "budget") })}>Continue on WhatsApp <Arrow /></a>}
             {!qualified && <>
               <a className={styles.primary} href={SITE_CONTACT.newsletterHref}>Join the newsletter <Arrow /></a>
               <p className={styles.fieldHint}>Opens your email app to request newsletter updates.</p>
               <a className={styles.textButton} href={SITE_SOCIALS[0].href} target="_blank" rel="noopener noreferrer">Follow Top Nomads</a>
             </>}
-            <p className={styles.reference}>{delivered ? "Request reference:" : "Enquiry reference:"} <strong>{receipt}</strong></p>
+            <p className={styles.reference}>Enquiry reference: <strong>{receipt}</strong></p>
             <p className={styles.fieldHint}>This is an enquiry, not a confirmed booking. No payment has been taken.</p>
             <TransitionLink className={qualified ? styles.primary : styles.textButton} href="/">Back to Top Nomads <Arrow /></TransitionLink>
           </section> : <>
@@ -359,13 +375,11 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
               {Object.keys(errors).length > 0 && <div className={styles.errorSummary} role="alert"><strong>A few details need checking.</strong><p>{Object.values(errors)[0]}</p></div>}
               {screen === "choose" || screen === "tripKind" ? <fieldset className={styles.pathList} id="gpt_plan_path" aria-invalid={Boolean(errors.path)} aria-describedby={errors.path ? "gpt_plan_path_error" : undefined}>
                 <legend className={styles.srOnly}>Choose what you would like us to handle</legend>
-                {PATHS.filter(option => screen === "choose" ? ["trip", "visa", "tour"].includes(option.id) : ["trip", "group", "campaign"].includes(option.id)).map((option) => <label key={option.id} className={styles.pathRow} data-selected={path === option.id || undefined}
-                  onPointerDown={() => { pointerChoice.current = Date.now(); }}
-                  onTouchStart={() => { pointerChoice.current = Date.now(); }}>
-                  <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => chooseByPointer(option.id)} onClick={() => { if (path === option.id) chooseByPointer(option.id); }} />
+                {PATHS.filter(option => screen === "choose" ? ["trip", "visa", "tour"].includes(option.id) : ["trip", "group", "campaign"].includes(option.id)).map((option) => <label key={option.id} className={styles.pathRow} data-selected={path === option.id || undefined}>
+                  <input type="radio" name="path" value={option.id} checked={path === option.id} onChange={() => choose(option.id)} />
                   <span><strong>{screen === "tripKind" && option.id === "trip" ? "Plan a bespoke trip" : option.label}</strong><small>{screen === "tripKind" && option.id === "trip" ? "A journey arranged around you, your family or your private group." : option.description}</small></span><span className={styles.choiceArrow} aria-hidden="true">{path === option.id ? <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m5 12 4 4 10-10" /></svg> : <Arrow />}</span>
                 </label>)}
-                {screen === "choose" && <div><PlanButton className={styles.textButton} type="button" onClick={() => chooseAndContinue("service")}>Only need one travel service?</PlanButton><br /><PlanButton className={styles.textButton} type="button" onClick={() => chooseAndContinue("unsure")}>Not sure where to start?</PlanButton></div>}
+                {screen === "choose" && <div><PlanButton className={styles.textButton} type="button" onClick={() => move({ path: "service", highest: 0, screen: "details" })}>Only need one travel service?</PlanButton><br /><PlanButton className={styles.textButton} type="button" onClick={() => move({ path: "unsure", highest: 0, screen: "details" })}>Not sure where to start?</PlanButton></div>}
                 {errors.path && <p id="gpt_plan_path_error" className={styles.errorText}>{errors.path}</p>}
               </fieldset> : stage < 2 && path ? <>
                 {path === "campaign" && <>
@@ -379,25 +393,21 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                   {group.rows.length ? <dl>{group.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl> : <p>No additional details. You can discuss this with the team.</p>}
                 </section>)}</div>
 <div className={styles.nextStep}><h2>What happens next?</h2><p>We check your answers{path && !isBudgetExempt(path, answers) && " and budget"}, then invite suitable requests to continue on WhatsApp. Availability, quotes and arrangements are confirmed before booking.</p></div>
-                {deliveryError && <p id="gpt_plan_delivery_error" className={styles.errorSummary} role="alert">{deliveryError} <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a></p>}
+                {deliveryError && <p id="gpt_plan_delivery_error" className={styles.errorSummary} role="alert" tabIndex={-1}>{deliveryError}</p>}
+                {deliveryError && <p className={styles.fieldHint}><a href={`https://wa.me/2349124868201?text=${encodeURIComponent(failedReference ? `Enquiry reference: ${failedReference}\n\n${fullText}` : fullText)}`} target="_blank" rel="noopener noreferrer">Send details separately on WhatsApp</a> or <a href={`mailto:${SITE_CONTACT.email}`}>email the team</a>.</p>}
                 <div className={styles.sendActions}>
                   <div><h3>Ready when you are.</h3><p id="gpt_plan_submission_note">An enquiry, not a booking. No payment is taken.</p></div>
-                  <PlanButton className={styles.primary} type="submit" disabled={sending} aria-describedby="gpt_plan_submission_note gpt_plan_delivery_status">{sending ? "Sending your request…" : "Submit my enquiry"}{!sending && <Arrow />}</PlanButton>
+                  <PlanButton className={styles.primary} type="submit" disabled={sending} aria-describedby="gpt_plan_submission_note gpt_plan_delivery_status">{sending ? "Sending your request…" : deliveryError ? "Retry enquiry" : "Submit my enquiry"}{!sending && <Arrow />}</PlanButton>
                 </div>
                 <PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => void copyRequest()}>Copy details</PlanButton>
-                <p id="gpt_plan_delivery_status" className={styles.fieldHint}>{!deliveryAvailable && "Email delivery is temporarily unavailable. We will still check your answers before offering the next step."}</p><p role="status" className={styles.fieldHint}>{copyState}</p>
+                <p id="gpt_plan_delivery_status" className={styles.fieldHint}>{!deliveryAvailable && "Email sending is temporarily unavailable. You can copy your enquiry details."}</p><p role="status" className={styles.fieldHint}>{copyState}</p>
                 {showCopy && <label className={styles.copyLabel}>Your request<textarea readOnly rows={12} value={fullText} onFocus={(event) => event.target.select()} /></label>}
               </>}
               {stage === 3 && <div className={styles.navigation}><PlanButton className={styles.back} type="button" onClick={back} disabled={busy || sending}><Arrow back />Previous: Contact</PlanButton></div>}
-              {stage < 3 && ((screen === "choose" || screen === "tripKind")
-                /* Choosing a row continues on its own, so no visible button.
-                   This one stays for keyboard and screen-reader users, who
-                   select with arrow keys and then press Enter. */
-                ? <PlanButton className={styles.srOnly} type="submit" disabled={busy || !path}>Continue</PlanButton>
-                : <div className={styles.navigation}>
-                  <PlanButton className={styles.back} type="button" onClick={back} disabled={busy}><Arrow back />{stage === 0 ? (item && path === context.type ? "Review selection" : "Request type") : `Previous: ${stage === 1 ? "Your trip" : "What you need"}`}</PlanButton>
-                  <PlanButton className={styles.primary} type="submit" disabled={busy}>Continue <Arrow /></PlanButton>
-                </div>)}
+              {stage < 3 && <div className={styles.navigation}>
+                {screen !== "choose" && screen !== "tripKind" && <PlanButton className={styles.back} type="button" onClick={back} disabled={busy}><Arrow back />{stage === 0 ? (item && path === context.type ? "Review selection" : "Request type") : `Previous: ${stage === 1 ? "Your trip" : "What you need"}`}</PlanButton>}
+                <PlanButton className={styles.primary} type="submit" disabled={busy || ((screen === "choose" || screen === "tripKind") && !path)}>Continue <Arrow /></PlanButton>
+              </div>}
             </div>}
           </>}
         </div>

@@ -10,6 +10,7 @@ const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const React = require('react');
+const submissionId = '11ee1111-2222-4333-8444-555555555555';
 const pricing = { currency: 'NGN', ngnRate: 1, usdRate: 1500, updatedAt: null };
 
 // Execute actual handlers and validators with a small hook host. This is not
@@ -143,11 +144,9 @@ test('all seven branches and every conditional service pass server validation', 
       const config = run.load('components/gpt_plan/gpt_planConfig.ts');
       const answers = answersFor(config, path, service ? { service } : {});
       for (const stage of [0, 1]) assert.deepEqual(config.validateFields(config.fieldsFor(path, stage, answers), answers), {}, `${path}/${service}/${stage}`);
-      const result = await run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan({ path, answers, contact, context: {} });
-      assert.equal(result.ok, true, `${path}/${service}`);
-      assert.equal(result.delivered, false);
-      assert.equal(result.qualified, true);
-      assert.match(new URL(result.whatsappUrl).searchParams.get('text'), /traveller@example.test/);
+      const result = await run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan({ path, answers, contact, context: {}, submissionId });
+      assert.equal(result.status, 'failed', `${path}/${service}`);
+      assert.match(result.message, /temporarily unavailable/);
     }
   }
 });
@@ -156,18 +155,21 @@ test('malformed and missing qualification/contact answers are rejected before de
   const run = runtime();
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
   const submit = run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan;
-  const valid = { path: 'trip', answers: answersFor(config, 'trip'), contact, context: {} };
+  const valid = { path: 'trip', answers: answersFor(config, 'trip'), contact, context: {}, submissionId };
   for (const key of ['destination', 'travellers', 'budget', 'travellerType', 'tripPurpose']) {
-    assert.equal((await submit({ ...valid, answers: { ...valid.answers, [key]: '' } })).ok, false, key);
+    assert.equal((await submit({ ...valid, answers: { ...valid.answers, [key]: '' } })).status, 'invalid', key);
   }
   for (const patch of [{ budget: 'fake' }, { destination: ['Atlantis'] }, { destination: ['Japan', 'Japan'] }, { travellers: '1.5' }, { support: ['fake'] }, { timing: '31 February 2027' }, { timing: '19 April 2027 to 12 April 2027' }]) {
-    assert.equal((await submit({ ...valid, answers: { ...valid.answers, ...patch } })).ok, false, JSON.stringify(patch));
+    assert.equal((await submit({ ...valid, answers: { ...valid.answers, ...patch } })).status, 'invalid', JSON.stringify(patch));
   }
   for (const patch of [{ email: 'bad' }, { consent: '' }, { channel: 'fake' }, { channel: 'Phone', phone: '---' }]) {
-    assert.equal((await submit({ ...valid, contact: { ...contact, ...patch } })).ok, false);
+    assert.equal((await submit({ ...valid, contact: { ...contact, ...patch } })).status, 'invalid');
   }
-  assert.equal((await submit({ ...valid, company: 'bot' })).ok, false);
-  assert.equal((await submit({ ...valid, path: 'fake' })).ok, false);
+  assert.equal((await submit({ ...valid, company: 'bot' })).status, 'invalid');
+  assert.equal((await submit({ ...valid, path: 'fake' })).status, 'invalid');
+  const rejected = await submit({ ...valid, contact: { ...contact, email: 'bad' } });
+  assert.equal(rejected.stage, 2);
+  assert.ok(rejected.errors.email);
   assert.equal(run.sent.length, 0);
 });
 
@@ -192,9 +194,14 @@ test('invalid numeric filter input reports an error instead of silently removing
   }
 });
 
-test('a completed receipt cannot submit again, and failed email delivery offers review/retry', async () => {
-  let calls = 0;
-  const run = runtime({ submitPlan: async () => { calls++; return { ok: true, reference: 'TN-MOCK1234', delivered: false, qualified: true, whatsappUrl: 'https://wa.me/2349124868201' }; } });
+test('pending taps are locked, failed requests retain answers and retry the same enquiry', async () => {
+  const ids = [];
+  const run = runtime({ submitPlan: async ({ submissionId: id }) => {
+    ids.push(id);
+    const reference = `TN-${id.slice(0, 8).toUpperCase()}`;
+    return ids.length === 1 ? { status: 'unconfirmed', reference, message: 'We could not confirm that your enquiry was sent.' }
+      : { status: 'accepted', reference, qualified: true };
+  } });
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
   const Component = run.load('components/gpt_plan/gpt_PlanFlow.tsx').default;
   const props = { context: { type: 'trip' }, deliveryAvailable: true };
@@ -224,14 +231,18 @@ test('a completed receipt cannot submit again, and failed email delivery offers 
     form(tree).props.onSubmit(event);
     await new Promise(resolve => setImmediate(resolve));
     tree = run.render(Component, props);
-    assert.equal(calls, 1);
+    assert.equal(ids.length, 1);
+    assert.match(text(tree), /Retry enquiry/);
+    assert.doesNotMatch(text(tree), /Enquiry submitted/);
+    assert.match(text(tree), /Test Traveller/);
     form(tree).props.onSubmit(event);
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(calls, 1, 'Enter on receipt must not resend the enquiry');
-    find(tree, n => n.props?.type === 'button' && /Review and retry/.test(text(n))).props.onClick();
     tree = run.render(Component, props);
-    assert.ok(nodes(tree).some(n => n.props?.className?.includes?.('review')));
-    assert.match(text(tree), /Test Traveller/);
+    assert.equal(ids.length, 2);
+    assert.equal(ids[0], ids[1]);
+    assert.match(text(tree), /Enquiry submitted/);
+    form(tree).props.onSubmit(event);
+    assert.equal(ids.length, 2);
   } finally {
     globalThis.window = oldWindow; globalThis.document = oldDocument; globalThis.requestAnimationFrame = oldRaf;
   }
@@ -311,16 +322,13 @@ test('qualification and per-process rate limits apply even when email is unavail
   const run = runtime();
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
   const submit = run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan;
-  const request = { path: 'trip', answers: answersFor(config, 'trip', { budget: '$2k-$5k' }), contact, context: {} };
-  assert.equal((await submit({ ...request, answers: { ...request.answers, budget: '< $2k' } })).ok, false);
+  const request = { path: 'trip', answers: answersFor(config, 'trip', { budget: '$2k-$5k' }), contact, context: {}, submissionId };
+  assert.equal((await submit({ ...request, answers: { ...request.answers, budget: '< $2k' } })).status, 'invalid');
   for (let i = 0; i < 5; i++) {
     const result = await submit(request);
-    assert.equal(result.ok, true);
-    assert.equal(result.qualified, true);
-    assert.match(result.whatsappUrl, /^https:\/\/wa\.me\//);
-    assert.equal(result.delivered, false);
+    assert.equal(result.status, 'failed');
   }
-  assert.equal((await submit(request)).ok, false);
+  assert.equal((await submit(request)).status, 'invalid');
   assert.equal(run.sent.length, 0);
 });
 
@@ -333,8 +341,8 @@ test('visa-only and tour-only requests skip the budget filter, other requests ke
     const answers = answersFor(config, path, patch);
     assert.equal(config.fieldsFor(path, 1, answers).some(field => field.id === 'budget'), !exempt, path);
     // A stale budget answer from another path must not block an exempt request.
-    const result = await submit({ path, answers: { ...answers, budget: '< $2k' }, contact, context: {} });
-    assert.equal(result.ok, exempt, path); assert.equal(Boolean(result.whatsappUrl), exempt, path);
+    const result = await submit({ path, answers: { ...answers, budget: '< $2k' }, contact, context: {}, submissionId });
+    assert.equal(result.status, exempt ? 'failed' : 'invalid', path);
   }
 });
 
@@ -458,21 +466,17 @@ test('campaign countries stay fixed, and changing a campaign resets its scope in
   });
 });
 
-test('pointer activation of the already-selected request type resumes the form', async () => {
+test('request type selection stays on the current screen until Continue', async () => {
   const run = runtime();
-  await withFormEnvironment(async flushTimers => {
+  await withFormEnvironment(async () => {
     const flow = mountFlow(run, { type: 'trip' });
     find(flow.render(), n => n.props?.type === 'button' && /Change what I need/.test(text(n))).props.onClick();
     const radio = find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'trip');
-    assert.equal(radio.props.checked, true);
-    find(flow.render(), n => n.type === 'label' && n.props.onPointerDown && nodes(n).some(child => child.props?.name === 'path' && child.props.value === 'trip')).props.onPointerDown();
-    radio.props.onClick();
-    flushTimers();
+    radio.props.onChange();
+    assert.match(text(flow.render()), /What would you like us to handle/);
+    form(flow.render()).props.onSubmit(event);
     assert.match(text(flow.render()), /How would you like to travel/);
-    const bespoke = find(flow.render(), n => n.props?.name === 'path' && n.props.value === 'trip');
-    find(flow.render(), n => n.type === 'label' && n.props.onPointerDown && nodes(n).some(child => child.props?.name === 'path' && child.props.value === 'trip')).props.onPointerDown();
-    bespoke.props.onClick();
-    flushTimers();
+    form(flow.render()).props.onSubmit(event);
     assert.ok(flow.fields().fields.length);
   });
 });

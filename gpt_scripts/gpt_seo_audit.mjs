@@ -71,7 +71,7 @@ function directives(page, parsed) {
 const noindex = /\b(?:noindex|none)\b/i;
 const catalogue = "/campaigns";
 const isTripLink = path => /^\/campaigns\/(?!gpt_)[a-z\d]+(?:-[a-z\d]+)*$/.test(path);
-const expected = new Set(["/", catalogue, "/campaigns/china", "/services"]);
+const expected = new Set(["/", catalogue, "/campaigns/china"]);
 const sitemapPaths = new Set();
 
 await check("robots file and crawler access", async () => {
@@ -114,13 +114,14 @@ await check("raw catalogue links to campaign pages", async () => {
   assert.ok(campaigns.includes("/campaigns/china"), "China service page is not linked in server HTML");
   assert.ok(new Set(campaigns).size >= 3, "fewer than three crawlable campaign links");
 });
-await check("services are discoverable in raw HTML", async () => {
-  const home = inspect((await read("/")).body);
-  assert.ok(home.links.includes("/services"));
-  const { links } = inspect((await read("/services")).body);
-  const services = [...new Set(links.filter(path => /^\/services\/[a-z-]+$/.test(path)))];
-  assert.ok(services.length >= 9);
-  for (const path of services) expected.add(path);
+await check("service details are discoverable in sitemap and linked from each other", async () => {
+  const services = [...sitemapPaths].filter(path => /^\/services\/[a-z-]+$/.test(path));
+  const entry = await read("/services/visa-assistance");
+  assert.equal(entry.status, 200);
+  const linked = new Set(["/services/visa-assistance", ...inspect(entry.body).links.filter(path => /^\/services\/[a-z-]+$/.test(path))]);
+  assert.ok(linked.size >= 9);
+  if (!preview) assert.deepEqual(services.sort(), [...linked].sort());
+  for (const path of linked) expected.add(path);
 });
 if (!preview) await check("sitemap matches the discoverable public page set", () => {
   assert.deepEqual([...sitemapPaths].sort(), [...expected].sort());
@@ -156,7 +157,7 @@ for (const path of expected) {
   await check(`server-rendered schema ${path}`, async () => {
     const { markup, structured } = inspect((await read(path)).body);
     const nodes = structured.flatMap(node => node["@graph"] ?? [node]);
-    const type = path === "/" ? "WebSite" : path === catalogue ? "ItemList" : path === "/services" ? "CollectionPage" : path.startsWith("/services/") || path === "/campaigns/china" ? "Service" : "TouristTrip";
+    const type = path === "/" ? "WebSite" : path === catalogue ? "ItemList" : path.startsWith("/services/") || ["/campaigns/china", "/campaigns/canton-fair-2027", "/campaigns/china-scholarship"].includes(path) ? "Service" : "TouristTrip";
     assert.ok(nodes.some(node => node["@type"] === type), `missing ${type}`);
     if (path.startsWith("/services/")) {
       assert.ok(nodes.some(node => node["@type"] === "BreadcrumbList"), "missing service breadcrumbs");
@@ -167,7 +168,7 @@ for (const path of expected) {
       assert.ok(enquiry.searchParams.get("interest"));
     }
     if (path === "/") assert.ok(nodes.some(node => node["@type"] === "TravelAgency"));
-    const trip = nodes.find(node => node["@type"] === "TouristTrip");
+    const trip = path.startsWith("/campaigns/") && path !== "/campaigns/china" && nodes.find(node => ["TouristTrip", "Service"].includes(node["@type"]));
     if (trip) {
       const priceSpan = markup.match(/<span\b[^>]*data-gpt-currency="([A-Z]{3})"[^>]*>([^<]+)<\/span>/);
       assert.ok(priceSpan, "missing server-rendered trip price");
@@ -176,7 +177,7 @@ for (const path of expected) {
       if (priceText === "Price on request") {
         assert.equal(offer, undefined, "schema contains a price hidden from the visitor");
       } else {
-        const renderedCurrency = html.match(/data-gpt-currency="([A-Z]{3})"/)?.[1] ?? currency;
+        const renderedCurrency = currency;
         assert.equal(offer?.priceCurrency, renderedCurrency, "schema currency differs from the rendered price");
         const formatted = currency === "NGN"
           ? `₦${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(offer.price ?? offer.lowPrice)}`
@@ -199,7 +200,7 @@ for (const [path, target] of [["/trips", catalogue], ["/apply", "/plan"], ["/enq
     assert.equal((await read(target)).status, 200, "redirect target is not a direct 200");
   });
 }
-const privatePaths = ["/plan", "/plan?interest=Inspection", "/campaigns?country=Japan", "/campaigns/gpt_trips/gallery?gpt_view=index",
+const privatePaths = ["/plan", "/services", "/tours", "/plan?interest=Inspection", "/campaigns?country=Japan", "/campaigns/gpt_trips/gallery?gpt_view=index",
   "/campaigns/gpt_plan/gallery?gpt_view=plan", "/campaigns/gpt_services/gallery?gpt_view=services", "/campaigns/visa-assistance/gallery?gpt_view=service", ...Array.from(expected).filter(isTripLink).map(path => `${path}/gallery`)];
 for (const path of privatePaths) {
   await check(`noindex ${path}`, async () => {

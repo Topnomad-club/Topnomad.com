@@ -65,19 +65,19 @@ export function tripJsonLd(trip: Campaign, pricing: CurrencyPricing) {
     description: `${trip.introduction} ${trip.handledDescription}`,
     url,
     image: `${SITE_URL}${trip.hero.src}`,
-    itinerary: {
+    ...(trip.kind !== "visa" && { itinerary: {
       "@type": "ItemList",
       itemListElement: trip.journey.filter((card) => card.kind === "destination").map((card, index) => ({
         "@type": "ListItem", position: index + 1, item: { "@type": "Place", name: card.title, description: card.days ? `${card.days} ${card.days === 1 ? "day" : "days"}` : "Dates and duration confirmed with the team" },
       })),
-    },
+    } }),
     provider: { "@id": `${SITE_URL}/#organization` },
     offers: {
       "@type": trip.priceFrom ? "AggregateOffer" : "Offer",
       ...(trip.priceFrom ? { lowPrice: price ?? trip.price } : { price: price ?? trip.price }),
       priceCurrency: price === null ? trip.baseCurrency ?? "NGN" : pricing.currency,
       url,
-      description: `${trip.kind === "visa" ? `Visa assistance only${trip.offers ? ". Embassy fees extra" : ""}` : "Per person sharing"}. ${trip.dateLabel}.`,
+      description: `${trip.kind === "visa" ? `Visa assistance only${trip.offers ? ". Embassy fees extra" : ""}` : (trip.priceBasis ? "Per person, based on room sharing" : "Per person")}. ${trip.dateLabel}.`,
     },
   };
 }

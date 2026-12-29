@@ -19,7 +19,7 @@ function setup(responses, env = { RESEND_API_KEY: "test-only" }) {
     assert.equal(options.method, "POST");
     assert.equal(options.headers.Authorization, "Bearer test-only");
     const response = responses[sent.length];
-    sent.push(JSON.parse(options.body));
+    sent.push({ ...JSON.parse(options.body), key: options.headers["Idempotency-Key"] });
     if (!response || response instanceof Error) throw response ?? new Error("Unexpected email attempt");
     return response;
   };
@@ -37,7 +37,7 @@ function setup(responses, env = { RESEND_API_KEY: "test-only" }) {
       return require(name);
     }
     vm.runInThisContext(`(function (require, module, exports, process, fetch, console) { ${code}\n })`, { filename: file })(
-      localRequire, module, module.exports, { env }, fetch, { error() {} },
+      localRequire, module, module.exports, { env }, fetch, { error() {}, info() {} },
     );
     loaded.set(file, module.exports);
     return module.exports;
@@ -57,7 +57,7 @@ function setup(responses, env = { RESEND_API_KEY: "test-only" }) {
     }
   }
   const request = {
-    path: "trip", answers, company: "", context: {},
+    path: "trip", submissionId: "11ee1111-2222-4333-8444-555555555555", answers, company: "", context: {},
     contact: { name: "Test Traveller", email: "traveller@example.test", channel: "Email", consent: "yes" },
   };
   return { submitPlan, request, sent };
@@ -69,7 +69,7 @@ const rejected = () => Response.json({ message: "Mock rejection" }, { status: 40
 test("v2 notifies the v1 team inbox with the verified-domain sender and traveller Reply-To", async () => {
   const app = setup([accepted()]);
   const result = await app.submitPlan(app.request);
-  assert.equal(result.delivered, true);
+  assert.equal(result.status, "accepted");
   assert.equal(app.sent.length, 1);
   assert.equal(app.sent[0].from, "Top Nomads enquiries <info@topnomads.club>");
   assert.deepEqual(app.sent[0].to, ["topnomadsclub@gmail.com"]);
@@ -77,28 +77,31 @@ test("v2 notifies the v1 team inbox with the verified-domain sender and travelle
   assert.match(app.sent[0].text, /Qualification: Qualified/);
 });
 
-test("an acknowledged fallback carries the same reference and respects the configured inbox", async () => {
-  const app = setup([rejected(), accepted()], { RESEND_API_KEY: "test-only", TOP_NOMAD_FORMS_RECIPIENT: "ops@example.test" });
+test("provider rejection sends once and respects the configured inbox", async () => {
+  const app = setup([rejected()], { RESEND_API_KEY: "test-only", TOP_NOMAD_FORMS_RECIPIENT: "ops@example.test" });
   const result = await app.submitPlan(app.request);
-  assert.equal(result.delivered, true);
-  assert.equal(app.sent.length, 2);
-  for (const message of app.sent) {
-    assert.deepEqual(message.to, ["ops@example.test"]);
-    assert.ok(message.subject.includes(result.reference));
-    assert.match(message.text, /traveller@example.test/);
-  }
-  assert.equal(app.sent[1].from, "Top Nomads system <info@topnomads.club>");
+  assert.equal(result.status, "failed");
+  assert.equal(app.sent.length, 1);
+  assert.deepEqual(app.sent[0].to, ["ops@example.test"]);
+  assert.ok(app.sent[0].subject.includes(result.reference));
+  assert.deepEqual(app.sent[0].tags, [{ name: "enquiry_reference", value: result.reference }]);
 });
 
-test("missing keys and unacknowledged notifications preserve qualification without claiming delivery", async () => {
+test("retry after ambiguous provider responses reuses the complete payload and idempotency key", async () => {
+  const app = setup([new DOMException("timeout", "TimeoutError"), Response.json({}), accepted()]);
+  const first = await app.submitPlan(app.request);
+  assert.equal(first.status, "unconfirmed");
+  assert.equal(app.sent.length, 1);
+  assert.equal((await app.submitPlan(app.request)).status, "unconfirmed");
+  const third = await app.submitPlan(app.request);
+  assert.equal(third.status, "accepted");
+  assert.equal(third.reference, first.reference);
+  assert.equal(app.sent[0].key, `trip-enquiry/${app.request.submissionId}`);
+  assert.deepEqual(app.sent, [app.sent[0], app.sent[0], app.sent[0]]);
+});
+
+test("missing keys fail before sending email", async () => {
   const missing = setup([], {});
-  const missingResult = await missing.submitPlan(missing.request);
-  assert.equal(missingResult.delivered, false);
+  assert.equal((await missing.submitPlan(missing.request)).status, "failed");
   assert.equal(missing.sent.length, 0);
-  const failed = setup([new Error("Mock timeout"), Response.json({})]);
-  const failedResult = await failed.submitPlan(failed.request);
-  assert.equal(failedResult.delivered, false);
-  assert.equal(failedResult.qualified, true);
-  assert.match(failedResult.whatsappUrl, /^https:\/\/wa\.me\//);
-  assert.equal(failed.sent.length, 2);
 });

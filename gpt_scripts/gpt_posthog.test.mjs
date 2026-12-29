@@ -53,7 +53,7 @@ function runtime({ env = configured, dnt = '0', host = 'www.topnomads.com', flus
       assert.ok(response, 'Unexpected request'); return response;
     };
     vm.runInThisContext(`(function(require,module,exports,window,navigator,crypto,process,fetch,console){${source}\n})`, { filename })(
-      localRequire, module, module.exports, { location }, navigator, { randomUUID: () => ids.attemptId }, { env }, fetch, { error() {}, warn() {} },
+      localRequire, module, module.exports, { location }, navigator, { randomUUID: () => ids.attemptId }, { env }, fetch, { error() {}, warn() {}, info() {} },
     );
     modules.set(filename, module.exports); return module.exports;
   }
@@ -157,17 +157,17 @@ function requestFor(run) {
     answers[field.id] = field.type === 'countries' ? ['Japan'] : field.type === 'checkboxes' ? [field.options[0]]
       : field.type === 'select' ? field.options[0] : field.type === 'budget' ? '$2k-$5k' : field.type === 'number' ? '2' : 'Not decided yet';
   }
-  return { path: 'trip', answers, contact: { name: 'private-secret', email: 'traveller@example.test', consent: 'yes', channel: 'Email' }, context: {}, company: '', telemetry: ids };
+  return { path: 'trip', answers, contact: { name: 'private-secret', email: 'traveller@example.test', consent: 'yes', channel: 'Email' }, context: {}, company: '', telemetry: ids, submissionId: '11ee1111-2222-4333-8444-555555555555' };
 }
 
 test('validated requests and truthful provider outcomes are captured separately without personal answers', async () => {
-  for (const [responses, key, delivered, route] of [[[], '', false, 'unavailable'], [[Response.json({ id: 'mail-id' })], 'test-only', true, 'primary'], [[Response.json({}, { status: 503 }), Response.json({ id: 'fallback-id' })], 'test-only', true, 'fallback'], [[new Error('offline'), Response.json({})], 'test-only', false, 'failed']]) {
+  for (const [responses, key, status, route] of [[[], '', 'failed', 'unavailable'], [[Response.json({ id: 'mail-id' })], 'test-only', 'accepted', 'primary'], [[Response.json({}, { status: 503 })], 'test-only', 'unconfirmed', 'failed'], [[new Error('offline')], 'test-only', 'unconfirmed', 'failed']]) {
     const run = runtime({ env: { ...configured, RESEND_API_KEY: key }, responses });
     const result = await run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan(requestFor(run));
-    assert.equal(result.delivered, delivered);
+    assert.equal(result.status, status);
     await run.completeAfter();
     assert.deepEqual(run.server.map(event => event.event), ['plan_request_validated', 'plan_delivery_result']);
-    assert.equal(run.server[1].properties.delivered, delivered); assert.equal(run.server[1].properties.delivery_route, route);
+    assert.equal(run.server[1].properties.status, status); assert.equal(run.server[1].properties.delivery_route, route);
     assert.doesNotMatch(JSON.stringify(run.server), /private-secret|traveller@example|Japan|\$2k/);
   }
 });
@@ -175,7 +175,7 @@ test('validated requests and truthful provider outcomes are captured separately 
 test('validation rejects are visible without being counted as completed requests', async () => {
   const run = runtime(); const request = requestFor(run); request.contact.consent = '';
   const result = await run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan(request);
-  assert.equal(result.ok, false); await run.completeAfter();
+  assert.equal(result.status, "invalid"); await run.completeAfter();
   assert.deepEqual(run.server.map(event => event.event), ['plan_request_rejected']);
   assert.deepEqual(run.server[0].properties.field_ids, ['consent']);
   assert.equal(run.sends.length, 0);

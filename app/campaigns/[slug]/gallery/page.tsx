@@ -27,7 +27,6 @@ type CampaignRouteProps = {
 export async function generateMetadata({ params, searchParams }: CampaignRouteProps): Promise<Metadata> {
   const { slug } = await params;
   const { gpt_view: view } = await searchParams;
-  if (slug === "gpt_services" && view === "services") return pageMetadata("/services", "Travel Services & Concierge | Top Nomads", "Explore visa assistance, flight and hotel booking, airport transfers, tours and group travel planning with Top Nomads. Request one service or a complete trip.", homeShareImage);
   if (view === "service") {
     const service = travelServices.find(item => item.slug === slug);
     if (!service) notFound();
@@ -42,14 +41,14 @@ export async function generateMetadata({ params, searchParams }: CampaignRoutePr
     return pageMetadata("/campaigns", "Trips Worth Making | Top Nomads",
       "Browse Top Nomads trips to Africa, Southeast Asia and Mexico. Compare dates, itineraries, prices and inclusions, or ask us to plan a custom journey.", homeShareImage);
   }
-  if (slug === "gpt_plan" && view === "plan") {
+  if ((slug === "gpt_plan" && view === "plan") || (slug === "gpt_services" && view === "services")) {
     return pageMetadata("/plan", "Plan My Trip | Top Nomads",
       "Tell Top Nomads about your trip, visa or travel needs so our team can help you plan the next step.", homeShareImage, false);
   }
   if (view === "trip") {
     const trip = getCampaign(slug);
     if (!trip || trip.archived) return {};
-    return pageMetadata(`/campaigns/${slug}`, `${trip.title} | Top Nomads`,
+    return pageMetadata(`/campaigns/${trip.slug}`, `${trip.title} | Top Nomads`,
       `${trip.dateLabel.split(" · ")[0]}. ${trip.introduction} See what’s included and enquire about availability.`, trip.hero);
   }
   const campaign = [...TRIP_GALLERIES, ...CAMPAIGNS].find((entry) => entry.slug === slug);

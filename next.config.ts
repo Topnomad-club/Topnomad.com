@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", ...(canIndexDeployment() ? { missing: [productionHost] } : {}), headers: noindex },
-      { source: "/plan", headers: noindex },
+      ...["/plan", "/services", "/tours"].map(source => ({ source, headers: noindex })),
       { source: "/campaigns/:slug/gallery", headers: noindex },
       ...["q", "country", "region", "min", "max", "sort", "budgetCurrency"].map(key => ({
         source: "/campaigns", has: [{ type: "query" as const, key }], headers: noindex,

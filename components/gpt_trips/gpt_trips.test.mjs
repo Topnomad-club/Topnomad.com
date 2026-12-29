@@ -183,7 +183,7 @@ test("typed countries without a campaign get a named recovery and prefilled form
 test("every new sales page has 5.5m sharing pricing, correct cards, compact logo and contextual back navigation with current payment terms", () => {
   for (const campaign of multiDestination) {
     const html = renderToStaticMarkup(React.createElement(CampaignSalesPage, { campaign }));
-    assert.match(html, /₦5,500,000/); assert.match(html, /per person sharing/);
+    assert.match(html, /₦5,500,000/); assert.match(html, /per person/);
     assert.match(html, /id="gpt-campaign-brand-link"[^>]*href="\/"/);
     assert.match(html, /id="gpt-campaign-back"[^>]*href="\/campaigns"/);
     assert.match(html, /Separate quote/); assert.match(html, /Not what you had in mind/);
@@ -240,7 +240,7 @@ test("each package card explains the full package before its localized price", (
     const lead = trip.priceFrom ? "From" : "All for";
     assert.ok(card.indexOf("Flights, stays") < card.indexOf(lead));
     assert.ok(card.indexOf(lead) < card.indexOf('class="cardPrice"'));
-    assert.ok(card.includes(trip.priceBasis ?? "per person"));
+    assert.ok(card.includes("per person"));
     assert.doesNotMatch(card, /—|&mdash;|&#8212;/);
   }
   assert.equal(catalogue.tripPackageInclusions({ ...sales.campaigns[0], inclusionsConfirmed: false }), "");
