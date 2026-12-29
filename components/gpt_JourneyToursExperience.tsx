@@ -500,18 +500,6 @@ async function buildDesktop(
   };
 }
 
-/**
- * Mobile branch: two deliberately composed chapters. Section 03 uses
- * a short vertical version of the desktop object-identity sequence;
- * Section 04 keeps the reference template's polar arc in a phone-sized
- * pinned range. Reduced motion never enters this branch.
- */
-async function buildMobile(root: HTMLElement, isCurrent: () => boolean = () => true): Promise<Teardown | null> {
-  await waitForFonts();
-  if (!root.isConnected || !isCurrent()) return null;
-  return buildMobileJourneyStory(root);
-}
-
 export default function JourneyToursExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -570,36 +558,40 @@ export default function JourneyToursExperience() {
       });
 
       mm.add("(max-width: 780px) and (prefers-reduced-motion: no-preference)", () => {
-        // Decide the short-screen fallback on entry. A collapsing URL bar must
-        // not switch the entire story between enhanced and document layouts.
-        if (window.innerHeight < 600) return;
+        // Height only decides eligibility on entry or a genuine width change.
+        // A moving URL bar must not switch the story to document flow.
+        let useStory = window.innerHeight >= 600;
+        let fontsReady = false;
         let cancelled = false;
         let teardown: Teardown | null = null;
-        let generation = 0;
         let viewportWidth = window.innerWidth;
-        let mobileResizeTimer: ReturnType<typeof setTimeout> | undefined;
+        let rebuildFrame = 0;
         const rebuild = () => {
-          const currentGeneration = ++generation;
+          rebuildFrame = 0;
           teardown?.();
-          teardown = null;
-          void buildMobile(root, () => !cancelled && currentGeneration === generation).then(result => {
-            if (cancelled || currentGeneration !== generation) { result?.(); return; }
-            teardown = result;
-          });
+          teardown = useStory ? buildMobileJourneyStory(root) : null;
+          // Other chapters still use ScrollTrigger. Measure their new offsets
+          // safely after the native Journey stage changes document height.
+          ScrollTrigger.refresh(true);
         };
-        rebuild();
+        void waitForFonts().then(() => {
+          if (cancelled || !root.isConnected) return;
+          fontsReady = true;
+          if (useStory) rebuild();
+        });
         const onResize = () => {
-          // svh stages stay stable as mobile browser chrome changes height.
+          // MobileViewport measures the new orientation in the resize event.
+          // Rebuild in one frame without temporarily releasing the sticky stage.
           if (window.innerWidth === viewportWidth) return;
           viewportWidth = window.innerWidth;
-          clearTimeout(mobileResizeTimer);
-          mobileResizeTimer = setTimeout(rebuild, 220);
+          useStory = window.innerHeight >= 600;
+          if (fontsReady && !rebuildFrame) rebuildFrame = requestAnimationFrame(rebuild);
         };
         window.addEventListener("resize", onResize);
 
         return () => {
           cancelled = true;
-          clearTimeout(mobileResizeTimer);
+          cancelAnimationFrame(rebuildFrame);
           window.removeEventListener("resize", onResize);
           teardown?.();
         };

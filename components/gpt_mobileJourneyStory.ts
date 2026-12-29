@@ -1,5 +1,4 @@
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { connectorPlacement } from "./gpt_journeyConnector";
 import { journeyImageFit, journeyCounterScale } from "./gpt_journeyImageFit";
 
@@ -36,9 +35,7 @@ export function buildMobileJourneyStory(root: HTMLElement) {
   prewarm.observe(track);
   root.dataset.motion = "on";
   root.dataset.mobileStory = "on";
-  let timeline: gsap.core.Timeline;
-  let trigger: ScrollTrigger;
-  let contextCleanup = () => {};
+  let stopRendering = () => {};
   const context = gsap.context(() => {
     gsap.set([acts, tours, ...media, ...labels, ...copies, intro, promise, plane, frame, ...cards, toursCopy], { clearProps: "transform,opacity,visibility" });
     const bounds = stage.getBoundingClientRect();
@@ -116,9 +113,13 @@ export function buildMobileJourneyStory(root: HTMLElement) {
     gsap.set(tours, { autoAlpha: 0 });
     gsap.set(toursCopy, { autoAlpha: 0, y: 18 });
     gsap.set(cards, { autoAlpha: 0 });
-    timeline = gsap.timeline({ paused: true, onUpdate: () => {
+    const setPlaneScaleX = gsap.quickSetter(plane, "scaleX");
+    const setPlaneScaleY = gsap.quickSetter(plane, "scaleY");
+    const timeline = gsap.timeline({ paused: true, onUpdate: () => {
       // Invert the actual rendered frame scale, never interpolate reciprocals.
-      gsap.set(plane, journeyCounterScale(Number(gsap.getProperty(frame, "scaleX")), Number(gsap.getProperty(frame, "scaleY"))));
+      const { scaleX, scaleY } = journeyCounterScale(Number(gsap.getProperty(frame, "scaleX")), Number(gsap.getProperty(frame, "scaleY")));
+      setPlaneScaleX(scaleX);
+      setPlaneScaleY(scaleY);
     } });
     timeline.to(intro, { autoAlpha: 1, y: 0, duration: 0.035 }, 0);
     labels.forEach((label, i) => {
@@ -148,18 +149,36 @@ export function buildMobileJourneyStory(root: HTMLElement) {
     timeline.to(toursCopy, { autoAlpha: 0, y: -15, duration: 0.04 }, 0.59);
     timeline.to(state, { arc: 1, duration: 0.22, ease: "none", onUpdate: positionCards }, 0.58);
     timeline.to({}, { duration: 0.2 }, 0.8);
-    trigger = ScrollTrigger.create({
-      id: "gpt-mobile-journey-story", trigger: track, start: "top top", end: "bottom bottom",
-      animation: timeline, scrub: 0.12,
-      onRefresh: self => { timeline.totalProgress(self.progress); },
-    });
-    const sync = () => { trigger.getTween()?.progress(1); timeline.totalProgress(trigger.progress); };
-    window.addEventListener("gpt:scroll-restored", sync);
-    contextCleanup = () => window.removeEventListener("gpt:scroll-restored", sync);
+    // The sticky stage releases at track height minus stage height. Use that
+    // same distance even when the browser toolbar changes the live viewport.
+    let frameRequest = 0;
+    let lastProgress = -1;
+    const render = () => {
+      frameRequest = 0;
+      const distance = track.offsetHeight - stage.offsetHeight;
+      const progress = gsap.utils.clamp(0, 1, -track.getBoundingClientRect().top / Math.max(1, distance));
+      if (progress === lastProgress) return;
+      lastProgress = progress;
+      timeline.totalProgress(progress);
+    };
+    const scheduleRender = () => {
+      if (!frameRequest) frameRequest = window.requestAnimationFrame(render);
+    };
+    render();
+    window.addEventListener("scroll", scheduleRender, { passive: true });
+    window.addEventListener("resize", scheduleRender);
+    const restore = () => { window.cancelAnimationFrame(frameRequest); render(); };
+    window.addEventListener("gpt:scroll-restored", restore);
+    stopRendering = () => {
+      window.cancelAnimationFrame(frameRequest);
+      window.removeEventListener("scroll", scheduleRender);
+      window.removeEventListener("resize", scheduleRender);
+      window.removeEventListener("gpt:scroll-restored", restore);
+    };
   }, root);
-  ScrollTrigger.refresh();
   return () => {
-    contextCleanup(); context.revert();
+    stopRendering();
+    context.revert();
     prewarm.disconnect();
     tours.id = anchor.id;
     anchor.remove();
