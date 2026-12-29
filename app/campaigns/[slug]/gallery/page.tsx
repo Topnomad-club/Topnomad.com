@@ -35,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: CampaignRoutePr
   }
   if (slug === "china" && view === "trip") {
     return pageMetadata("/campaigns/china", "China Visa Support | Top Nomads",
-      "Get China visa support for first and repeat visits and groups of five. Compare the options and prices.",
+      "Get China visa support for first and repeat visits, groups of five and scholarship students. Compare the options and prices.",
       { src: CHINA_CAMPAIGN.coverImage, alt: CHINA_CAMPAIGN.coverAlt, width: 1536, height: 1024 });
   }
   if (slug === "gpt_trips" && view === "index") {

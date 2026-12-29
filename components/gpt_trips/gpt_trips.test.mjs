@@ -78,7 +78,7 @@ test("Trips shows departures before a dedicated China service feature", () => {
 test("China lists visa support only, with the Canton Fair visa beside the recurring visas", () => {
   const html = renderToStaticMarkup(React.createElement(ChinaCampaignPage, { image: "/images/gpt_spotlight_china_campaign_1536.webp" }));
   assert.match(html, /Visa support[\s\S]*Canton Fair/);
-  for (const price of ['₦2,250,000', '₦450,000', '₦1,500,000', '₦300,000', '₦600,000']) {
+  for (const price of ['₦2,250,000', '₦450,000', '₦1,500,000', '₦4,200,000', '₦300,000', '₦600,000']) {
     assert.ok(html.includes(price));
   }
   const requests = [...html.matchAll(/id="gpt-china-service-\d+" href="([^"]+)"/g)];
@@ -91,11 +91,12 @@ test("China lists visa support only, with the Canton Fair visa beside the recurr
     assert.equal(url.searchParams.get("interest"), `China: ${CHINA_OFFERS[index].title}`);
   });
   assert.match(html, /additional 50%, subject to availability/);
-  assert.doesNotMatch(html, /[Ss]cholarship|Concierge<|520,000/);
+  assert.match(html, /do not guarantee a scholarship/);
+  assert.doesNotMatch(html, /Concierge<|520,000/);
 });
 
 test("the multi-destination package has exact destinations, total days and per-person pricing without inherited terms", () => {
-  assert.deepEqual(multiDestination.map((trip) => trip.price), [6500000]);
+  assert.deepEqual(multiDestination.map((trip) => trip.price), [5500000]);
   assert.deepEqual(multiDestination.map((trip) => trip.days), [10]);
   assert.deepEqual(multiDestination.map((trip) => trip.journey.filter((card) => card.kind === "destination").map((card) => card.days)), [[5,5]]);
   multiDestination.forEach((trip) => {
@@ -120,8 +121,8 @@ test("facets OR within a group and AND across groups, with honest region taxonom
   assert.equal(filterLegacy({ ...empty, regions: ["North America"] })[0].countries[0], "Mexico");
 });
 test("budget compares the whole per-person amount and validates reversed limits", () => {
-  assert.equal(filterLegacy({ ...empty, min: "6500000", max: "6500000" }).length, 1);
-  assert.equal(filterLegacy({ ...empty, max: "6499999" }).length, 3);
+  assert.equal(filterLegacy({ ...empty, min: "5500000", max: "5500000" }).length, 1);
+  assert.equal(filterLegacy({ ...empty, max: "5499999" }).length, 3);
   assert.match(catalogue.tripBudgetError({ ...empty, min: "7000000", max: "6000000" }), /Minimum budget/);
   assert.equal(filterLegacy({ ...empty, min: "7000000", max: "6000000" }).length, 0);
 });
@@ -150,7 +151,7 @@ test("catalogue SSR exposes all eight campaigns with trip links, native forms an
   assert.match(html, /src="\/brand\/gpt_logo_h_color.png"/);
   assert.match(html, /method="get"/); assert.match(html, /name="sort"/);
   assert.match(html, /id="gpt-trip-filter-dialog"/);
-  assert.doesNotMatch(html, /₦5,500,000|(?<!3)1 December|50% deposit|—/);
+  assert.doesNotMatch(html, /(?<!3)1 December|50% deposit|—/);
 });
 test("no-results keeps filters and offers clear recovery and the prefilled qualification form", () => {
   const html = renderToStaticMarkup(React.createElement(TripsIndex, { initialFilters: { ...empty, regions: ["Oceania"] } }));
@@ -178,14 +179,14 @@ test("typed countries without a campaign get a named recovery and prefilled form
   assert.deepEqual(catalogue.tripEnquiryCountries({ ...empty, q: "quiet beaches" }), []);
   assert.deepEqual(catalogue.tripEnquiryCountries({ ...empty, q: "Algeria", countries: ["Japan"] }), ["Japan"]);
 });
-test("every new sales page has 6.5m pricing, correct cards, compact logo and contextual back navigation with current payment terms", () => {
+test("every new sales page has sharing and single room pricing, correct cards, compact logo and contextual back navigation with current payment terms", () => {
   for (const campaign of multiDestination) {
     const html = renderToStaticMarkup(React.createElement(CampaignSalesPage, { campaign }));
-    assert.match(html, /₦6,500,000/); assert.match(html, /per person/);
+    assert.match(html, /₦5,500,000/); assert.match(html, /per person sharing/); assert.match(html, /Single room: [\s\S]{0,60}₦6,500,000/);
     assert.match(html, /id="gpt-campaign-brand-link"[^>]*href="\/"/);
     assert.match(html, /id="gpt-campaign-back"[^>]*href="\/campaigns"/);
     assert.match(html, /Separate quote/); assert.match(html, /Not what you had in mind/);
-    assert.doesNotMatch(html, /An earlier campaign|Back to home|All trips|50%|(?<!3)1 December|₦5,500,000|\b1 days\b|—/);
+    assert.doesNotMatch(html, /An earlier campaign|Back to home|All trips|50%|(?<!3)1 December|\b1 days\b|—/);
     assert.equal((html.match(/data-campaign-card="true"/g) ?? []).length, campaign.journey.length);
   }
 });
@@ -329,14 +330,13 @@ test("the collection publishes eight unique QR routes, drops withdrawn ones and 
 test("developer pack preserves source currencies, starting prices and specific payment terms", () => {
   for (const slug of ['morocco', 'egypt', 'zanzibar']) {
     const offer = sales.getCampaign(slug);
-    assert.equal(offer.price, 3000000); assert.equal(offer.priceFrom, true);
+    assert.equal(offer.price, 3300000); assert.equal(offer.priceFrom, true);
     assert.match(offer.paymentNote, /two instalments/);
   }
-  assert.equal(sales.getCampaign('valentines-dubai-qatar').price, 6110000);
+  assert.equal(sales.getCampaign('valentines-dubai-qatar').price, 6600000);
   assert.equal(sales.getCampaign('valentines-singapore').price, 3999000);
-  for (const [slug, price] of [['wyd-seoul-2027', 3500], ['seoul-qatar-retreat', 4500]]) {
-    const offer = sales.getCampaign(slug); assert.equal(offer.baseCurrency, 'USD'); assert.equal(offer.price, price);
-  }
+  for (const [slug, price] of [['wyd-seoul-2027', 5300000], ['seoul-qatar-retreat', 6600000]]) assert.equal(sales.getCampaign(slug).price, price);
+  for (const offer of sales.campaigns) { assert.equal(offer.baseCurrency, undefined); assert.ok(offer.singleRoomPrice > offer.price); }
   for (const campaign of sales.campaigns) {
     assert.equal(campaign.firstPaymentDate, undefined); assert.equal(campaign.balanceDate, undefined);
     assert.doesNotMatch(renderToStaticMarkup(React.createElement(CampaignSalesPage, { campaign })), /deadline|instalment by|Balance by|Full payment by|31 December/i);
@@ -363,9 +363,10 @@ test("every pack page omits flyers and keeps the visa notice without inventing r
 
 test("mixed-currency budgets use a common display basis rather than comparing raw dollars and naira", () => {
   const pricing = { currency: 'NGN', ngnRate: 1, usdRate: 1500, updatedAt: null };
-  const filtered = catalogue.filterTrips({ ...empty, min: '6700000', max: '6800000' }, sales.campaigns, pricing);
-  assert.deepEqual(filtered.map(item => item.slug), ['seoul-qatar-retreat']);
-  const sorted = catalogue.filterTrips({ ...empty, sort: 'price-low' }, sales.campaigns, pricing);
-  assert.equal(sorted[0].price, 3000000);
-  assert.equal(sorted.at(-1).slug, 'seoul-qatar-retreat');
+  const dollarTrip = { ...sales.campaigns[0], slug: 'dollar-trip', price: 4500, baseCurrency: 'USD' };
+  const inventory = [...sales.campaigns, dollarTrip];
+  assert.deepEqual(catalogue.filterTrips({ ...empty, min: '6700000', max: '6800000' }, inventory, pricing).map(item => item.slug), ['dollar-trip']);
+  const sorted = catalogue.filterTrips({ ...empty, sort: 'price-low' }, inventory, pricing);
+  assert.equal(sorted[0].price, 3300000);
+  assert.equal(sorted.at(-1).slug, 'dollar-trip');
 });

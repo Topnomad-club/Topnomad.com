@@ -77,7 +77,7 @@ export function tripJsonLd(trip: Campaign, pricing: CurrencyPricing) {
       ...(trip.priceFrom ? { lowPrice: price ?? trip.price } : { price: price ?? trip.price }),
       priceCurrency: price === null ? trip.baseCurrency ?? "NGN" : pricing.currency,
       url,
-      description: `${trip.kind === "visa" ? "Visa assistance only. Embassy fees extra" : "Per person"}. ${trip.dateLabel}.`,
+      description: `${trip.kind === "visa" ? "Visa assistance only. Embassy fees extra" : "Per person sharing"}. ${trip.dateLabel}.`,
     },
   };
 }

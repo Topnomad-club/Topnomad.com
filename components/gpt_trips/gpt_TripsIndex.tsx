@@ -310,7 +310,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
           const uncovered = filters.countries.filter((country) => !results.some((trip) => trip.countries?.includes(country)));
           return uncovered.length > 0 && <p className={styles.uncovered}>No promo trip to {uncovered.join(", ")} yet. <a href={`${applyUrl(`A trip to ${uncovered.join(", ")}`)}${uncovered.slice(0, 3).map((country) => `&dest=${encodeURIComponent(country)}`).join("")}`}>Plan your trip to {uncovered.slice(0, 3).join(", ")}</a></p>;
         })()}
-        <p className={styles.collectionNote}>Prices are per person for the full listed journey. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
+        <p className={styles.collectionNote}>Prices are per person sharing a room, for the full listed journey. Single room prices are on each trip page. Exact travel dates, inclusions and availability are confirmed with our team. Destination images are illustrative, not a list of included excursions.</p>
       </section>
       <section className={styles.chinaFeature} id="gpt-china-catalogue" aria-labelledby="gpt-china-feature-heading">
         <div className={styles.chinaStage}>
@@ -321,7 +321,7 @@ export default function TripsIndex({ initialFilters }: { initialFilters: TripFil
             <p className={styles.chinaPurposes}>Business · Leisure</p>
             <h2 id="gpt-china-feature-heading">China visa support</h2>
             <p className={styles.chinaStatement}>{CHINA_CAMPAIGN.statement}</p>
-            <p>Visa application support for first visits, regular visitors and groups of five.</p>
+            <p>Visa application support for first visits, regular visitors, groups of five and scholarship students.</p>
             <div className={styles.actions}>
               <TransitionLink id="gpt-trips-china-campaign" href={CHINA_CAMPAIGN.detailsHref} className={styles.primary}>See China visa options <Arrow /></TransitionLink>
             </div>

@@ -26,7 +26,7 @@ const qatarCover = cover("seoul-qatar-retreat", "Supplied Seoul and Qatar retrea
 const additions: Campaign[] = [
   {
     ...common, slug: "valentines-dubai-qatar", title: "Valentine’s in Dubai & Qatar", titleLines: ["Dubai & Qatar", "for Valentine’s"],
-    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 6_110_000, priceBasis: "per person", region: "Asia",
+    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 6_600_000, singleRoomPrice: 7_850_000, priceBasis: "per person sharing", region: "Asia",
     countries: ["United Arab Emirates", "Qatar"], promise: "Two cities. One love story.",
     introduction: "Seven days across Dubai and Qatar, with your travel essentials arranged for two.",
     journeyIntroduction: "Two cities, one Valentine journey. The team confirms the nights in each destination.",
@@ -36,7 +36,7 @@ const additions: Campaign[] = [
   },
   {
     ...common, slug: "valentines-singapore", title: "Valentine’s in Singapore", titleLines: ["Singapore,", "for two"],
-    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 3_999_000, priceBasis: "per person", region: "Asia",
+    dateLabel: "February 2027", departureMonths: [2], days: 7, price: 3_999_000, singleRoomPrice: 4_700_000, priceBasis: "per person sharing", region: "Asia",
     countries: ["Singapore"], promise: "Meet me by the bay.", introduction: "A seven-day Singapore Valentine journey, with the travel essentials and tours arranged.",
     journeyIntroduction: "Seven days in Singapore. Confirm your exact travel dates and itinerary with our team.",
     journey: [stop("singapore", "Singapore", "Singapore", "A Valentine journey in Singapore, with a minimum 4-star hotel and tours included.", singaporeCover, 7)],
@@ -45,21 +45,21 @@ const additions: Campaign[] = [
   },
   {
     ...common, slug: "wyd-seoul-2027", title: "World Youth Day, Seoul", titleLines: ["World Youth Day", "Seoul"],
-    dateLabel: "1 to 9 August 2027 · Group trip", departureMonths: [8], days: 9, price: 3500, baseCurrency: "USD", region: "Asia", countries: ["South Korea"],
+    dateLabel: "1 to 9 August 2027 · Group trip", departureMonths: [8], days: 9, price: 5_300_000, singleRoomPrice: 6_250_000, priceBasis: "per person sharing", region: "Asia", countries: ["South Korea"],
     promise: "You pray. We’ll handle the visa.", introduction: "A Seoul group journey for World Youth Day, with flights, visa support, WYD registration and a 4-star hotel.",
     hero: seoulCover, flyer: flyer("wyd-seoul-2027", true),
     journeyIntroduction: "Travel to Seoul from 1 to 9 August 2027. Confirm your full programme with our team.",
     journey: [stop("seoul", "Seoul", "South Korea", "A group journey with WYD registration and a 4-star hotel. Exact activities are confirmed with the team.", seoulCover, 9)],
     services: [{ id: "flights", label: "Flights" }, { id: "visas", label: "Visa support" }, { id: "hotels", label: "4-star hotel" }, { id: "registration", label: "WYD registration" }], inclusionsConfirmed: true,
     handledLead: "The essentials for your Seoul journey.", handledDescription: "The advertised package includes flights, visa support, WYD registration and a 4-star hotel. Ask for the full programme and booking terms before proceeding.",
-    instalmentsAvailable: true, paymentNote: "US$3,500 per person, payable in instalments.",
+    instalmentsAvailable: true, paymentNote: "Payable in instalments.",
     disclaimer: "This is an independent Top Nomads offer, not an official World Youth Day package. Top Nomads is independent of the WYD organisers.",
   },
   ...[
-    { slug: "seoul-qatar-retreat", title: "Seoul, then Qatar", lines: ["Seoul,", "then Qatar"], price: 4500, countries: ["South Korea", "Qatar"], image: qatarCover, promise: "Pray in Seoul. Breathe in Doha." },
+    { slug: "seoul-qatar-retreat", title: "Seoul, then Qatar", lines: ["Seoul,", "then Qatar"], price: 6_600_000, singleRoomPrice: 7_850_000, countries: ["South Korea", "Qatar"], image: qatarCover, promise: "Pray in Seoul. Breathe in Doha." },
   ].map(item => ({
     ...common, slug: item.slug, title: item.title, titleLines: item.lines, dateLabel: "August 2027, after World Youth Day", departureMonths: [8],
-    days: null, durationLabel: "Retreat duration to be confirmed", price: item.price, baseCurrency: "USD" as const, region: "Asia" as const, countries: item.countries,
+    days: null, durationLabel: "Retreat duration to be confirmed", price: item.price, singleRoomPrice: item.singleRoomPrice, priceBasis: "per person sharing" as const, region: "Asia" as const, countries: item.countries,
     promise: item.promise, introduction: "Prayer, culture and rest at your own pace, after World Youth Day in Seoul.",
     hero: item.image, flyer: flyer(item.slug, true), services: [], inclusionsConfirmed: false,
     journeyIntroduction: "The route follows World Youth Day. Exact travel dates, duration and detailed arrangements are confirmed with the team.",
@@ -83,7 +83,7 @@ export function buildCampaignPack(existing: readonly Campaign[]): Campaign[] {
     }
     const mexico = item.slug === "cancun-cabo-san-lucas";
     const slug = mexico ? "cancun-cabo" : item.slug;
-    return { ...item, slug, flyer: flyer(slug), priceBasis: "per person" as const, instalmentsAvailable: true,
+    return { ...item, slug, flyer: flyer(slug), instalmentsAvailable: true,
       paymentNote: "Pay in full or in two instalments. The first instalment secures your place.",
       services: item.services.map(service => service.id === "hotels" ? { ...service, label: "Minimum 4-star hotel" } : service),
     };

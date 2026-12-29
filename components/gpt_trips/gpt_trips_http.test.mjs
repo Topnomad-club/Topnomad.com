@@ -24,10 +24,10 @@ test("catalogue serves eight distinct campaigns with independent sales and galle
     assert.ok(html.includes(`href="/campaigns/${slug}"`));
     assert.ok(!html.includes(`href="/campaigns/${slug}/gallery"`));
   }
-  assert.doesNotMatch(html, /₦5,500,000|December 2026 · Group trip|Trip title pending|Campaign media pending|—/);
+  assert.doesNotMatch(html, /December 2026 · Group trip|Trip title pending|Campaign media pending|—/);
 });
 test("server search, facets, amounts and zero-results all reflect the URL", async () => {
-  for (const [query, count] of [["q=Cancun", 1], ["country=Mexico", 1], ["country=Malaysia", 0], ["region=Asia", 4], ["region=Africa", 3], ["region=Oceania", 0], ["country=Tanzania", 1], ["country=Mexico&region=Asia", 0], ["min=6500000&max=6500000", 1], ["sort=price-high", 8]]) {
+  for (const [query, count] of [["q=Cancun", 1], ["country=Mexico", 1], ["country=Malaysia", 0], ["region=Asia", 4], ["region=Africa", 3], ["region=Oceania", 0], ["country=Tanzania", 1], ["country=Mexico&region=Asia", 0], ["min=5500000&max=5500000", 1], ["sort=price-high", 8]]) {
     const { html } = await page(`/campaigns?${query}`);
     assert.equal(articles(html), count, query);
     assert.ok(html.includes(`${count} ${count === 1 ? "campaign" : "campaigns"} found`), query);
@@ -39,13 +39,13 @@ test("server search, facets, amounts and zero-results all reflect the URL", asyn
 test("all current package pages have the confirmed price, exact logo and minimal hero navigation", async () => {
   for (const [index, slug] of slugs.entries()) {
     const { html } = await page(`/campaigns/${slug}`);
-    assert.match(html, /₦6,500,000/); assert.match(html, /per person/);
+    assert.match(html, /₦5,500,000/); assert.match(html, /per person/);
     assert.match(html, /gpt_logo_h_color/); assert.match(html, /id="gpt-campaign-brand-link"[^>]*href="\/"/);
     assert.match(html, /id="gpt-campaign-back"[^>]*href="\/campaigns"/);
     assert.doesNotMatch(html, /returnToSource=/);
     assert.match(html, /Separate quote/); assert.match(html, /Not what you had in mind/);
     assert.ok(html.includes(titles[index].replaceAll("&", "&amp;")));
-    assert.doesNotMatch(html, /All trips|Back to home|An earlier campaign|₦5,500,000|50% deposit|(?<!3)1 December|\b1 days\b|—/);
+    assert.doesNotMatch(html, /All trips|Back to home|An earlier campaign|50% deposit|(?<!3)1 December|\b1 days\b|—/);
     assert.equal((html.match(/data-campaign-card="true"/g) ?? []).length, 3);
     assert.match(html, /<footer\b/);
   }
@@ -53,7 +53,7 @@ test("all current package pages have the confirmed price, exact logo and minimal
 test("the featured weeks have the confirmed shared-room price, terms, gallery and qualification link", async () => {
   for (const slug of weekSlugs) {
     const { html } = await page(`/campaigns/${slug}`);
-    assert.match(html, /₦3,000,000<\/span><\/strong><span>per person/);
+    assert.match(html, /₦3,300,000<\/span><\/strong><span>per person/);
     assert.match(html, /April 2027/);
     assert.match(html, /Pay in two instalments/);
     assert.match(html, /return international flights, minimum 4-star hotel accommodation, visa concierge/);
