@@ -61,7 +61,7 @@ const additions: Campaign[] = [
       { title: "Express visa support", price: 600_000, description: "Approximately three weeks. Embassy fees are extra." },
     ],
     services: [{ id: "visas", label: "Visa assistance" }], inclusionsConfirmed: true,
-    handledLead: "Buyer registration and visa support, coordinated.", handledDescription: "We handle buyer registration and invitation letters, documents, submission and tracking. Rush support adds 50%. Embassy fees are extra. Processing times are estimates, not guarantees.",
+    handledLead: "Buyer registration and visa support, coordinated.", handledDescription: "We handle buyer registration and invitation letters, documents, submission and tracking. Embassy fees are extra. Processing times are estimates, not guarantees.",
     paymentNote: "For Phase 1, start by the end of February 2027. Visa processing can take about six weeks.",
     addOns: ["Flights, hotel accommodation, airport pickup and a guide can be arranged separately."],
   },

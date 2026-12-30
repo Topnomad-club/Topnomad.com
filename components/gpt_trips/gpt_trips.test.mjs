@@ -90,7 +90,7 @@ test("China keeps recurring services separate from the Canton Fair campaign", ()
     assert.equal(url.searchParams.get("dest"), "China");
     assert.equal(url.searchParams.get("interest"), `China: ${CHINA_OFFERS[index].title}`);
   });
-  assert.match(html, /additional 50%, subject to availability/);
+  assert.doesNotMatch(html, /additional 50%|rush/i);
   assert.doesNotMatch(html, /Canton Fair|520,000|scholarship|education|4,\d00,000/i);
 });
 
@@ -384,7 +384,7 @@ test("Canton Fair is a visa offer and routes to visa support, not a full-trip en
   const url = new URL(sales.applyUrl(sales.campaignInterest(campaign), campaign), 'https://www.topnomads.com');
   assert.equal(url.searchParams.get('type'), 'visa'); assert.equal(url.searchParams.get('dest'), 'China');
   const html = renderToStaticMarkup(React.createElement(CampaignSalesPage, { campaign }));
-  assert.match(html, /Embassy fees are extra/); assert.match(html, /Rush support adds 50%/);
+  assert.match(html, /Embassy fees are extra/); assert.doesNotMatch(html, /rush support|50%/i);
   assert.match(html, /quoted|arranged separately/);
   const config = load(resolve(site, 'components/gpt_plan/gpt_planConfig.ts'));
   assert.ok(!config.BOOKABLE_CAMPAIGNS.some(item => item.id === campaign.slug));
