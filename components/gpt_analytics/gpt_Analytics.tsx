@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Script from "next/script";
+import { analyticsConsented, onConsentChange } from "./gpt_consent";
 import { capturePosthog } from "./gpt_posthogClient";
 
 /* ==========================================================================
@@ -25,7 +29,24 @@ import { capturePosthog } from "./gpt_posthogClient";
    /start — the same ID would otherwise need wiring into each page. */
 export function Analytics() {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  if (!gaId || !/^G-[A-Z0-9]+$/.test(gaId)) return null;
+  const valid = Boolean(gaId && /^G-[A-Z0-9]+$/.test(gaId));
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => {
+    if (!valid) return;
+    // Basic consent mode: the Google script is not requested at all before a yes.
+    const apply = () => {
+      const yes = analyticsConsented();
+      (window as unknown as Record<string, unknown>)[`ga-disable-${gaId}`] = !yes;
+      if (yes) { setAllowed(true); return; }
+      const domain = window.location.hostname.replace(/^www\./, "");
+      for (const name of document.cookie.split(";").map(part => part.split("=")[0].trim())) {
+        if (/^_ga/.test(name)) for (const scope of ["", `; domain=.${domain}`]) document.cookie = `${name}=; path=/; max-age=0${scope}`;
+      }
+    };
+    apply();
+    return onConsentChange(apply);
+  }, [gaId, valid]);
+  if (!valid || !allowed) return null;
 
   return (
     <>
@@ -33,6 +54,7 @@ export function Analytics() {
       <Script id="ga4-init" strategy="afterInteractive">
         {`window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
           gtag('js', new Date());
           gtag('config', '${gaId}');`}
       </Script>
@@ -76,7 +98,7 @@ declare global {
 export function track(event: string, params?: Record<string, unknown>) {
   capturePosthog(event, params);
   try {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !analyticsConsented()) return;
     if (typeof window.gtag !== "function") return;
     window.gtag("event", event, params);
   } catch {

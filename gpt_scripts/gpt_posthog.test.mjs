@@ -10,18 +10,21 @@ const ts = require('typescript');
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ids = { distinctId: '11111111-1111-4111-8111-111111111111', sessionId: '22222222-2222-4222-8222-222222222222', attemptId: '33333333-3333-4333-8333-333333333333' };
 const configured = { NODE_ENV: 'production', NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: 'phc_unit_fixture', NEXT_PUBLIC_POSTHOG_HOST: 'https://eu.i.posthog.com' };
-function runtime({ env = configured, dnt = '0', host = 'www.topnomads.com', flushFails = false, responses = [] } = {}) {
+function runtime({ env = configured, dnt = '0', host = 'www.topnomads.com', flushFails = false, responses = [], consent = { version: 1, analytics: true, advertising: false }, store = new Map() } = {}) {
   const modules = new Map(), after = [], browser = [], server = [], sends = [], clients = [];
   let initConfig, initCount = 0, optedOut = false, flushes = 0;
   const location = { hostname: host, origin: `https://${host}`, pathname: '/plan' };
   const navigator = { doNotTrack: dnt };
+  if (consent) store.set('gpt_cookie_choice', JSON.stringify(consent));
+  const localStorage = { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) };
+  const sessionStorage = { ph_test: 'anonymous-id', getItem(key) { return this[key] ?? null; }, setItem(key, value) { this[key] = value; }, removeItem(key) { delete this[key]; } };
   const sdk = {
     init(token, config) { initCount++; initConfig = config; config.loaded(sdk); },
     capture(event, properties) {
       const wire = initConfig.before_send({ event, properties: { ...properties, distinct_id: ids.distinctId, $session_id: ids.sessionId, $current_url: location.origin + location.pathname + '?interest=private-secret', $referrer: 'https://referrer.test/private?email=private-secret', $set: { email: 'private-secret' } } });
       if (wire) browser.push(wire);
     },
-    has_opted_out_capturing: () => optedOut,
+    has_opted_out_capturing: () => optedOut, opt_out_capturing: () => { optedOut = true; }, opt_in_capturing: () => { optedOut = false; }, reset() {},
     get_distinct_id: () => ids.distinctId, get_session_id: () => ids.sessionId,
   };
   class NodeClient {
@@ -52,12 +55,12 @@ function runtime({ env = configured, dnt = '0', host = 'www.topnomads.com', flus
       if (response instanceof Error) throw response;
       assert.ok(response, 'Unexpected request'); return response;
     };
-    vm.runInThisContext(`(function(require,module,exports,window,navigator,crypto,process,fetch,console){${source}\n})`, { filename })(
-      localRequire, module, module.exports, { location }, navigator, { randomUUID: () => ids.attemptId }, { env }, fetch, { error() {}, warn() {}, info() {} },
+    vm.runInThisContext(`(function(require,module,exports,window,navigator,crypto,process,fetch,console,localStorage,sessionStorage){${source}\n})`, { filename })(
+      localRequire, module, module.exports, { location, dispatchEvent() {} }, navigator, { randomUUID: () => ids.attemptId }, { env }, fetch, { error() {}, warn() {}, info() {} }, localStorage, sessionStorage,
     );
     modules.set(filename, module.exports); return module.exports;
   }
-  return { load: name => load(resolve(root, name)), browser, server, sends, clients, location, navigator,
+  return { load: name => load(resolve(root, name)), browser, server, sends, clients, location, navigator, sessionStorage,
     set optedOut(value) { optedOut = value; }, get config() { return initConfig; }, get initCount() { return initCount; }, get flushes() { return flushes; },
     async completeAfter() { while (after.length) await after.shift()(); },
   };
@@ -124,6 +127,33 @@ test('missing configuration, DNT, unapproved hosts and opt-out never capture or 
   const run = runtime(); const api = run.load(clientPath); await api.initializePosthog(); run.optedOut = true;
   const before = run.browser.length; api.capturePosthog('plan_form_started'); api.capturePageview('/campaigns');
   assert.equal(run.browser.length, before); assert.equal(api.getAnalyticsContext(), undefined);
+});
+
+test('analytics waits for a yes, stops on withdrawal and starts again on a new yes', async () => {
+  for (const consent of [null, { version: 1, analytics: false, advertising: true }, { version: 0, analytics: true, advertising: true }]) {
+    const app = runtime({ consent }), client = app.load(clientPath);
+    client.capturePosthog('cta_click', { location: '/' });
+    assert.equal(await client.initializePosthog(), undefined);
+    assert.equal(app.initCount, 0); assert.equal(app.browser.length, 0); assert.equal(client.getAnalyticsContext(), undefined);
+  }
+  const app = runtime({ consent: null }), client = app.load(clientPath), { saveConsent } = app.load('components/gpt_analytics/gpt_consent.ts');
+  saveConsent({ analytics: true, advertising: false }); await client.initializePosthog();
+  assert.equal(app.initCount, 1); assert.equal(app.browser.length, 1);
+  saveConsent({ analytics: false, advertising: false }); client.applyPosthogConsent();
+  client.capturePosthog('cta_click', { location: '/' }); client.capturePageview('/plan');
+  assert.equal(app.browser.length, 1); assert.equal(app.sessionStorage.ph_test, undefined);
+  saveConsent({ analytics: true, advertising: false }); client.applyPosthogConsent(); client.capturePosthog('cta_click', { location: '/' });
+  assert.equal(app.browser.length, 2);
+});
+
+test('the newsletter popup shows once a session, rests seven days after closing and never returns after signup', () => {
+  const day = 86_400_000, visit = store => runtime({ store }).load('components/gpt_newsletterMemory.ts');
+  const store = new Map(), first = visit(store);
+  assert.equal(first.newsletterPopupDue(day), true); first.rememberNewsletter('shown', day); assert.equal(first.newsletterPopupDue(day), false);
+  first.rememberNewsletter('dismissed', 100 * day);
+  assert.equal(visit(store).newsletterPopupDue(106 * day), false); assert.equal(visit(store).newsletterPopupDue(108 * day), true);
+  first.rememberNewsletter('subscribed'); first.rememberNewsletter('dismissed', 1);
+  assert.equal(visit(store).newsletterPopupDue(9999 * day), false);
 });
 
 test('server captures after response, isolates identities and reuses the client without shutdown', async () => {

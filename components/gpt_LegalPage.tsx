@@ -37,10 +37,11 @@ function PrivacyPolicy() {
       <p>Some website providers and travel suppliers process information outside Nigeria. Any transfer is subject to the Nigeria Data Protection Act. You can contact us for details about a transfer and the safeguards that apply.</p>
     </section>
 
-    <section>
-      <h2>Browser storage and analytics</h2>
+    <section id="cookies">
+      <h2>Cookies, browser storage and analytics</h2>
       <p>Unsubmitted enquiry answers are held in memory in the current tab. Reloading or closing that tab clears the draft. Sending an enquiry, emailing us or using WhatsApp can create a separate record with the relevant service. The website also uses browser storage to restore your position and travel browsing choices within the tab.</p>
-      <p>Where enabled, PostHog measures site use and form progress using a browser session identifier. The site's PostHog integration respects browser Do Not Track and does not record sessions or send names, contact details or free-text answers in form events. If enabled, Google Analytics can use cookies or similar identifiers to measure visits and site interactions. You can manage browser storage through your browser settings.</p>
+      <p>Analytics is optional. It stays off until you allow it, and you can change your mind at any time through Cookie settings at the bottom of our pages. We remember your choice in this browser. We do not use advertising cookies today.</p>
+      <p>If you allow analytics and it is enabled, PostHog measures site use and form progress using a browser session identifier. The site's PostHog integration respects browser Do Not Track and does not record sessions or send names, contact details or free-text answers in form events. If you allow it and it is enabled, Google Analytics can use cookies or similar identifiers to measure visits and site interactions. You can manage browser storage through your browser settings.</p>
     </section>
 
     <section>

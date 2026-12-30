@@ -1,5 +1,6 @@
 export const PRIVACY_PATH = "/privacy";
 export const TERMS_PATH = "/terms";
+export const COOKIE_POLICY_PATH = "/privacy#cookies";
 
 export const LEGAL_PAGES = {
   gpt_privacy: {

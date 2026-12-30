@@ -77,10 +77,6 @@ export default function ChinaCampaignPage({ image }: { image: string }) {
               </section>
             ))}
           </div>
-          <div className={styles.expedited}>
-            <h3>Travelling sooner?</h3>
-            <p>Expedited service support is available at an additional 50%, subject to availability.</p>
-          </div>
         </section>
 
         <section className={styles.reasons} aria-labelledby="gpt-china-reasons-heading">

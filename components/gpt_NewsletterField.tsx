@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { subscribe } from "./gpt_subscribe";
+import { rememberNewsletter } from "./gpt_newsletterMemory";
 import { PRIVACY_PATH } from "@/data/gpt_legal";
 import { SITE_CONTACT } from "@/data/gpt_siteContact";
 import { capturePosthog, getAnalyticsContext } from "./gpt_analytics/gpt_posthogClient";
@@ -28,7 +29,7 @@ export default function NewsletterField() {
     try {
       const result = await subscribe({ email, company: company.current?.value ?? "", telemetry });
       setMessage(result.message);
-      if (result.ok) { setState("done"); setEmail(""); }
+      if (result.ok) { setState("done"); setEmail(""); rememberNewsletter("subscribed"); }
       else {
         capturePosthog("newsletter_submit_failed", { form: "newsletter", attempt_id: telemetry?.attemptId, reason: "rejected" });
         setState("error");

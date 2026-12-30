@@ -147,15 +147,6 @@
 .enquire { font-size: .875rem; }
 .enquire:focus-visible { outline-color: var(--gpt-ink); box-shadow: 0 0 0 3px var(--gpt-cream); }
 
-.expedited {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 14px;
-  margin-top: 28px;
-}
-
-.expedited h3 { font-size: 1rem; }
 .reasons { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(24px, 6vw, 90px); background: var(--gpt-ink); color: var(--gpt-cream); }
 .reasons h2 { max-width: 13ch; }
 .reasons dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 24px; margin: 0; }
