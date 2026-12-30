@@ -1,4 +1,5 @@
 import type { PostHogInterface } from "posthog-js";
+import { analyticsConsented } from "./gpt_consent";
 import { POSTHOG_EVENTS, POSTHOG_PATH, readAnalyticsContext, safeAnalyticsProperties, safePath, sanitizePosthogEvent, type AnalyticsContext } from "./gpt_posthogSchema";
 
 let client: PostHogInterface | undefined;
@@ -8,7 +9,7 @@ let lastPage = "";
 const pending: { event: string; properties: Record<string, unknown> }[] = [];
 
 export function analyticsAllowed(): boolean {
-  if (typeof window === "undefined" || navigator.doNotTrack === "1" || (window as Window & { doNotTrack?: string }).doNotTrack === "1") return false;
+  if (!analyticsConsented() || navigator.doNotTrack === "1" || (window as Window & { doNotTrack?: string }).doNotTrack === "1") return false;
   const configured = Boolean(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST);
   const productionHost = ["www.topnomads.com", "topnomads.com"].includes(window.location.hostname);
   const local = ["localhost", "127.0.0.1"].includes(window.location.hostname) && process.env.NEXT_PUBLIC_POSTHOG_CAPTURE_LOCALHOST === "true";
@@ -22,6 +23,17 @@ export function capturePosthog(event: string, raw: Record<string, unknown> = {})
     if (client) { if (!client.has_opted_out_capturing()) client.capture(event, properties); }
     else if (pending.length < 40) pending.push({ event, properties });
   } catch { /* Analytics must never interrupt a form, click or route change. */ }
+}
+
+/** Stop at once when the visitor withdraws, and forget the anonymous ID. */
+export function applyPosthogConsent() {
+  if (analyticsConsented()) { if (client?.has_opted_out_capturing()) client.opt_in_capturing(); return; }
+  pending.length = 0;
+  lastPage = "";
+  if (!client) return;
+  client.reset();
+  client.opt_out_capturing();
+  try { for (const key of Object.keys(sessionStorage)) if (key.startsWith("ph_")) sessionStorage.removeItem(key); } catch { /* Storage may be blocked. */ }
 }
 
 export function capturePageview(pathname: string) {

@@ -27,7 +27,7 @@
 .socialArrow { display: flex; flex: none; color: var(--gpt-gold); opacity: 0; transform: translate(-5px, 5px); transition: opacity 180ms ease, transform 180ms var(--gpt-ease-out); }
 .sitemap { grid-column: 1; grid-row: 1; }
 .sitemap ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.sitemap a { display: inline-flex; align-items: center; min-height: 32px; font-size: 14.5px; line-height: 1.4; color: rgb(246 243 237 / .72); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color 180ms ease, text-decoration-color 180ms ease; }
+.sitemap :is(a, button) { display: inline-flex; align-items: center; min-height: 32px; font-size: 14.5px; line-height: 1.4; color: rgb(246 243 237 / .72); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color 180ms ease, text-decoration-color 180ms ease; }
 .newsletter { grid-column: 1; grid-row: 2; max-width: 420px; }
 .newsletter h2 { margin: 0 0 8px; font-size: clamp(19px, 2.2vw, 24px); font-weight: 450; line-height: 1.15; letter-spacing: -.011em; }
 .newsletter > p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: rgb(246 243 237 / .72); }
@@ -44,7 +44,7 @@
 @media (hover: hover) and (pointer: fine) {
   .primary:hover { background: #292824; transform: translateY(-2px); }
   .secondary:hover { opacity: .72; }
-  .sitemap a:hover, .sitemap a:focus-visible { color: var(--gpt-cream); text-decoration-color: var(--gpt-gold); }
+  .sitemap :is(a, button):is(:hover, :focus-visible) { color: var(--gpt-cream); text-decoration-color: var(--gpt-gold); }
   .footerBottom a:hover { color: var(--gpt-cream); }
   .socialRow:hover { transform: translateY(-2px); }
   .socialRow:hover .socialBadge { color: var(--gpt-ink); }
@@ -67,7 +67,7 @@
   .socials { grid-column: 1; grid-row: 1; }
   .socialLabel { font-size: clamp(26px, 8vw, 34px); }
   .sitemap { grid-column: 1; grid-row: 2; }
-  .sitemap a { min-height: 44px; }
+  .sitemap :is(a, button) { min-height: 44px; }
   .footerMark { width: min(140vw, 620px); right: -34%; }
   .newsletter { grid-row: 3; }
   .newsletterLink { width: 100%; }

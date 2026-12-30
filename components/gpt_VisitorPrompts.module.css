@@ -1,0 +1,26 @@
+/* Cookie panel ----------------------------------------------------------- */
+.cookies { position: fixed; z-index: 90; right: 24px; bottom: 24px; width: min(400px, calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow: auto; padding: 22px; border-radius: 18px; border-top: 4px solid #a35c39; background: var(--gpt-cream); color: var(--gpt-ink); font-family: var(--font-raleway), Arial, sans-serif; box-shadow: 0 16px 48px rgb(11 11 11 / .28); animation: rise 320ms ease-out; }
+.cookies:focus { outline: none; }
+.cookies h2 { margin: 0 0 6px; font-size: 20px; font-weight: 650; line-height: 1.2; letter-spacing: -.01em; }
+.cookies p { margin: 0 0 14px; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choices button { min-height: 46px; border: 0; border-radius: 100px; background: var(--gpt-ink); color: var(--gpt-cream); font: 600 15px/1.2 var(--font-raleway), Arial, sans-serif; cursor: pointer; }
+.links { display: flex; justify-content: space-between; gap: 16px; margin: 4px 0 -10px; }
+.links :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: #8a4a2c; font: 600 13.5px/1.3 var(--font-raleway), Arial, sans-serif; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
+.options { margin-bottom: 14px; border-block: 1px solid rgb(11 11 11 / .16); }
+.options label { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 58px; padding: 8px 0; font-size: 13px; font-weight: 500; line-height: 1.4; }
+.options label + label { border-top: 1px solid rgb(11 11 11 / .1); }
+.options strong { display: block; font-size: 14.5px; font-weight: 700; }
+.options input { flex: none; width: 22px; height: 22px; accent-color: #a35c39; }
+.cookies :is(button, a, input):focus-visible { outline: 2px solid #a35c39; outline-offset: 3px; }
+
+/* Matches the footer sitemap links around it. */
+.settingsLink { padding: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .cookies { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); padding: 16px 18px; }
+  .cookies h2 { font-size: 18px; }
+  .cookies p { margin-bottom: 12px; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .cookies { animation: none; } }

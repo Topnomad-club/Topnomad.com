@@ -9,6 +9,7 @@ import styles from "./gpt_ClosingInvitation.module.css";
 import CampaignGlyph from "./gpt_CampaignGlyph";
 import TransitionLink from "./gpt_TransitionLink";
 import NewsletterField from "./gpt_NewsletterField";
+import { CookieSettingsButton } from "./gpt_CookieConsent";
 
 function SocialGlyph({ name }: { name: typeof SITE_SOCIALS[number]["glyph"] }) {
   return <svg viewBox="0 0 26 26" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -71,6 +72,7 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
               <li><a href={`mailto:${SITE_CONTACT.email}`}>Contact</a></li>
               <li><TransitionLink href={PRIVACY_PATH}>Privacy Policy</TransitionLink></li>
               <li><TransitionLink href={TERMS_PATH}>Terms and Conditions</TransitionLink></li>
+              <li><CookieSettingsButton /></li>
               <li>{enquiryHref
                 ? <a href={enquiryHref} target="_blank" rel="noopener noreferrer" aria-label="Plan a trip (opens in a new tab)">Plan a trip</a>
                 : <TransitionLink id="gpt_plan_footer_cta" href={SITE_CONTACT.planHref}>Enquire</TransitionLink>}
