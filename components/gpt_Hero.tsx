@@ -7,14 +7,11 @@ import TransitionLink from "./gpt_TransitionLink";
 import { useNavigationMenu } from "./gpt_useNavigationMenu";
 
 const HERO_IMAGE = "/images/gpt_hero_environment.webp";
+// Served as is: recompressing it softens the picture on phones.
 const HERO_MOBILE_IMAGE = "/images/gpt_hero_environment_mobile.webp";
 const heroImageProps = getImageProps({
   src: HERO_IMAGE, alt: "A private coastal terrace looking across the sea toward a mountainous horizon",
   width: 1920, height: 1080, sizes: "100vw", quality: 78, loading: "eager", fetchPriority: "high",
-}).props;
-const heroMobileImageProps = getImageProps({
-  src: HERO_MOBILE_IMAGE, alt: heroImageProps.alt,
-  width: 780, height: 1200, sizes: "max(100vw, 65svh)", quality: 78,
 }).props;
 
 const LOADER_MARK_WINDOW_MS = 500;
@@ -158,7 +155,7 @@ export default function Hero() {
       </div>
 
       <picture>
-        <source media="(max-width: 780px)" srcSet={heroMobileImageProps.srcSet} sizes="max(100vw, 65svh)" />
+        <source media="(max-width: 780px)" srcSet={HERO_MOBILE_IMAGE} />
         <img {...heroImageProps} src={heroImageProps.src} className="gpt-hero-photo" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       </picture>
 
