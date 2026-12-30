@@ -2392,11 +2392,12 @@ button.gpt-nav-expanded-close span:last-child {
     background: var(--gpt-ink);
   }
 
+  /* Taller than the screen and anchored low, so the headline sits on the pale stone, clear of the plants. */
   .gpt-hero-photo {
-    top: 0 !important;
+    top: auto !important;
     bottom: 0 !important;
-    height: 100% !important;
-    object-position: center center;
+    height: 115% !important;
+    object-position: 12% center;
   }
 
   .gpt-hero-photo-desktop {
@@ -2462,8 +2463,8 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hero-content {
     position: absolute;
-    /* Second headline line clears the dark plants; small line sits on pale stone. No glow (owner, 30 Dec). */
-    top: calc(var(--gpt-mobile-vh, 1svh) * 49);
+    /* Starts just below the plants and wall. No glow behind the words (owner, 30 Dec). */
+    top: calc(var(--gpt-mobile-vh, 1svh) * 53);
     left: 1.25rem;
     width: calc(100% - 2.5rem);
     max-width: 24rem;
@@ -2474,7 +2475,7 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hero-content h1 {
     max-width: 8.7em;
-    font-size: clamp(2.6rem, 11.2vw, 3.5rem);
+    font-size: clamp(2rem, 11vw, 3.5rem);
     line-height: 1.04;
   }
 
@@ -2491,6 +2492,12 @@ button.gpt-nav-expanded-close span:last-child {
     min-height: 3.25rem;
     margin-top: 1.5rem;
     font-size: 0.88rem;
+  }
+
+  /* Phone on its side: too short for that, so keep the button on screen. */
+  @media (orientation: landscape) {
+    .gpt-hero-content { top: auto; bottom: 1.25rem; max-width: none; }
+    .gpt-hero-content h1 { max-width: none; font-size: 2.6rem; }
   }
 
   /* Journey + Tours experience, mobile recomposition ----------- */
