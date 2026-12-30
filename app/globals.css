@@ -2462,8 +2462,8 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hero-content {
     position: absolute;
-    /* Halfway between the original low position and the roofline (owner, 30 Dec). */
-    top: calc(var(--gpt-mobile-vh, 1svh) * 44);
+    /* Second headline line clears the dark plants; small line sits on pale stone. No glow (owner, 30 Dec). */
+    top: calc(var(--gpt-mobile-vh, 1svh) * 49);
     left: 1.25rem;
     width: calc(100% - 2.5rem);
     max-width: 24rem;
@@ -2472,21 +2472,10 @@ button.gpt-nav-expanded-close span:last-child {
     transform: none;
   }
 
-  /* Soft cream light behind the words only, so they read over the sea. */
-  .gpt-hero-content::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -1.5rem -1.25rem 3rem;
-    background: radial-gradient(closest-side, rgb(246 243 237 / 62%), rgb(246 243 237 / 45%) 55%, transparent);
-    pointer-events: none;
-  }
-
   .gpt-hero-content h1 {
     max-width: 8.7em;
     font-size: clamp(2.6rem, 11.2vw, 3.5rem);
     line-height: 1.04;
-    text-shadow: 0 1px 1.5rem rgb(246 243 237 / 38%);
   }
 
   .gpt-hero-copy {
@@ -2496,8 +2485,6 @@ button.gpt-nav-expanded-close span:last-child {
     font-size: 1.06rem;
     font-weight: 700;
     line-height: 1.45;
-    /* Even glow with no offset: an offset copy looks like doubled letters. */
-    text-shadow: 0 0 0.6rem rgb(246 243 237 / 85%), 0 0 1.25rem rgb(246 243 237 / 88%);
   }
 
   .gpt-hero-cta {
