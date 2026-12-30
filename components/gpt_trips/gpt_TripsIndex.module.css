@@ -293,3 +293,6 @@
 
 /* iPads zoom the page in when a field under 16px is tapped. */
 @media (pointer: coarse) { .page :is(.sort, .otherCountry, .budget, .search) :is(select, input) { font-size: 16px; } }
+
+/* The Filters button sits on the left at tablet widths, so its panel opened off-screen. */
+@media (min-width: 701px) and (max-width: 1100px) { .filterPopover { left: 0; right: auto; } }
