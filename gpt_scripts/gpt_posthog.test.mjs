@@ -10,14 +10,14 @@ const ts = require('typescript');
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ids = { distinctId: '11111111-1111-4111-8111-111111111111', sessionId: '22222222-2222-4222-8222-222222222222', attemptId: '33333333-3333-4333-8333-333333333333' };
 const configured = { NODE_ENV: 'production', NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: 'phc_unit_fixture', NEXT_PUBLIC_POSTHOG_HOST: 'https://eu.i.posthog.com' };
-function runtime({ env = configured, dnt = '0', host = 'www.topnomads.com', flushFails = false, responses = [], consent = { version: 1, analytics: true, advertising: false } } = {}) {
+function runtime({ env = configured, dnt = '0', host = 'www.topnomads.com', flushFails = false, responses = [], consent = { version: 1, analytics: true, advertising: false }, store = new Map() } = {}) {
   const modules = new Map(), after = [], browser = [], server = [], sends = [], clients = [];
   let initConfig, initCount = 0, optedOut = false, flushes = 0;
   const location = { hostname: host, origin: `https://${host}`, pathname: '/plan' };
   const navigator = { doNotTrack: dnt };
-  const store = new Map(consent ? [['gpt_cookie_choice', JSON.stringify(consent)]] : []);
+  if (consent) store.set('gpt_cookie_choice', JSON.stringify(consent));
   const localStorage = { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) };
-  const sessionStorage = { ph_test: 'anonymous-id', removeItem(key) { delete this[key]; } };
+  const sessionStorage = { ph_test: 'anonymous-id', getItem(key) { return this[key] ?? null; }, setItem(key, value) { this[key] = value; }, removeItem(key) { delete this[key]; } };
   const sdk = {
     init(token, config) { initCount++; initConfig = config; config.loaded(sdk); },
     capture(event, properties) {
@@ -144,6 +144,16 @@ test('analytics waits for a yes, stops on withdrawal and starts again on a new y
   assert.equal(app.browser.length, 1); assert.equal(app.sessionStorage.ph_test, undefined);
   saveConsent({ analytics: true, advertising: false }); client.applyPosthogConsent(); client.capturePosthog('cta_click', { location: '/' });
   assert.equal(app.browser.length, 2);
+});
+
+test('the newsletter popup shows once a session, rests seven days after closing and never returns after signup', () => {
+  const day = 86_400_000, visit = store => runtime({ store }).load('components/gpt_newsletterMemory.ts');
+  const store = new Map(), first = visit(store);
+  assert.equal(first.newsletterPopupDue(day), true); first.rememberNewsletter('shown', day); assert.equal(first.newsletterPopupDue(day), false);
+  first.rememberNewsletter('dismissed', 100 * day);
+  assert.equal(visit(store).newsletterPopupDue(106 * day), false); assert.equal(visit(store).newsletterPopupDue(108 * day), true);
+  first.rememberNewsletter('subscribed'); first.rememberNewsletter('dismissed', 1);
+  assert.equal(visit(store).newsletterPopupDue(9999 * day), false);
 });
 
 test('server captures after response, isolates identities and reuses the client without shutdown', async () => {

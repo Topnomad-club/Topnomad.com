@@ -7,7 +7,7 @@ export const POSTHOG_EVENTS = new Set([
   "plan_form_viewed", "plan_form_started", "plan_step_viewed", "plan_step_completed",
   "plan_validation_failed", "plan_submit_attempted", "plan_submit_failed",
   "plan_request_validated", "plan_delivery_result", "plan_request_rejected",
-  "newsletter_submit_attempted", "newsletter_submit_failed", "newsletter_request_rejected", "newsletter_delivery_result",
+  "newsletter_popup_view", "newsletter_popup_dismiss", "newsletter_submit_attempted", "newsletter_submit_failed", "newsletter_request_rejected", "newsletter_delivery_result",
 ]);
 const campaignIds = new Set([...campaigns.map(item => item.slug), "china", "custom"]);
 const requestTypes = new Set(["trip", "visa", "campaign", "tour", "service", "group", "unsure"]);
