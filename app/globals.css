@@ -3258,7 +3258,7 @@ html:has(dialog:modal) body { background-color: #757371; }
   .gpt-hr-desktop { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 2rem; align-items: start; padding-block: calc(var(--gpt-header-h) + .25rem) 1rem; }
   .gpt-hr-copy-column { align-self: start; }
   .gpt-hr-eyebrow { margin-bottom: .6rem; }
-  .gpt-hr h2 { max-width: none; font-size: 2.3rem; line-height: 1; }
+  .gpt-hr h2 { max-width: none; font-size: min(2.3rem, 3.7vw); line-height: 1; }
   .gpt-hr-desktop .gpt-hr-support, .gpt-hr-marker { display: none; }
   .gpt-hr-index-wrap { margin-top: 1rem; padding-left: 0; }
   .gpt-hr-index { grid-template-columns: 1fr 1fr; gap: .4rem .75rem; }
