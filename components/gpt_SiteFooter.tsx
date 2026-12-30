@@ -1,5 +1,6 @@
 "use client";
 
+import { PRIVACY_PATH, TERMS_PATH } from "@/data/gpt_legal";
 import { useEffect, useRef, type MouseEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -68,6 +69,8 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
               </> : <><li><TransitionLink id="gpt-campaign-footer-home" href="/">Home</TransitionLink></li><li><TransitionLink id="gpt-footer-current-trips" href="/campaigns">Trips</TransitionLink></li></>}
               <li><TransitionLink id="gpt-footer-services" href="/services">Travel services</TransitionLink></li>
               <li><a href={`mailto:${SITE_CONTACT.email}`}>Contact</a></li>
+              <li><TransitionLink href={PRIVACY_PATH}>Privacy Policy</TransitionLink></li>
+              <li><TransitionLink href={TERMS_PATH}>Terms and Conditions</TransitionLink></li>
               <li>{enquiryHref
                 ? <a href={enquiryHref} target="_blank" rel="noopener noreferrer" aria-label="Plan a trip (opens in a new tab)">Plan a trip</a>
                 : <TransitionLink id="gpt_plan_footer_cta" href={SITE_CONTACT.planHref}>Enquire</TransitionLink>}

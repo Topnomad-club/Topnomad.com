@@ -11,6 +11,7 @@ import { campaigns, campaignFormContext, getCampaign } from "../gpt_campaign_sal
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { track } from "@/components/gpt_analytics/gpt_Analytics";
 import { capturePosthog, getAnalyticsContext } from "@/components/gpt_analytics/gpt_posthogClient";
+import { PRIVACY_PATH, TERMS_PATH } from "@/data/gpt_legal";
 import { SITE_CONTACT, SITE_SOCIALS } from "@/data/gpt_siteContact";
 import { useCurrencyPricing } from "@/components/gpt_currency/gpt_Currency";
 import JourneyRibbon from "./gpt_JourneyRibbon";
@@ -59,6 +60,15 @@ function createInitialDraft(context: PublicContext): Draft {
 
 function Arrow({ back = false }: { back?: boolean }) {
   return <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" style={back ? { transform: "rotate(180deg)" } : undefined}><path d="M4 12h15m-6-6 6 6-6 6" /></svg>;
+}
+
+function EnquiryPolicyNotice({ review = false }: { review?: boolean }) {
+  return <p className={styles.policyNotice} id={review ? "gpt_plan_policy_review" : "gpt_plan_policy_start"}>
+    {review ? "We use your details to review and respond to this enquiry. Before sending, read the " : "Before you start, read the "}
+    <a href={PRIVACY_PATH} target="_blank" rel="noopener noreferrer">Privacy Policy</a> and{" "}
+    <a href={TERMS_PATH} target="_blank" rel="noopener noreferrer">Terms and Conditions</a>.
+    {!review && " These explain how we use your details and how an enquiry works."}
+  </p>;
 }
 
 export default function PlanFlow({ context, deliveryAvailable }: { context: PublicContext; deliveryAvailable: boolean }) {
@@ -360,6 +370,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     </header>
     <div className={styles.canvas}>
       <div id="gpt_plan_progress" className={styles.progressAnchor}><JourneyRibbon stage={stage} highest={draft.highest} path={path ? pathLabel(path) : ""} busy={busy || sending || Boolean(receipt)} go={edit} /></div>
+      {!receipt && stage === 0 && <EnquiryPolicyNotice />}
       <noscript><p className={styles.notice}>This guided form needs JavaScript. You can still plan your trip by emailing <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a>.</p></noscript>
       <form noValidate onSubmit={(event) => { event.preventDefault(); if (stage === 3 && screen === "details") { void send(); } else continueFlow(); }} aria-busy={busy || sending}>
         <div className={styles.honeypot} aria-hidden="true"><label htmlFor="gpt_plan_company">Leave this field empty</label><input ref={company} id="gpt_plan_company" name="company" tabIndex={-1} autoComplete="off" /></div>
@@ -415,9 +426,10 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                   <p>{deliveryError}</p>
                   <p><a href={`${SITE_CONTACT.whatsapp}?text=${encodeURIComponent(failedReference ? `Enquiry reference: ${failedReference}\n\n${fullText}` : fullText)}`} target="_blank" rel="noopener noreferrer">Send details separately on WhatsApp</a> or <a href={`mailto:${SITE_CONTACT.email}`}>email the team</a>.</p>
                 </div>}
+                <EnquiryPolicyNotice review />
                 <div ref={submitArea} className={styles.sendActions}>
                   <div><h3>Ready when you are.</h3><p id="gpt_plan_submission_note">An enquiry, not a booking. No payment is taken.</p></div>
-                  <PlanButton className={styles.primary} type="submit" disabled={sending} aria-describedby="gpt_plan_submission_note gpt_plan_delivery_status">{sending ? "Sending your request…" : deliveryError ? "Retry enquiry" : "Submit my enquiry"}{!sending && <Arrow />}</PlanButton>
+                  <PlanButton className={styles.primary} type="submit" disabled={sending} aria-describedby="gpt_plan_policy_review gpt_plan_submission_note gpt_plan_delivery_status">{sending ? "Sending your request…" : deliveryError ? "Retry enquiry" : "Submit my enquiry"}{!sending && <Arrow />}</PlanButton>
                 </div>
                 <PlanButton className={styles.textButton} type="button" disabled={sending} onClick={() => void copyRequest()}>Copy details</PlanButton>
                 <p id="gpt_plan_delivery_status" className={styles.fieldHint}>{!deliveryAvailable && "Email sending is temporarily unavailable. You can copy your enquiry details."}</p><p role="status" className={styles.fieldHint}>{copyState}</p>

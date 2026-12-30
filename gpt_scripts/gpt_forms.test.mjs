@@ -211,6 +211,12 @@ test('pending taps are locked, failed requests retain answers and retry the same
   globalThis.requestAnimationFrame = () => 0;
   try {
     let tree = run.render(Component, props);
+    const firstNotice = find(tree, node => node.type?.name === 'EnquiryPolicyNotice');
+    assert.equal(Boolean(firstNotice.props.review), false);
+    const policyLinks = nodes(firstNotice.type(firstNotice.props)).filter(node => node.type === 'a');
+    assert.deepEqual(policyLinks.map(node => node.props.href), ['/privacy', '/terms']);
+    assert.ok(policyLinks.every(node => node.props.target === '_blank'));
+
     const answers = answersFor(config, 'trip');
     for (const stage of [0, 1]) {
       for (const field of config.fieldsFor('trip', stage, answers)) {
@@ -228,6 +234,9 @@ test('pending taps are locked, failed requests retain answers and retry the same
     }
     form(tree).props.onSubmit(event);
     tree = run.render(Component, props);
+    const reviewNotice = find(tree, node => node.type?.name === 'EnquiryPolicyNotice');
+    assert.equal(reviewNotice.props.review, true);
+    assert.ok(find(tree, node => node.props?.type === 'submit').props['aria-describedby'].includes('gpt_plan_policy_review'));
     form(tree).props.onSubmit(event);
     await new Promise(resolve => setImmediate(resolve));
     tree = run.render(Component, props);

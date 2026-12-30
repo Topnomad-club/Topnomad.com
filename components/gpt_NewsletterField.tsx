@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { subscribe } from "./gpt_subscribe";
+import { PRIVACY_PATH } from "@/data/gpt_legal";
 import { SITE_CONTACT } from "@/data/gpt_siteContact";
 import { capturePosthog, getAnalyticsContext } from "./gpt_analytics/gpt_posthogClient";
 import styles from "./gpt_ClosingInvitation.module.css";
@@ -60,7 +61,7 @@ export default function NewsletterField() {
     {/* Named like a real field so a bot fills it; never shown to people. */}
     <input ref={company} type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" className={styles.newsletterTrap} />
     <p id={`${id}-status`} className={state === "error" ? styles.newsletterError : styles.newsletterNote} role={state === "error" ? "alert" : "status"}>
-      {message || "No commitment. Leave whenever you like."}
+      {message || <>You can unsubscribe at any time. <a className={styles.newsletterPrivacy} href={PRIVACY_PATH} target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</>}
     </p>
     <noscript><p className={styles.newsletterNote}>Signup needs JavaScript. <a href={`mailto:${SITE_CONTACT.email}`}>Email us to request updates.</a></p></noscript>
   </form>;

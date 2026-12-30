@@ -1,0 +1,18 @@
+.page {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: max(110px, calc(var(--gpt-header-h) + 36px)) clamp(20px, 6vw, 64px) clamp(54px, 9vw, 100px);
+  color: var(--gpt-ink);
+  background: var(--gpt-cream);
+}
+
+.back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 16px; font-size: 14px; }
+.page h1 { margin: 0 0 20px; font-size: clamp(36px, 6vw, 60px); line-height: 1.12; letter-spacing: -.045em; }
+.page h2 { margin: 0 0 12px; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.2; letter-spacing: -.025em; }
+.page p, .page li { margin: 0 0 14px; line-height: 1.65; overflow-wrap: break-word; }
+.page ul { padding-inline-start: 22px; }
+.page section { margin-top: 36px; }
+.page a { color: var(--gpt-savanna); text-decoration: underline; text-underline-offset: .2em; }
+.page a:focus-visible { outline: 2px solid var(--gpt-savanna); outline-offset: 4px; }
+.related { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 36px; border-top: 1px solid rgb(11 11 11 / 18%); padding-top: 12px; }
+.related a { display: inline-flex; min-height: 44px; align-items: center; }

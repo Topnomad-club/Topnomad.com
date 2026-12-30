@@ -318,3 +318,13 @@
   0%, 60%, 100% { transform: translateY(0); }
   30% { transform: translateY(4px); }
 }
+
+
+.policyNotice {
+  max-width: 72ch;
+  margin: 16px 0 12px;
+  color: var(--plan-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.policyNotice a { color: var(--gpt-ink); text-decoration: underline; text-underline-offset: .2em; }

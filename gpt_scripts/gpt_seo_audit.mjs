@@ -71,7 +71,8 @@ function directives(page, parsed) {
 const noindex = /\b(?:noindex|none)\b/i;
 const catalogue = "/campaigns";
 const isTripLink = path => /^\/campaigns\/(?!gpt_)[a-z\d]+(?:-[a-z\d]+)*$/.test(path);
-const expected = new Set(["/", catalogue, "/campaigns/china"]);
+const legalPaths = ["/privacy", "/terms"];
+const expected = new Set(["/", catalogue, "/campaigns/china", ...legalPaths]);
 const sitemapPaths = new Set();
 
 await check("robots file and crawler access", async () => {
@@ -105,6 +106,7 @@ await check("raw homepage links to the catalogue and Plan My Trip", async () => 
   const { links } = inspect(page.body);
   assert.ok(links.includes(catalogue), "catalogue is not linked in server HTML");
   assert.ok(links.includes("/plan"), "Plan My Trip is not linked in server HTML");
+  for (const path of legalPaths) assert.ok(links.includes(path), `${path} is not linked in server HTML`);
 });
 await check("raw catalogue links to campaign pages", async () => {
   const page = await read(catalogue);
@@ -157,7 +159,7 @@ for (const path of expected) {
   await check(`server-rendered schema ${path}`, async () => {
     const { markup, structured } = inspect((await read(path)).body);
     const nodes = structured.flatMap(node => node["@graph"] ?? [node]);
-    const type = path === "/" ? "WebSite" : path === catalogue ? "ItemList" : path.startsWith("/services/") || ["/campaigns/china", "/campaigns/canton-fair-2027", "/campaigns/china-scholarship"].includes(path) ? "Service" : "TouristTrip";
+    const type = path === "/" ? "WebSite" : path === catalogue ? "ItemList" : legalPaths.includes(path) ? "WebPage" : path.startsWith("/services/") || ["/campaigns/china", "/campaigns/canton-fair-2027", "/campaigns/china-scholarship"].includes(path) ? "Service" : "TouristTrip";
     assert.ok(nodes.some(node => node["@type"] === type), `missing ${type}`);
     if (path.startsWith("/services/")) {
       assert.ok(nodes.some(node => node["@type"] === "BreadcrumbList"), "missing service breadcrumbs");

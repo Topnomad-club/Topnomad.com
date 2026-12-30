@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
+import { LEGAL_PAGES } from "./data/gpt_legal";
 import { canIndexDeployment, SITE_URL } from "./data/gpt_indexing";
 
 // The project requires gpt_-prefixed new files. Hosting uses normal environment
@@ -47,6 +48,7 @@ const nextConfig: NextConfig = {
       ] : []),
       { source: "/robots.txt", destination: "/gpt_robots_preview.txt" },
       { source: "/llms.txt", destination: "/gpt_llms.txt" },
+      ...Object.entries(LEGAL_PAGES).map(([slug, page]) => ({ source: page.path, destination: `/campaigns/${slug}/gallery?gpt_view=legal` })),
       { source: "/enquire", destination: "/campaigns/gpt_plan/gallery?gpt_view=plan&gpt_legacy=enquire" },
       { source: "/services", destination: "/campaigns/gpt_services/gallery?gpt_view=services" },
       { source: "/services/:slug", destination: "/campaigns/:slug/gallery?gpt_view=service" },

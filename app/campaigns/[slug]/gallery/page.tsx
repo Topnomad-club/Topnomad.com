@@ -16,6 +16,8 @@ import type { PublicContext } from "@/components/gpt_plan/gpt_planConfig";
 import TripsIndex from "@/components/gpt_trips/gpt_TripsIndex";
 import { parseTripFilters, TRIP_GALLERIES } from "@/components/gpt_trips/gpt_tripCatalogue";
 
+import LegalPage from "@/components/gpt_LegalPage";
+import { LEGAL_PAGES, isLegalPage } from "@/data/gpt_legal";
 import ServicePage from "@/components/gpt_ServicePage";
 import { travelServices } from "@/data/gpt_services";
 
@@ -27,6 +29,10 @@ type CampaignRouteProps = {
 export async function generateMetadata({ params, searchParams }: CampaignRouteProps): Promise<Metadata> {
   const { slug } = await params;
   const { gpt_view: view } = await searchParams;
+  if (view === "legal" && isLegalPage(slug)) {
+    const { path, title, description } = LEGAL_PAGES[slug];
+    return pageMetadata(path, `${title} | Top Nomads`, description, homeShareImage);
+  }
   if (view === "service") {
     const service = travelServices.find(item => item.slug === slug);
     if (!service) notFound();
@@ -61,6 +67,7 @@ export async function generateMetadata({ params, searchParams }: CampaignRoutePr
 export default async function CampaignGalleryPage({ params, searchParams }: CampaignRouteProps) {
   const { slug } = await params;
   const view = (await searchParams).gpt_view;
+  if (view === "legal" && isLegalPage(slug)) return <LegalPage document={slug} />;
   if (["seoul-thailand-retreat", "seoul-thailand-qatar-retreat"].includes(slug)) redirect("/campaigns");
   if (view === "service") {
     const service = travelServices.find(item => item.slug === slug);
