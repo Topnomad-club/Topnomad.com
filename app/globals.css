@@ -2462,8 +2462,8 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hero-content {
     position: absolute;
-    /* Below the dark roof, above the terrace. */
-    top: calc(var(--gpt-mobile-vh, 1svh) * 29);
+    /* Halfway between the original low position and the roofline (owner, 30 Dec). */
+    top: calc(var(--gpt-mobile-vh, 1svh) * 44);
     left: 1.25rem;
     width: calc(100% - 2.5rem);
     max-width: 24rem;
