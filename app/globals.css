@@ -2493,10 +2493,11 @@ button.gpt-nav-expanded-close span:last-child {
     max-width: 20rem;
     text-wrap: balance;
     margin-top: 1.2rem;
-    font-size: 0.94rem;
-    font-weight: 600;
-    line-height: 1.5;
-    text-shadow: 0 1px 0 rgb(246 243 237 / 75%), 0 0 1.25rem rgb(246 243 237 / 88%);
+    font-size: 1.06rem;
+    font-weight: 700;
+    line-height: 1.45;
+    /* Even glow with no offset: an offset copy looks like doubled letters. */
+    text-shadow: 0 0 0.6rem rgb(246 243 237 / 85%), 0 0 1.25rem rgb(246 243 237 / 88%);
   }
 
   .gpt-hero-cta {
