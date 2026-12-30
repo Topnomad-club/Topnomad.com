@@ -189,3 +189,8 @@
 }
 
 @media(max-width:780px){.galleryHeader{flex-wrap:wrap;gap:8px}.galleryHeader :global(.gpt-gallery-access){margin-left:auto}}
+
+/* A phone on its side: the photograph sat on the gallery title. */
+@media (max-height: 500px) {
+  .galleryTile { top: 54%; width: min(49vw, calc(var(--gpt-mobile-vh, 1svh) * 52) * var(--image-ratio)); }
+}

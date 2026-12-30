@@ -428,3 +428,9 @@
   .visaOffers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .diagram[data-service-count="1"] .serviceTile { grid-column: 1 / -1; }
 }
+
+/* The smallest phones: menu button stays on screen, tile words stay whole. */
+@media (max-width: 374px) {
+  .campaignBrand img { width: 7rem; }
+  .serviceTile { font-size: .875rem; }
+}

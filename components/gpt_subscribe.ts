@@ -86,12 +86,12 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
         text: `${email} asked to receive travel news and future departures.`,
       }),
     });
-    if (!await acknowledged(response)) throw new Error("Signup notification was not acknowledged");
+    if (!await acknowledged(response)) throw new Error(`HTTP ${response.status}`);
     delivery(true, "team_request");
     return { ok: true, message: "Your signup request has been sent to our team. We will be in touch." };
-  } catch {
+  } catch (error) {
     delivery(false, "failed", "provider_failed");
-    console.error("Newsletter fallback notification failed.");
+    console.error(`Newsletter fallback notification failed: ${error instanceof Error ? error.message : "unknown"}`);
     return { ok: false, message: "We could not add you just now. Please email us instead." };
   }
 }
