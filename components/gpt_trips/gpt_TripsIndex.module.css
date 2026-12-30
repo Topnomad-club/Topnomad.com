@@ -290,3 +290,6 @@
 .budget > .tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .budget > label { margin-top: 16px; }
 .budget input[type="range"] { padding: 0; accent-color: var(--gpt-savanna); cursor: pointer; }
+
+/* iPads zoom the page in when a field under 16px is tapped. */
+@media (pointer: coarse) { .page :is(.sort, .otherCountry, .budget, .search) :is(select, input) { font-size: 16px; } }
