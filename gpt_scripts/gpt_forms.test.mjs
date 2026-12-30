@@ -96,7 +96,7 @@ function answersFor(config, path, patch = {}) {
     answers[f.id] = f.type === 'countries' ? ['Japan'] : f.type === 'checkboxes' ? [f.options[0]]
       : f.type === 'budget' ? '$2k-$5k' : f.type === 'select' ? f.options[0]
       : f.type === 'number' ? '2' : f.type === 'daterange' ? 'Not decided yet'
-      : f.type === 'date' ? (f.id === 'checkout' ? '2027-04-13' : '2027-04-12') : 'Test answer';
+      : f.type === 'time' ? '09:30' : f.type === 'date' ? (f.id === 'checkout' ? '2027-04-13' : '2027-04-12') : 'Test answer';
   }
   return answers;
 }
@@ -233,6 +233,7 @@ test('pending taps are locked, failed requests retain answers and retry the same
     tree = run.render(Component, props);
     assert.equal(ids.length, 1);
     assert.match(text(tree), /Retry enquiry/);
+    assert.match(text(find(tree, node => node.props?.role === "alert")), /Send details separately on WhatsApp.*email the team/);
     assert.doesNotMatch(text(tree), /Enquiry submitted/);
     assert.match(text(tree), /Test Traveller/);
     form(tree).props.onSubmit(event);
@@ -504,7 +505,8 @@ test('the plan keeps campaign and tour context and scopes visa fields', () => {
   for (const campaign of sales.campaigns.filter(c => !c.archived && c.kind !== 'visa')) {
     const a = cfg.campaignAnswers('campaign', {campaign: campaign.title});
     assert.equal(a.timing, campaign.dateLabel);
-    assert.ok(a.tripPurpose);
+    assert.equal(a.tripPurpose, undefined);
+    assert.ok(cfg.fieldsFor("campaign", 1, a).find(field => field.id === "tripPurpose")?.required);
     assert.deepEqual(Array.from(a.destination), Array.from(campaign.countries));
     assert.ok(!cfg.fieldsFor('campaign', 0, a).some(f => f.id === 'extraDays'));
   }
@@ -535,4 +537,18 @@ test('the plan keeps campaign and tour context and scopes visa fields', () => {
   assert.equal(cfg.campaignAnswers('visa',{}).visaScope,'Visa assistance only');
   assert.equal(cfg.isBudgetExempt('visa',{visaScope:'Add a complete trip package'}),false);
   assert.deepEqual(Array.from(run.load('data/gpt_enquiryOptions.ts').APPLY_STAY_PREFERENCE.options).slice(0,3),['An Airbnb or holiday rental','A 4-star hotel','A 5-star hotel']);
+});
+
+test('visa dropdowns and driver time validate without guessing a purpose', () => {
+  const run = runtime();
+  const cfg = run.load('components/gpt_plan/gpt_planConfig.ts');
+  const visa = answersFor(cfg, 'visa', { nationality: 'Nigeria', residence: 'Ghana', purpose: 'Study' });
+  const fields = cfg.fieldsFor('visa', 0, visa);
+  assert.deepEqual(cfg.validateFields(fields, visa), {});
+  assert.ok(cfg.validateFields(fields, { ...visa, purpose: 'arbitrary option' }).purpose);
+  const transfer = cfg.fieldsFor('service', 1, { service: 'Drivers and transfers', destination: ['Nigeria'] });
+  assert.deepEqual(transfer.find(field => field.id === 'pickup').options, ['Abuja', 'Lagos']);
+  const time = transfer.find(field => field.id === 'time');
+  assert.deepEqual(cfg.validateFields([time], { time: '09:30' }), {});
+  assert.ok(cfg.validateFields([time], { time: '25:00' }).time);
 });

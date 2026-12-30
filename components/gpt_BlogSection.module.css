@@ -11,7 +11,7 @@
 .eyebrow { margin: 0 0 38px; font-size: 14px; font-weight: 500; }
 .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 42px; }
 .heading { margin: 0; font-size: clamp(30px, 3.15vw, 44px); line-height: 1.17; font-weight: 400; letter-spacing: -.025em; }
-.mask { display: block; overflow: clip; }
+.mask { display: block; overflow: clip; padding-block: var(--gpt-text-mask-ascent) var(--gpt-text-mask-descent); margin-block: calc(-1 * var(--gpt-text-mask-ascent)) calc(-1 * var(--gpt-text-mask-descent)); }
 .mask > span { display: block; }
 .mask:first-child { font-family: var(--font-raleway), Arial, sans-serif; letter-spacing: -.035em; }
 .controls { display: flex; gap: 9px; padding-top: 2px; }

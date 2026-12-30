@@ -16,7 +16,7 @@ export type PathId = typeof PATHS[number]["id"];
 export type Answers = Record<string, string | string[]>;
 export type PublicContext = Partial<Record<"type" | "campaign" | "tour" | "service" | "region" | "interest" | "dest" | "destination", string>>;
 export type Field = {
-  id: string; label: string; type?: "text" | "date" | "daterange" | "number" | "textarea" | "select" | "checkboxes" | "countries" | "budget";
+  id: string; label: string; type?: "text" | "date" | "time" | "daterange" | "number" | "textarea" | "select" | "checkboxes" | "countries" | "budget";
   required?: boolean; hint?: string; options?: readonly string[]; min?: number; max?: number;
 };
 export type PlanRequest = { path: PathId; answers: Answers; contact: Answers; context: PublicContext; company: string };
@@ -77,7 +77,7 @@ export function campaignAnswers(path: PathId | "", answers: Answers, context: Pu
   }
   if (path === "tour") {
     const city = TOUR_CITIES.find(([,name]) => name === answers.tourCity);
-    if (city) return { ...answers, destination: [city[2]], tripPurpose: textAnswer(answers, "tripPurpose") || "Cultural leisure" };
+    if (city) return { ...answers, destination: [city[2]] };
   }
   if (path === "visa") return { ...answers, visaScope: textAnswer(answers, "visaScope") || VISA_OPTIONS[0] };
   if (path !== "campaign") return answers;
@@ -85,7 +85,7 @@ export function campaignAnswers(path: PathId | "", answers: Answers, context: Pu
   if (!campaign) return answers;
   const requested = textAnswer(answers, "campaignSelection") || (getCampaign(context.campaign ?? "")?.slug === campaign.slug ? context.destination ?? "" : "");
   const selection = campaign.journey.some(card => card.kind === "destination" && card.id === requested) ? requested : "full-journey";
-  return { ...answers, tripPurpose: textAnswer(answers, "tripPurpose") || (campaign.slug === "wyd-seoul-2027" ? "Conference/event" : "Cultural leisure"), timing: campaign.dateLabel, campaignSelection: selection, destination: campaignFormContext(campaign, selection).destinations };
+  return { ...answers, timing: campaign.dateLabel, campaignSelection: selection, destination: campaignFormContext(campaign, selection).destinations };
 }
 
 export function resolveContext(context: PublicContext) {
@@ -99,6 +99,11 @@ export function resolveContext(context: PublicContext) {
 }
 
 const destination: Field = { id: "destination", label: "Where would you like to go?", type: "countries", required: true, hint: "Select each country you plan to visit." };
+const visaPurposes = [
+  ...APPLY_PURPOSES.map(item => item.value),
+  "Visiting family or friends", "Study", "Work", "Transit", "Medical treatment",
+  ...campaigns.filter(item => item.kind === "visa" && item.slug !== "canton-fair-2027").map(item => item.title),
+];
 const departure: Field = { id: "departure", label: "Where will you be travelling from?", type: "select", options: APPLY_COUNTRIES, required: true };
 const timing: Field = { id: "timing", label: "When are you thinking of travelling?", type: "daterange", required: true, hint: "Pick a day, or a start and end day for a range. Tick ‘Not decided yet’ if you are still deciding." };
 const count: Field = { id: "travellers", label: "How many people are travelling?", type: "number", required: true, min: 1, max: 10000 };
@@ -108,7 +113,7 @@ const support: Field = { id: "support", label: "What would you like us to handle
 function pathFields(path: PathId, stage: number, answers: Answers): Field[] {
   if (stage === 0) switch (path) {
     case "trip": return [destination, departure, timing, { id: "flexibility", label: "How flexible are your dates?", type: "select", required: true, options: ["Fixed dates", "A few days either side", "Flexible", "Not decided yet"] }, count, { id: "purpose", label: "What is bringing you there?", hint: "Optional. A holiday, a visit home, a special occasion or something else." }];
-    case "visa": return [{ ...destination, label: "Which country is the visa for?" }, { id: "nationality", label: "What is your passport nationality?", required: true, hint: "Nationality only. We do not need your passport number or a scan." }, { id: "residence", label: "Which country do you currently live in?", required: true }, ...(answers.visaCampaign === "canton-fair-2027" ? [
+    case "visa": return [{ ...destination, label: "Which country is the visa for?" }, { id: "nationality", label: "What is your passport nationality?", type: "select", options: [...APPLY_COUNTRIES, "Other / not listed", "Stateless"], required: true, hint: "Nationality only. We do not need your passport number or a scan." }, { id: "residence", label: "Which country do you currently live in?", type: "select", options: [...APPLY_COUNTRIES, "Other / not listed"], required: true }, ...(answers.visaCampaign === "canton-fair-2027" ? [
       { id: "phase", label: "What is the purpose of travel? Choose your Canton Fair phase", type: "select" as const, options: [...CANTON_PHASES.map(([label]) => label), CANTON_SEVERAL, CANTON_UNSURE], required: true },
       ...(CANTON_PHASES.some(([label])=>label===answers.phase) ? [
         { id: "timing", label: "Selected fair dates", type: "select" as const, options: [CANTON_PHASES.find(([label]) => label === answers.phase)![1]], required: true, hint:"Exhibition dates are provisional travel dates; final flights confirmed during consultation." },
@@ -118,7 +123,7 @@ function pathFields(path: PathId, stage: number, answers: Answers): Field[] {
           ...(textAnswer(answers,"extensionEnd") ? [{ id:"exploration",label:"What would you like to explore in China after the fair?",type:"textarea" as const,required:true,hint:"Tell us the cities, culture, food, sightseeing or supplier visits that interest you, or ask us to recommend an itinerary." }] : [])
         ] : [])
       ] : [])
-    ] : [{id:"purpose",label:"What is the purpose of travel?",required:true},timing])];
+    ] : [{ id: "purpose", label: "What is the purpose of travel?", type: "select" as const, options: visaPurposes, required: true },timing])];
     case "campaign": {
       const selected = BOOKABLE_CAMPAIGNS.find((item) => item.title === answers.campaign);
       return [{ id: "campaign", label: "Which campaign are you interested in?", type: "select", required: true, options: [...BOOKABLE_CAMPAIGNS.map((item) => item.title), "Another campaign / ask the team"] }, ...(selected ? [{ id: "timing", label: "Campaign departure", type: "select" as const, required: true, options: [selected.date], hint: "Availability is confirmed by the team." }] : [{ ...timing, label: "Which campaign or dates would you like us to review?" }]), departure, count];
@@ -133,7 +138,26 @@ function pathFields(path: PathId, stage: number, answers: Answers): Field[] {
     case "visa": return [{ id: "visaSupport", label: "Where would you like help?", type: "select", required: true, options: ["Understanding the requirements", "Preparing an application", "Reviewing an existing application", "Not sure yet"] }, { id: "visaScope", label: "Would you like us to help with the rest of your trip?", type: "select", options: VISA_OPTIONS, required: true }, ...(answers.visaScope === VISA_SERVICES ? [{ ...support, options: [...SERVICES, "Something else (tell us below)"] }] : []), notes];
     case "campaign": return [{ ...notes, label: "A question about the campaign?" }];
     case "tour": return [{ ...notes, label: "Any additions or considerations for your tour?" }];
-    case "service": return [...(textAnswer(answers, "service") === "Drivers and transfers" ? [{ id: "pickup", label: "Pickup location", required: true }, { id: "dropoff", label: "Drop-off location", required: true }, { id: "time", label: "Preferred pickup time", required: true }] : textAnswer(answers, "service") === "Hotels and stays" ? [{ id: "checkin", label: "Check-in date", type: "date" as const, required: true }, { id: "checkout", label: "Check-out date", type: "date" as const, required: true }] : [{ id: "serviceDetails", label: "Tell us what you need arranged", type: "textarea" as const, required: true }]), notes];
+    case "service": {
+      const service = textAnswer(answers, "service");
+      if (service === "Drivers and transfers") {
+        const countries = Array.isArray(answers.destination) ? answers.destination : [];
+        const options = TOUR_CITIES.filter(([, , country]) => countries.includes(country)).map(([, city]) => city);
+        const hint = "Type an address, hotel or airport. City suggestions appear when available.";
+        return [
+          { id: "pickup", label: "Pickup location", options, required: true, hint },
+          { id: "dropoff", label: "Drop-off location", options, required: true, hint },
+          { id: "time", label: "Preferred pickup time", type: "time", required: true },
+          notes,
+        ];
+      }
+      if (service === "Hotels and stays") return [
+        { id: "checkin", label: "Check-in date", type: "date", required: true },
+        { id: "checkout", label: "Check-out date", type: "date", required: true },
+        notes,
+      ];
+      return [{ id: "serviceDetails", label: "Tell us what you need arranged", type: "textarea", required: true }, notes];
+    }
     case "group": return [{ ...support, options: ["Group movement and transfers", "Hotels and stays", "Events and activities", "Planning and coordination", "Everything above"] }, { id: "decision", label: "When are you hoping to make a decision?", hint: "Optional. This helps us plan the next conversation." }, notes];
     case "unsure": return [{ id: "help", label: "What would you most like taken off your hands?", type: "textarea", required: true }, notes];
   }
@@ -208,6 +232,7 @@ export function validateFields(fields: Field[], answers: Answers): Errors {
     else if ((field.type === "select" || field.type === "budget") && field.id !== "departure" && !field.options?.includes(value)) errors[field.id] = "Please choose from the available options.";
     else if (field.type === "daterange" && !isValidTimingAnswer(value)) errors[field.id] = "Please choose your dates.";
     else if (field.type === "date" && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value)) errors[field.id] = "Please enter a valid date.";
+    else if (field.type === "time" && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) errors[field.id] = "Please choose a valid time.";
     else if (field.type === "number" && (!/^\d+$/.test(value) || Number(value) < (field.min ?? 1) || Number(value) > (field.max ?? 10000))) errors[field.id] = `Enter a whole number from ${field.min ?? 1} to ${field.max ?? 10000}.`;
   }
   if (fields.some((field) => field.id === "checkout") && textAnswer(answers, "checkout") && textAnswer(answers, "checkin") && textAnswer(answers, "checkout") <= textAnswer(answers, "checkin")) errors.checkout = "Check-out must be after check-in.";

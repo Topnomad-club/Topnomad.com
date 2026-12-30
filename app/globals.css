@@ -16,6 +16,8 @@
   --gpt-gold: #c6a66e;
   --gpt-sage: #b5a78c;
   --gpt-editorial-rail-x: clamp(2rem, 5vw, 5rem);
+  --gpt-text-mask-ascent: .1em;
+  --gpt-text-mask-descent: .2em;
   --gpt-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --gpt-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -3208,3 +3210,21 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-gallery-access {gap:6px}
   .gpt-gallery-access .gpt-brand {padding:4px}
 }
+
+/* Keep the reveal window below the font's descenders at tight line heights.
+   Compensating margins keep the original position and line spacing. */
+:is(.gpt-rise, .gpt-hr-word, .gpt-hr-mobile-heading-mask, .gpt-hr-body-mask,
+    .gpt-hr-bridge-mask, .gpt-process-mask, .gpt-process-copy-mask,
+    .gpt-standard-line-mask, .gpt-closing-line-mask, .gpt-campaign-line-mask) {
+  padding-block: var(--gpt-text-mask-ascent) var(--gpt-text-mask-descent);
+  margin-block-end: calc(-1 * var(--gpt-text-mask-descent));
+}
+
+:is(.gpt-rise, .gpt-hr-word, .gpt-hr-mobile-heading-mask, .gpt-hr-body-mask,
+    .gpt-hr-bridge-mask, .gpt-process-mask:not(.gpt-process-intro-mask), .gpt-process-copy-mask:not(.gpt-process-body-mask),
+    .gpt-standard-line-mask, .gpt-closing-line-mask, .gpt-campaign-line-mask) {
+  margin-block-start: calc(-1 * var(--gpt-text-mask-ascent));
+}
+
+.gpt-process-mask.gpt-process-intro-mask,
+.gpt-process-copy-mask.gpt-process-body-mask { padding-block-start: 0; }

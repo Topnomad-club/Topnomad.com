@@ -88,6 +88,7 @@ export function CampaignMotion({ children }: { children: ReactNode }) {
             const split = SplitText.create(element, {
               type: "lines",
               mask: "lines",
+              linesClass: "gpt-campaign-line",
               aria: "auto",
               autoSplit: true,
               onSplit(self) {

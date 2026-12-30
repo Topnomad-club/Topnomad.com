@@ -20,7 +20,7 @@ export function createClosingMotion(root: HTMLElement) {
       let split: SplitText | undefined;
       let entry: gsap.core.Timeline | undefined;
       try {
-        split = SplitText.create(body, { type: "lines", mask: "lines" });
+        split = SplitText.create(body, { type: "lines", mask: "lines", linesClass: "gpt-closing-line" });
         // Terrene window + Copy: the picture opens vertically; text follows.
         entry = gsap.timeline({ onComplete: () => { completed = true; }, scrollTrigger: { id: "gpt-closing-entry", trigger: root, start: "top 85%", once: true } });
         entry.fromTo(window, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0)", duration: 1, ease: "power3.inOut" }, 0);

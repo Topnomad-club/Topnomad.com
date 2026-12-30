@@ -24,7 +24,7 @@
   line-height: 1.06;
   letter-spacing: -.045em;
 }
-.mask { display: block; overflow: clip; padding-bottom: .08em; margin-bottom: -.08em; }
+.mask { display: block; overflow: clip; padding-block: var(--gpt-text-mask-ascent) var(--gpt-text-mask-descent); margin-block: calc(-1 * var(--gpt-text-mask-ascent)) calc(-1 * var(--gpt-text-mask-descent)); }
 .mask > span { display: block; }
 .description { max-width: 33ch; margin: 0; color: rgb(11 11 11 / 68%); font-size: 17px; font-weight: 450; line-height: 1.65; text-wrap: pretty; }
 .list { display: grid; min-width: 0; gap: 16px; }

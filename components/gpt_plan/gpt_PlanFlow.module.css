@@ -220,7 +220,7 @@
   .review dt { font-size: 12px; margin-bottom: 4px; }
   .review dd { font-size: 15px; }
   /* The bar follows the review on a phone, so it stays short: one line and the button. */
-  .sendActions { align-items: stretch; flex-direction: column; gap: 10px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); }
+  .sendActions { position: static; align-items: stretch; flex-direction: column; gap: 10px; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); }
   .sendActions h3 { display: none; }
   .sendActions p { margin: 0; text-align: center; }
   .receipt { padding-top: 20px; }
@@ -287,3 +287,34 @@
 }
 .header[data-compact] .homeLink :global(.gpt-quick-home) img { width:1.75rem; height:auto; }
 .header[data-compact] :global(.gpt-compact-menu) {pointer-events:auto}
+
+.errorSummary[tabindex="-1"] { scroll-margin-block: 88px 20px; }
+.errorSummary[tabindex="-1"] p:first-child { margin-top: 0; }
+.errorSummary[tabindex="-1"] p + p { margin-top: 10px; }
+.errorSummary a { text-decoration: underline; text-underline-offset: .2em; }
+.submitCue { display: none; }
+
+@media (max-width: 760px) {
+  .submitCue {
+    position: fixed;
+    z-index: 8;
+    inset-inline-end: max(16px, env(safe-area-inset-right));
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--plan-line);
+    border-radius: 50%;
+    background: var(--gpt-cream);
+    color: var(--gpt-ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .submitCue svg { animation: gpt-submit-cue 1.8s ease-in-out infinite; }
+  }
+}
+
+@keyframes gpt-submit-cue {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(4px); }
+}
