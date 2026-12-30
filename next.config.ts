@@ -26,11 +26,21 @@ function posthogRewrites() {
 const productionHost = { type: "host" as const, value: new URL(SITE_URL).hostname.replaceAll(".", "\\.") };
 const noindex = [{ key: "X-Robots-Tag", value: "noindex, follow" }];
 
+// No other site may put our forms in a frame, and browsers must not guess file types.
+const security = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
   async headers() {
     return [
+      { source: "/:path*", headers: security },
       { source: "/:path*", ...(canIndexDeployment() ? { missing: [productionHost] } : {}), headers: noindex },
       ...["/plan", "/services", "/tours"].map(source => ({ source, headers: noindex })),
       { source: "/campaigns/:slug/gallery", headers: noindex },
