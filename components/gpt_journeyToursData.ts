@@ -77,8 +77,8 @@ export const TOUR_CARDS: TourCard[] = [
   {
     id: "tour-2",
     isInherited: false,
-    imageSrc: "/images/stock/pexels-36808365.webp",
-    alt: "Participants wearing traditional clothing at a Nigerian cultural celebration.",
+    imageSrc: "/images/stock/pexels-37395705.webp",
+    alt: "Women in traditional Hanfu at an ancient gate in China.",
   },
   {
     id: "tour-3",
@@ -89,7 +89,7 @@ export const TOUR_CARDS: TourCard[] = [
   {
     id: "tour-4",
     isInherited: false,
-    imageSrc: "/images/stock/pexels-37395705.webp",
-    alt: "Women in traditional Hanfu at an ancient gate in China.",
+    imageSrc: "/images/stock/pexels-36808365.webp",
+    alt: "Participants wearing traditional clothing at a Nigerian cultural celebration.",
   },
 ];
