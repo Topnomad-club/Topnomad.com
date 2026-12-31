@@ -31,6 +31,7 @@ function setup(responses, env = { RESEND_API_KEY: "test-only" }) {
       module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true,
     } }).outputText;
     function localRequire(name) {
+      if (name === "next/server") return { after() {} };
       if (name === "next/headers") return { headers: async () => new Headers({ "x-forwarded-for": "192.0.2.1" }) };
       if (name.startsWith("@/")) return load(resolve(app, name.slice(2) + ".ts"));
       if (name.startsWith(".")) return load(resolve(dirname(file), name + ".ts"));

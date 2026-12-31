@@ -2,8 +2,10 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { captureFormServer } from "@/components/gpt_analytics/gpt_posthogServer";
+import { saveContact } from "@/components/gpt_contacts";
 import { BOOKABLE_CAMPAIGNS, campaignAnswers, fieldsFor, isBudgetExempt, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type Errors, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 
 type Result =
@@ -91,6 +93,10 @@ export async function submitPlan(input: unknown): Promise<Result> {
     deliveryResult("failed", "not_configured");
     return { status: "failed", reference, message: "Your enquiry was not sent. Email sending is temporarily unavailable." };
   }
+  // Saved after the response, so the contact list can never delay or fail an enquiry.
+  try {
+    after(() => saveContact("enquiry", textAnswer(contact, "email"), textAnswer(contact, "name")));
+  } catch { console.error("Enquiry contact was not scheduled", { reference }); }
   const to = [process.env.TOP_NOMAD_FORMS_RECIPIENT || "topnomadsclub@gmail.com"];
 
   try {

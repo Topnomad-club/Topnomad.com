@@ -16,7 +16,7 @@ const pricing = { currency: 'NGN', ngnRate: 1, usdRate: 1500, updatedAt: null };
 // Execute actual handlers and validators with a small hook host. This is not
 // browser/layout coverage. All delivery and framework boundaries are mocked.
 function runtime({ responses = [], env = {}, subscribe, submitPlan, runEffects = false } = {}) {
-  const cache = new Map(), sent = [], slots = [];
+  const cache = new Map(), sent = [], slots = [], afterWork = [];
   const effects = [];
   let cursor = 0;
   const hooks = { ...React,
@@ -46,6 +46,7 @@ function runtime({ responses = [], env = {}, subscribe, submitPlan, runEffects =
     } }).outputText;
     function localRequire(id) {
       if (id === 'react') return hooks;
+      if (id === 'next/server') return { after: fn => { afterWork.push(fn); } };
       if (id === 'react-dom') return { flushSync: fn => fn() };
       if (id === 'next/headers') return { headers: async () => new Headers({ 'x-forwarded-for': '192.0.2.100' }) };
       if (id === 'next/image' || id.endsWith('gpt_TransitionLink') || id.endsWith('gpt_CampaignGlyph')) return { __esModule: true, default: 'gpt-mock' };
@@ -66,18 +67,18 @@ function runtime({ responses = [], env = {}, subscribe, submitPlan, runEffects =
     }
     const fetch = async (url, options) => {
       const response = responses[sent.length];
-      sent.push({ url, ...JSON.parse(options.body) });
+      sent.push({ url, method: options.method, ...JSON.parse(options.body ?? '{}') });
       if (response instanceof Error) throw response;
       assert.ok(response, 'Unexpected external call');
       return response;
     };
     vm.runInThisContext(`(function(require,module,exports,process,fetch,console){${code}\n})`, { filename: file })(
-      localRequire, module, module.exports, { env }, fetch, { error() {} },
+      localRequire, module, module.exports, { env }, fetch, { error() {}, info() {} },
     );
     cache.set(file, module.exports);
     return module.exports;
   }
-  return { load: name => load(resolve(app, name)), sent, reset() { slots.length = 0; effects.length = 0; }, render(Component, props = {}) { cursor = 0; const tree = Component(props); effects.splice(0).forEach(fn => fn()); return tree; } };
+  return { load: name => load(resolve(app, name)), sent, afterWork, reset() { slots.length = 0; effects.length = 0; }, render(Component, props = {}) { cursor = 0; const tree = Component(props); effects.splice(0).forEach(fn => fn()); return tree; } };
 }
 function nodes(tree) {
   if (!tree || typeof tree !== 'object') return [];
@@ -127,10 +128,10 @@ test('newsletter ignores duplicate submits before React commits sending state', 
 });
 
 test('newsletter requires provider acknowledgement and describes fallback as a request', async () => {
-  const run = runtime({ env: { RESEND_API_KEY: 'test-only' }, responses: [Response.json({})] });
+  const run = runtime({ env: { RESEND_API_KEY: 'test-only' }, responses: [Response.json({}), Response.json({})] });
   const result = await run.load('components/gpt_subscribe.ts').subscribe({ email: contact.email });
   assert.equal(result.ok, false);
-  const fallback = runtime({ env: { RESEND_API_KEY: 'test-only' }, responses: [Response.json({ id: 'mock-email' })] });
+  const fallback = runtime({ env: { RESEND_API_KEY: 'test-only' }, responses: [Response.json({ name: 'restricted_api_key' }, { status: 401 }), Response.json({ id: 'mock-email' })] });
   const accepted = await fallback.load('components/gpt_subscribe.ts').subscribe({ email: contact.email });
   assert.equal(accepted.ok, true);
   assert.match(accepted.message, /request/i);
@@ -290,23 +291,54 @@ test('newsletter stays disabled before hydration and provides a no-JavaScript em
   assert.ok(nodes(fallback).some(n => n.props?.href?.startsWith('mailto:')));
 });
 
-test('newsletter audience acknowledgement, provider errors, missing configuration and abuse checks', async () => {
-  const env = { RESEND_API_KEY: 'test-only', RESEND_AUDIENCE_ID: 'mock-audience' };
-  const audience = runtime({ env, responses: [Response.json({ id: 'mock-contact' })] });
-  assert.equal((await audience.load('components/gpt_subscribe.ts').subscribe({ email: contact.email })).ok, true);
-  assert.match(audience.sent[0].url, /\/audiences\/mock-audience\/contacts$/);
-  assert.equal(audience.sent[0].unsubscribed, false);
-  const fallback = runtime({ env, responses: [Response.json({}, { status: 503 }), Response.json({ id: 'mock-email' })] });
+const reply = (body, status = 200) => Response.json(body, { status });
+const calls = run => run.sent.map(call => `${call.method} ${call.url.replace('https://api.resend.com', '')}`);
+
+test('newsletter contacts are created once, updated on repeat and fall back to the team', async () => {
+  const env = { RESEND_API_KEY: 'test-only' };
+  const path = '/contacts/traveller%40example.test';
+  const fresh = runtime({ env, responses: [reply({ name: 'not_found' }, 404), reply({ id: 'c1' }, 201), reply({ data: [] }), reply({ id: 's1' }, 201), reply({ id: 's1' })] });
+  assert.deepEqual(await fresh.load('components/gpt_subscribe.ts').subscribe({ email: '  Traveller@Example.test ' }), { ok: true, message: 'You are on the list. We will be in touch.' });
+  assert.deepEqual(calls(fresh), [`GET ${path}`, 'POST /contacts', 'GET /segments', 'POST /segments', `POST ${path}/segments/s1`]);
+  assert.equal(fresh.sent[1].email, contact.email);
+  assert.equal(fresh.sent[1].unsubscribed, false);
+  assert.equal(fresh.sent[3].name, 'Newsletter');
+  const repeat = runtime({ env, responses: [reply({ id: 'c1', unsubscribed: true }), reply({ id: 'c1' }), reply({ data: [{ id: 's1', name: 'Newsletter' }] }), reply({ id: 's1' })] });
+  assert.equal((await repeat.load('components/gpt_subscribe.ts').subscribe({ email: 'TRAVELLER@example.test' })).ok, true);
+  assert.deepEqual(calls(repeat), [`GET ${path}`, `PATCH ${path}`, 'GET /segments', `POST ${path}/segments/s1`]);
+  assert.equal(repeat.sent[1].unsubscribed, false);
+  const ungrouped = runtime({ env, responses: [reply({}, 404), reply({ id: 'c1' }, 201), reply({}, 500)] });
+  assert.equal((await ungrouped.load('components/gpt_subscribe.ts').subscribe({ email: contact.email })).ok, true);
+  const fallback = runtime({ env, responses: [reply({}, 503), reply({ id: 'mock-email' })] });
   const result = await fallback.load('components/gpt_subscribe.ts').subscribe({ email: contact.email });
   assert.equal(result.ok, true);
   assert.match(result.message, /request/);
-  assert.equal(fallback.sent.length, 2);
+  assert.deepEqual(calls(fallback), [`GET ${path}`, 'POST /emails']);
   const missing = runtime();
   const subscribe = missing.load('components/gpt_subscribe.ts').subscribe;
   for (const input of [null, [], { email: 'bad' }, { email: 'a@b..com' }, { email: contact.email, company: 'bot' }, { email: contact.email }]) {
     assert.equal((await subscribe(input)).ok, false);
   }
   assert.equal(missing.sent.length, 0);
+});
+
+test('enquiry emails join the same list without subscribing anyone or delaying the enquiry', async () => {
+  const env = { RESEND_API_KEY: 'test-only' };
+  const send = async responses => {
+    const run = runtime({ env, responses });
+    const config = run.load('components/gpt_plan/gpt_planConfig.ts');
+    const result = await run.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan({ path: 'trip', answers: answersFor(config, 'trip'), contact, context: {}, company: '', submissionId: '11ee1111-2222-4333-8444-555555555555' });
+    assert.equal(result.status, 'accepted');
+    assert.deepEqual(calls(run), ['POST /emails']);
+    for (const work of run.afterWork) await work();
+    return run;
+  };
+  const fresh = await send([reply({ id: 'mail' }), reply({}, 404), reply({ id: 'c1' }, 201), reply({ data: [{ id: 's2', name: 'Enquiries' }] }), reply({ id: 's2' })]);
+  const { url, method, ...created } = fresh.sent[2];
+  assert.deepEqual(created, { email: contact.email, first_name: 'Test', last_name: 'Traveller', unsubscribed: true });
+  const subscriber = await send([reply({ id: 'mail' }), reply({ id: 'c1', unsubscribed: false }), reply({ data: [{ id: 's2', name: 'Enquiries' }] }), reply({ id: 's2' })]);
+  assert.ok(!calls(subscriber).some(call => call.startsWith('PATCH') || call === 'POST /contacts'));
+  await send([reply({ id: 'mail' }), new Error('offline')]);
 });
 
 test('every campaign selection round-trips into the correct country and full versus single handoff', () => {

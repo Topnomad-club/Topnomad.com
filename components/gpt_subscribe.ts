@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { captureFormServer } from "./gpt_analytics/gpt_posthogServer";
+import { saveContact } from "./gpt_contacts";
 
 export type SubscribeResult = { ok: true; message: string } | { ok: false; message: string };
 
@@ -50,30 +51,13 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
     return { ok: false, message: "Updates are not available right now. Please email us instead." };
   }
 
-  // Preferred path: Resend's hosted contact list. No database of our own, and
-  // it carries the unsubscribe state required for marketing email.
-  const audienceId = process.env.RESEND_AUDIENCE_ID;
-  if (audienceId) {
-    try {
-      const response = await fetch(`https://api.resend.com/audiences/${audienceId}/contacts`, {
-        method: "POST", cache: "no-store", signal: AbortSignal.timeout(9000),
-        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, unsubscribed: false }),
-      });
-      // Resend treats an existing contact as a success; so do we, because
-      // telling someone they are "already subscribed" leaks list membership.
-      if (await acknowledged(response)) {
-        delivery(true, "audience");
-        return { ok: true, message: "You are on the list. We will be in touch." };
-      }
-      console.error(`Newsletter audience signup failed: HTTP ${response.status}`);
-    } catch {
-      console.error("Newsletter audience signup failed to reach Resend.");
-    }
+  if (await saveContact("newsletter", email)) {
+    delivery(true, "audience");
+    return { ok: true, message: "You are on the list. We will be in touch." };
   }
 
-  // Fallback: tell the team, so a signup is never silently dropped while the
-  // audience is being set up.
+  // Fallback: tell the team, so a signup is never silently dropped if the
+  // contact list refuses it.
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", cache: "no-store", signal: AbortSignal.timeout(9000),

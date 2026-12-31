@@ -32,7 +32,7 @@ function PrivacyPolicy() {
 
     <section>
       <h2>Who receives information</h2>
-      <p>Website hosting and logs use Vercel. Resend processes enquiry notifications and may handle newsletter signups. Our email providers handle messages delivered to our team. If you choose WhatsApp, opening the link passes the prefilled message to WhatsApp. Review, edit or remove the text before sending it in WhatsApp.</p>
+      <p>Website hosting and logs use Vercel. Resend processes enquiry notifications and stores our contact list: the email addresses given when signing up for the newsletter, and the name and email address given with an enquiry. Contacts from enquiries are marked as not subscribed. Our email providers handle messages delivered to our team. If you choose WhatsApp, opening the link passes the prefilled message to WhatsApp. Review, edit or remove the text before sending it in WhatsApp.</p>
       <p>If you ask us to arrange a service, we may share the details needed for that service with relevant travel providers, such as airlines, hotels, transfer operators and guides, or with visa authorities where needed. We may also disclose information to a regulator or authority when the law requires it.</p>
       <p>Some website providers and travel suppliers process information outside Nigeria. Any transfer is subject to the Nigeria Data Protection Act. You can contact us for details about a transfer and the safeguards that apply.</p>
     </section>
