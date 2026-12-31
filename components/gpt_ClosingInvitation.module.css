@@ -10,7 +10,7 @@
 .actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 28px; }
 .primary { display: inline-flex; justify-content: center; align-items: center; min-height: 52px; padding: 11px 38px; border: 1px solid var(--gpt-ink); border-radius: 100px; color: var(--gpt-cream); background: var(--gpt-ink); font-size: 18px; font-weight: 550; transition: background-color 180ms ease, transform 160ms var(--gpt-ease-out); }
 .secondary { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 550; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; transition: opacity 180ms ease; }
-.closing a:focus-visible, .footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.closing a:focus-visible, .footer :is(a, .sitemap button):focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 .primary:active { transform: scale(.97); }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -26,8 +26,12 @@
 .socialLabel { font-size: clamp(22px, 2.6vw, 34px); letter-spacing: -.02em; transition: color 180ms ease; }
 .socialArrow { display: flex; flex: none; color: var(--gpt-gold); opacity: 0; transform: translate(-5px, 5px); transition: opacity 180ms ease, transform 180ms var(--gpt-ease-out); }
 .sitemap { grid-column: 1; grid-row: 1; }
+.sitemap { columns: 2; column-gap: 28px; }
+.group { break-inside: avoid; padding-bottom: 14px; }
+.group h2 { margin: 0; font-size: 14.5px; font-weight: 650; line-height: 32px; }
+.group h2 button { display: none; }
 .sitemap ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.sitemap :is(a, button) { display: inline-flex; align-items: center; min-height: 32px; font-size: 14.5px; line-height: 1.4; color: rgb(246 243 237 / .72); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color 180ms ease, text-decoration-color 180ms ease; }
+.sitemap ul :is(a, button) { display: inline-flex; align-items: center; min-height: 32px; font-size: 14.5px; line-height: 1.4; color: rgb(246 243 237 / .72); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color 180ms ease, text-decoration-color 180ms ease; }
 .newsletter { grid-column: 1; grid-row: 2; max-width: 420px; }
 .newsletter h2 { margin: 0 0 8px; font-size: clamp(19px, 2.2vw, 24px); font-weight: 450; line-height: 1.15; letter-spacing: -.011em; }
 .newsletter > p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: rgb(246 243 237 / .72); }
@@ -44,7 +48,7 @@
 @media (hover: hover) and (pointer: fine) {
   .primary:hover { background: #292824; transform: translateY(-2px); }
   .secondary:hover { opacity: .72; }
-  .sitemap :is(a, button):is(:hover, :focus-visible) { color: var(--gpt-cream); text-decoration-color: var(--gpt-gold); }
+  .sitemap ul :is(a, button):is(:hover, :focus-visible) { color: var(--gpt-cream); text-decoration-color: var(--gpt-gold); }
   .footerBottom a:hover { color: var(--gpt-cream); }
   .socialRow:hover { transform: translateY(-2px); }
   .socialRow:hover .socialBadge { color: var(--gpt-ink); }
@@ -66,8 +70,15 @@
   .footerInner { min-height: 0; grid-template-columns: minmax(0, 1fr); padding: 48px 24px 32px; gap: 32px; }
   .socials { grid-column: 1; grid-row: 1; }
   .socialLabel { font-size: clamp(26px, 8vw, 34px); }
-  .sitemap { grid-column: 1; grid-row: 2; }
-  .sitemap :is(a, button) { min-height: 44px; }
+  .sitemap { grid-column: 1; grid-row: 2; columns: auto; }
+  .sitemap ul :is(a, button) { min-height: 44px; }
+  .group { padding: 0; border-bottom: 1px solid rgb(246 243 237 / .2); }
+  .group h2 span { display: none; }
+  .group h2 button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .group h2 button::after { content: "+"; font-size: 24px; font-weight: 400; }
+  .group[data-open] h2 button::after { content: "\2212"; }
+  .group ul { padding-bottom: 12px; }
+  .group:not([data-open]) ul { display: none; }
   .footerMark { width: min(140vw, 620px); right: -34%; }
   .newsletter { grid-row: 3; }
   .newsletterLink { width: 100%; }
@@ -108,3 +119,8 @@
 }
 
 .newsletterPrivacy { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+
+/* Without scripts the phone groups cannot open, so show every link. */
+@media (max-width: 760px) and (scripting: none) {
+  .group:not([data-open]) ul { display: flex; }
+}

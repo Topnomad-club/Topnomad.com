@@ -1,7 +1,7 @@
 "use client";
 
 import { PRIVACY_PATH, TERMS_PATH } from "@/data/gpt_legal";
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SITE_CONTACT, SITE_SOCIALS } from "@/data/gpt_siteContact";
@@ -18,6 +18,19 @@ function SocialGlyph({ name }: { name: typeof SITE_SOCIALS[number]["glyph"] }) {
     {name === "linkedin" && <g fill="currentColor" stroke="none"><rect x="5.6" y="9" width="3.2" height="3.2" /><rect x="5.6" y="14" width="3.2" height="9" /><rect x="12.5" y="14" width="10.2" height="3.2" /><rect x="12.5" y="14" width="3.2" height="9" /><rect x="19.5" y="17" width="3.2" height="6" /></g>}
     {name === "youtube" && <><rect x="3" y="6" width="20" height="14" /><path d="m11 9.5 6 3.5-6 3.5Z" fill="currentColor" stroke="none" /></>}
   </svg>;
+}
+
+/** A plain heading on wider screens; on phones the heading opens and closes its links. */
+function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  return <div className={styles.group} data-open={open || undefined}>
+    <h2>
+      <span>{title}</span>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{title}</button>
+    </h2>
+    <ul id={id}>{children}</ul>
+  </div>;
 }
 
 export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#gpt-campaign-main" }: { homePage?: boolean; enquiryHref?: string; topHref?: string } = {}) {
@@ -62,22 +75,32 @@ export default function SiteFooter({ homePage = true, enquiryHref, topHref = "#g
             </li>)}
           </ul>
           <nav className={styles.sitemap} aria-label="Footer sitemap" data-footer-rise>
-            <ul>
-              {homePage ? <>
-                <li><TransitionLink id="gpt-footer-trips" href="/campaigns">Trips</TransitionLink></li>
-                <li><a href="#campaign-spotlights">Campaigns</a></li>
-                <li><a href="#top-nomad-standard">Our standard</a></li>
-              </> : <><li><TransitionLink id="gpt-campaign-footer-home" href="/">Home</TransitionLink></li><li><TransitionLink id="gpt-footer-current-trips" href="/campaigns">Trips</TransitionLink></li></>}
-              <li><TransitionLink id="gpt-footer-services" href="/services">Travel services</TransitionLink></li>
-              <li><a href={`mailto:${SITE_CONTACT.email}`}>Contact</a></li>
-              <li><TransitionLink href={PRIVACY_PATH}>Privacy Policy</TransitionLink></li>
-              <li><TransitionLink href={TERMS_PATH}>Terms and Conditions</TransitionLink></li>
-              <li><CookieSettingsButton /></li>
+            <FooterGroup title="Trips">
+              <li><TransitionLink id={homePage ? "gpt-footer-trips" : "gpt-footer-current-trips"} href="/campaigns">Browse trips</TransitionLink></li>
+              <li><a href={homePage ? "#campaign-spotlights" : "/#campaign-spotlights"}>Active campaigns</a></li>
+            </FooterGroup>
+            <FooterGroup title="Travel services">
+              <li><TransitionLink id="gpt-footer-visa" href="/services/visa-assistance">Visa assistance</TransitionLink></li>
+              <li><TransitionLink id="gpt-footer-tours" href="/tours">African &amp; Asian Tours</TransitionLink></li>
+              <li><TransitionLink id="gpt-footer-complete" href="/services/travel-concierge">Complete trips</TransitionLink></li>
+              <li><TransitionLink id="gpt-footer-services" href="/services">All travel services</TransitionLink></li>
+            </FooterGroup>
+            <FooterGroup title="Our standard">
+              {!homePage && <li><TransitionLink id="gpt-campaign-footer-home" href="/">Home</TransitionLink></li>}
+              <li><a href={homePage ? "#top-nomad-standard" : "/#top-nomad-standard"}>How we work</a></li>
+            </FooterGroup>
+            <FooterGroup title="Contact">
+              <li><a href={`mailto:${SITE_CONTACT.email}`}>Email us</a></li>
               <li>{enquiryHref
                 ? <a href={enquiryHref} target="_blank" rel="noopener noreferrer" aria-label="Plan a trip (opens in a new tab)">Plan a trip</a>
                 : <TransitionLink id="gpt_plan_footer_cta" href={SITE_CONTACT.planHref}>Enquire</TransitionLink>}
               </li>
-            </ul>
+            </FooterGroup>
+            <FooterGroup title="Legal">
+              <li><TransitionLink href={PRIVACY_PATH}>Privacy Policy</TransitionLink></li>
+              <li><TransitionLink href={TERMS_PATH}>Terms and Conditions</TransitionLink></li>
+              <li><CookieSettingsButton /></li>
+            </FooterGroup>
           </nav>
           <div className={styles.newsletter} data-footer-rise>
             <h2>Hear from us, without starting an enquiry.</h2>
