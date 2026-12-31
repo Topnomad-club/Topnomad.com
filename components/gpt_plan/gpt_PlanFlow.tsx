@@ -103,8 +103,6 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
   const [copyState, setCopyState] = useState("");
   const [showCopy, setShowCopy] = useState(false);
   const [editingCampaign, setEditingCampaign] = useState(false);
-  const [showSubmitCue, setShowSubmitCue] = useState(false);
-  const submitArea = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const motion = useRef<gsap.core.Timeline | null>(null);
@@ -155,21 +153,6 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
     }
   }, [restoredKey, key, receipt, path, stage, screen, analyticsCampaign]);
 
-  useEffect(() => {
-    setShowSubmitCue(false);
-    const target = submitArea.current?.querySelector("button[type=submit]");
-    if (stage !== 3 || busy || receipt || !target || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= .9) {
-        setShowSubmitCue(false);
-        observer.disconnect();
-        return;
-      }
-      setShowSubmitCue(entry.boundingClientRect.bottom > (entry.rootBounds?.bottom ?? window.innerHeight));
-    }, { threshold: [0, .9] });
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [stage, busy, receipt]);
 
   function markStarted(requestType: PathId | "" = path) {
     if (formStarted.current) return;
@@ -427,7 +410,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                   <p><a href={`${SITE_CONTACT.whatsapp}?text=${encodeURIComponent(failedReference ? `Enquiry reference: ${failedReference}\n\n${fullText}` : fullText)}`} target="_blank" rel="noopener noreferrer">Send details separately on WhatsApp</a> or <a href={`mailto:${SITE_CONTACT.email}`}>email the team</a>.</p>
                 </div>}
                 <EnquiryPolicyNotice review />
-                <div ref={submitArea} className={styles.sendActions}>
+                <div className={styles.sendActions}>
                   <div><h3>Ready when you are.</h3><p id="gpt_plan_submission_note">An enquiry, not a booking. No payment is taken.</p></div>
                   <PlanButton className={styles.primary} type="submit" disabled={sending} aria-describedby="gpt_plan_policy_review gpt_plan_submission_note gpt_plan_delivery_status">{sending ? "Sending your request…" : deliveryError ? "Retry enquiry" : "Submit my enquiry"}{!sending && <Arrow />}</PlanButton>
                 </div>
@@ -444,10 +427,6 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
           </>}
         </div>
       </form>
-      {stage === 3 && !receipt && showSubmitCue && <button className={styles.submitCue} type="button" aria-label="Scroll to submit your enquiry"
-        onClick={() => submitArea.current?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M12 4v15m-6-6 6 6 6-6" /></svg>
-      </button>}
       {!receipt && <aside className={styles.summary} aria-label="Your request so far">
         <div className={styles.summaryIdentity}><h2>Your trip, so far</h2><p>{path ? pathLabel(path) : "The beginning of your next journey."}</p>{stage > 0 && <PlanButton className={styles.summaryEdit} type="button" onClick={() => edit(0)} disabled={busy || sending}>Edit trip <Arrow /></PlanButton>}</div>
         <dl>

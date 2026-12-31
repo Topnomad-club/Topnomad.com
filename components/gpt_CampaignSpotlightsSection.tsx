@@ -123,6 +123,18 @@ export default function CampaignSpotlightsSection() {
   }, [enhanced]);
 
   useEffect(() => {
+    const link = rootRef.current?.querySelector("#gpt-campaign-all-trips");
+    if (!link || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      link.setAttribute("data-cue", "entered");
+      observer.disconnect();
+    }, { threshold: 0.5 });
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const preview = nextEdgeRef.current;

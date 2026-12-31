@@ -194,3 +194,16 @@
 @media (max-height: 500px) {
   .galleryTile { top: 54%; width: min(49vw, calc(var(--gpt-mobile-vh, 1svh) * 52) * var(--image-ratio)); }
 }
+
+.collectionLink:focus-visible, .collectionLink:hover { border-color: var(--gpt-ink); }
+.collectionLink:focus-visible { outline: 2px solid var(--gpt-ink); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .collectionLink[data-cue="entered"] svg { animation: collection-arrow-cue 650ms ease-in-out 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collectionLink { border-color: var(--gpt-ink); }
+}
+@keyframes collection-arrow-cue {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}

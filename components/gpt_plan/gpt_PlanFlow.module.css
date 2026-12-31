@@ -328,3 +328,15 @@
   line-height: 1.6;
 }
 .policyNotice a { color: var(--gpt-ink); text-decoration: underline; text-underline-offset: .2em; }
+
+/* Keep the review action within reach while the document scrolls. */
+@media (max-width: 760px) {
+  .page:has(.sendActions) { padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+  .sendActions {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 35;
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    gap: 8px; border-top: 1px solid var(--plan-line);
+  }
+  .sendActions .primary { width: 100%; min-width: 0; }
+  .page:has(.sendActions) { scroll-padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+}
