@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { captureFormServer } from "@/components/gpt_analytics/gpt_posthogServer";
 import { saveContact } from "@/components/gpt_contacts";
+import { teamRecipients } from "@/components/gpt_teamInbox";
 import { BOOKABLE_CAMPAIGNS, campaignAnswers, fieldsFor, isBudgetExempt, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type Errors, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 
 type Result =
@@ -97,7 +98,7 @@ export async function submitPlan(input: unknown): Promise<Result> {
   try {
     after(() => saveContact("enquiry", textAnswer(contact, "email"), textAnswer(contact, "name")));
   } catch { console.error("Enquiry contact was not scheduled", { reference }); }
-  const to = [process.env.TOP_NOMAD_FORMS_RECIPIENT || "topnomadsclub@gmail.com"];
+  const to = teamRecipients();
 
   try {
     const response = await fetch("https://api.resend.com/emails", {

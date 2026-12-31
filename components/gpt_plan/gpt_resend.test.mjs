@@ -73,17 +73,17 @@ test("v2 notifies the v1 team inbox with the verified-domain sender and travelle
   assert.equal(result.status, "accepted");
   assert.equal(app.sent.length, 1);
   assert.equal(app.sent[0].from, "Top Nomads enquiries <info@topnomads.club>");
-  assert.deepEqual(app.sent[0].to, ["topnomadsclub@gmail.com"]);
+  assert.deepEqual(app.sent[0].to, ["topnomadsclub@gmail.com", "info@topnomads.club"]);
   assert.equal(app.sent[0].reply_to, "traveller@example.test");
   assert.match(app.sent[0].text, /Qualification: Qualified/);
 });
 
 test("provider rejection sends once and respects the configured inbox", async () => {
-  const app = setup([rejected()], { RESEND_API_KEY: "test-only", TOP_NOMAD_FORMS_RECIPIENT: "ops@example.test" });
+  const app = setup([rejected()], { RESEND_API_KEY: "test-only", TOP_NOMAD_FORMS_RECIPIENT: "ops@example.test, Second@example.test,ops@example.test, not-an-email" });
   const result = await app.submitPlan(app.request);
   assert.equal(result.status, "failed");
   assert.equal(app.sent.length, 1);
-  assert.deepEqual(app.sent[0].to, ["ops@example.test"]);
+  assert.deepEqual(app.sent[0].to, ["ops@example.test", "second@example.test"]);
   assert.ok(app.sent[0].subject.includes(result.reference));
   assert.deepEqual(app.sent[0].tags, [{ name: "enquiry_reference", value: result.reference }]);
 });

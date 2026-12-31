@@ -1,8 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { captureFormServer } from "./gpt_analytics/gpt_posthogServer";
 import { saveContact } from "./gpt_contacts";
+import { teamRecipients } from "./gpt_teamInbox";
 
 export type SubscribeResult = { ok: true; message: string } | { ok: false; message: string };
 
@@ -51,7 +53,24 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
     return { ok: false, message: "Updates are not available right now. Please email us instead." };
   }
 
-  if (await saveContact("newsletter", email)) {
+  const alertTeam = async (text: string) => {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST", cache: "no-store", signal: AbortSignal.timeout(9000),
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "Top Nomads updates <info@topnomads.club>", to: teamRecipients(), reply_to: email, subject: "Newsletter signup", text }),
+    });
+    if (!await acknowledged(response)) throw new Error(`HTTP ${response.status}`);
+  };
+  const reason = (error: unknown) => error instanceof Error ? error.message : "unknown";
+
+  const saved = await saveContact("newsletter", email);
+  if (saved) {
+    // The signup is already safe, so the team alert follows the response.
+    // Someone who was already subscribed does not alert the team again.
+    if (saved === "new") try {
+      after(() => alertTeam(`${email} signed up for travel news and future departures.\n\nThey are in the Newsletter group in Resend.`)
+        .catch(error => console.error(`Newsletter team alert failed: ${reason(error)}`)));
+    } catch { console.error("Newsletter team alert was not scheduled."); }
     delivery(true, "audience");
     return { ok: true, message: "You are on the list. We will be in touch." };
   }
@@ -59,23 +78,12 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
   // Fallback: tell the team, so a signup is never silently dropped if the
   // contact list refuses it.
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST", cache: "no-store", signal: AbortSignal.timeout(9000),
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: "Top Nomads updates <info@topnomads.club>",
-        to: [process.env.TOP_NOMAD_FORMS_RECIPIENT || "topnomadsclub@gmail.com"],
-        reply_to: email,
-        subject: "Newsletter signup",
-        text: `${email} asked to receive travel news and future departures.`,
-      }),
-    });
-    if (!await acknowledged(response)) throw new Error(`HTTP ${response.status}`);
+    await alertTeam(`${email} asked to receive travel news and future departures.\n\nThey could not be added to Resend automatically. Please add them by hand.`);
     delivery(true, "team_request");
     return { ok: true, message: "Your signup request has been sent to our team. We will be in touch." };
   } catch (error) {
     delivery(false, "failed", "provider_failed");
-    console.error(`Newsletter fallback notification failed: ${error instanceof Error ? error.message : "unknown"}`);
+    console.error(`Newsletter fallback notification failed: ${reason(error)}`);
     return { ok: false, message: "We could not add you just now. Please email us instead." };
   }
 }

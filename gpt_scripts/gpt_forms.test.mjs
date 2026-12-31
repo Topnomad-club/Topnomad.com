@@ -303,6 +303,16 @@ test('newsletter contacts are created once, updated on repeat and fall back to t
   assert.equal(fresh.sent[1].email, contact.email);
   assert.equal(fresh.sent[1].unsubscribed, false);
   assert.equal(fresh.sent[3].name, 'Newsletter');
+  assert.equal(fresh.afterWork.length, 1);
+  await fresh.afterWork[0](); // No mocked reply left: a failed alert must stay contained.
+  const alerted = runtime({ env, responses: [reply({ id: 'c1', unsubscribed: true }), reply({ id: 'c1' }), reply({ data: [{ id: 's1', name: 'Newsletter' }] }), reply({ id: 's1' }), reply({ id: 'mail' })] });
+  assert.equal((await alerted.load('components/gpt_subscribe.ts').subscribe({ email: contact.email })).ok, true);
+  await alerted.afterWork[0]();
+  assert.deepEqual(alerted.sent[4].to, ['topnomadsclub@gmail.com', 'info@topnomads.club']);
+  assert.match(alerted.sent[4].text, /traveller@example\.test signed up/);
+  const already = runtime({ env, responses: [reply({ id: 'c1', unsubscribed: false }), reply({ id: 'c1' }), reply({ data: [{ id: 's1', name: 'Newsletter' }] }), reply({ id: 's1' })] });
+  assert.equal((await already.load('components/gpt_subscribe.ts').subscribe({ email: contact.email })).ok, true);
+  assert.equal(already.afterWork.length, 0);
   const repeat = runtime({ env, responses: [reply({ id: 'c1', unsubscribed: true }), reply({ id: 'c1' }), reply({ data: [{ id: 's1', name: 'Newsletter' }] }), reply({ id: 's1' })] });
   assert.equal((await repeat.load('components/gpt_subscribe.ts').subscribe({ email: 'TRAVELLER@example.test' })).ok, true);
   assert.deepEqual(calls(repeat), [`GET ${path}`, `PATCH ${path}`, 'GET /segments', `POST ${path}/segments/s1`]);
