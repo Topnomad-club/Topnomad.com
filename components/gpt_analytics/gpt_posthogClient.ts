@@ -83,6 +83,9 @@ export function initializePosthog(): Promise<PostHogInterface | undefined> {
       loaded(instance) {
         client = instance;
         try {
+          // PostHog remembers an earlier "No thanks" in this browser. We only get
+          // here after a newer "Accept", so clear it or nothing is ever recorded.
+          if (instance.has_opted_out_capturing()) instance.opt_in_capturing();
           capturePageview(window.location.pathname);
           for (const item of pending.splice(0)) capturePosthog(item.event, item.properties);
         } catch { /* Optional analytics cannot affect the page. */ }

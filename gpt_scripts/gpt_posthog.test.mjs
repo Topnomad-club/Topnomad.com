@@ -222,3 +222,12 @@ test('web analytics keeps domains and scroll depth but never paths, queries or f
   assert.equal(properties.$prev_pageview_duration, 12.5); assert.equal(properties.$prev_pageview_max_scroll_percentage, 0.8);
   assert.doesNotMatch(JSON.stringify(properties), /secret/);
 });
+
+test('accepting after an earlier refusal in the same browser records visits again', async () => {
+  const run = runtime(); run.optedOut = true;
+  await run.load(clientPath).initializePosthog();
+  assert.deepEqual(run.browser.map(event => event.event), ['$pageview']);
+  const refused = runtime({ consent: { version: 1, analytics: false, advertising: false } }); refused.optedOut = true;
+  await refused.load(clientPath).initializePosthog();
+  assert.equal(refused.browser.length, 0);
+});
