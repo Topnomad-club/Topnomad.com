@@ -57,13 +57,8 @@ export default function HumanReasonsSection() {
   const mediaRef = useRef<HumanReasonMediaHandle>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
   const bodyRef = useRef<HTMLParagraphElement>(null);
-  const mobileRailRef = useRef<HTMLDivElement>(null);
-  const mobileRailItemsRef = useRef<Array<HTMLButtonElement | null>>([]);
   const activeIndexRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
-  const [mobileEnhanced, setMobileEnhanced] = useState(false);
-  const selectMobile = useRef<(index: number, keyboard: boolean) => void>(() => {});
 
   const heading = "Every journey starts with a reason.";
   const headingCharacters = useMemo(() => splitHeading(heading), []);
@@ -186,44 +181,13 @@ export default function HumanReasonsSection() {
       });
 
       match.add("(max-width: 780px) and (prefers-reduced-motion: no-preference)", () => {
-        if (window.innerHeight < 620) return;
-        const story = root.querySelector<HTMLElement>(".gpt-hr-mobile-story");
-        const track = root.querySelector<HTMLElement>(".gpt-hr-mobile-track");
-        if (!story || !track) return;
-        root.dataset.mobileStory = "on";
-        setMobileEnhanced(true);
-        const title = story.querySelector<HTMLElement>(".gpt-hr-mobile-heading-i");
-        const entrance = title ? gsap.fromTo(title, { yPercent: 100 }, {
+        const title = root.querySelector<HTMLElement>(".gpt-hr-mobile-heading-i");
+        if (!title) return;
+        const entrance = gsap.fromTo(title, { yPercent: 100 }, {
           yPercent: 0, duration: .65, ease: "power3.out",
           scrollTrigger: { trigger: root, start: "top 85%", once: true },
-        }) : undefined;
-        // CSS sticky holds the story. A scripted pin swaps to position: fixed
-        // after iPhone scrolling has already moved the page, which shakes.
-        const distance = () => Math.max(1, track.offsetHeight - story.offsetHeight);
-        let frame = 0;
-        const update = () => {
-          frame = 0;
-          const progress = gsap.utils.clamp(0, 1, -track.getBoundingClientRect().top / distance());
-          setMobileActiveIndex(Math.min(HUMAN_REASONS.length - 1, Math.floor(progress * HUMAN_REASONS.length)));
-        };
-        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule);
-        window.addEventListener("gpt:scroll-restored", schedule);
-        update();
-        selectMobile.current = (index, keyboard) => {
-          window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + (index + .08) / HUMAN_REASONS.length * distance(), behavior: keyboard ? "instant" : "smooth" });
-        };
-        ScrollTrigger.refresh();
-        return () => {
-          cancelAnimationFrame(frame);
-          window.removeEventListener("scroll", schedule);
-          window.removeEventListener("resize", schedule);
-          window.removeEventListener("gpt:scroll-restored", schedule);
-          entrance?.scrollTrigger?.kill(); entrance?.kill();
-          delete root.dataset.mobileStory;
-          setMobileEnhanced(false); selectMobile.current = () => {};
-        };
+        });
+        return () => { entrance.scrollTrigger?.kill(); entrance.kill(); };
       });
 
       return () => match.revert();
@@ -245,14 +209,6 @@ export default function HumanReasonsSection() {
       tween.kill();
     };
   }, [activeIndex]);
-
-  useEffect(() => {
-    const rail = mobileRailRef.current;
-    const item = mobileRailItemsRef.current[mobileActiveIndex];
-    if (!rail || !item) return;
-    const left = item.offsetLeft - (rail.clientWidth - item.clientWidth) / 2;
-    rail.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-  }, [mobileActiveIndex]);
 
   return (
     <section id="about" className="gpt-hr" ref={rootRef} aria-label="Journeys built around people">
@@ -294,8 +250,6 @@ export default function HumanReasonsSection() {
       </div>
 
       <div className="gpt-hr-mobile">
-        <div className="gpt-hr-mobile-track">
-        <div className="gpt-hr-mobile-story">
         <header className="gpt-hr-mobile-header">
           <p className="gpt-hr-eyebrow">Journeys built around people</p>
           <h2 id="gpt-hr-mobile-title" aria-label={heading}>
@@ -308,31 +262,13 @@ export default function HumanReasonsSection() {
           </p>
         </header>
 
-        <div className="gpt-hr-mobile-rail" ref={mobileRailRef} aria-label="Reasons people travel">
-          {HUMAN_REASONS.map((reason, index) => (
-            <button
-              type="button"
-              className="gpt-hr-mobile-rail-item"
-              data-active={index === mobileActiveIndex || undefined}
-              aria-current={index === mobileActiveIndex ? "true" : undefined}
-              onClick={event => selectMobile.current(index, event.detail === 0)}
-              ref={(node) => { mobileRailItemsRef.current[index] = node; }}
-              key={reason.id}
-            >
-              {String(index + 1).padStart(2, "0")} {reason.label}
-            </button>
-          ))}
-        </div>
-
         <div className="gpt-hr-mobile-list">
           {HUMAN_REASONS.map((reason, index) => (
             <article
               className="gpt-hr-mobile-entry"
-              data-active={index === mobileActiveIndex || undefined}
-              aria-hidden={mobileEnhanced && index !== mobileActiveIndex ? true : undefined}
               key={reason.id}
             >
-              <MobileVenetianImage reason={reason} active={mobileEnhanced ? index === mobileActiveIndex : undefined} />
+              <MobileVenetianImage reason={reason} />
               <div className="gpt-hr-mobile-entry-copy">
                 <p>{String(index + 1).padStart(2, "0")}</p>
                 <h3>{reason.label}</h3>
@@ -340,8 +276,6 @@ export default function HumanReasonsSection() {
               </div>
             </article>
           ))}
-        </div>
-        </div>
         </div>
         <div className="gpt-hr-bridge gpt-hr-bridge-mobile">
           <p>Tell us what brings you there.</p>

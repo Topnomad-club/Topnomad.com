@@ -8,7 +8,7 @@ import CuratedToursSection from "./gpt_CuratedToursSection";
 import { TOUR_CARDS, THERE_PHOTO } from "./gpt_journeyToursData";
 import { connectorPlacement } from "./gpt_journeyConnector";
 import { journeyImageFit, journeyCounterScale } from "./gpt_journeyImageFit";
-import { buildMobileJourneyStory } from "./gpt_mobileJourneyStory";
+import { revealPhoneJourney } from "./gpt_phoneJourneyReveals";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -550,45 +550,9 @@ export default function JourneyToursExperience() {
         };
       });
 
-      mm.add("(max-width: 780px) and (prefers-reduced-motion: no-preference)", () => {
-        // Height only decides eligibility on entry or a genuine width change.
-        // A moving URL bar must not switch the story to document flow.
-        let useStory = window.innerHeight >= 600;
-        let fontsReady = false;
-        let cancelled = false;
-        let teardown: Teardown | null = null;
-        let viewportWidth = window.innerWidth;
-        let rebuildFrame = 0;
-        const rebuild = () => {
-          rebuildFrame = 0;
-          teardown?.();
-          teardown = useStory ? buildMobileJourneyStory(root) : null;
-          // Other chapters still use ScrollTrigger. Measure their new offsets
-          // safely after the native Journey stage changes document height.
-          ScrollTrigger.refresh(true);
-        };
-        void waitForFonts().then(() => {
-          if (cancelled || !root.isConnected) return;
-          fontsReady = true;
-          if (useStory) rebuild();
-        });
-        const onResize = () => {
-          // MobileViewport measures the new orientation in the resize event.
-          // Rebuild in one frame without temporarily releasing the sticky stage.
-          if (window.innerWidth === viewportWidth) return;
-          viewportWidth = window.innerWidth;
-          useStory = window.innerHeight >= 600;
-          if (fontsReady && !rebuildFrame) rebuildFrame = requestAnimationFrame(rebuild);
-        };
-        window.addEventListener("resize", onResize);
-
-        return () => {
-          cancelled = true;
-          cancelAnimationFrame(rebuildFrame);
-          window.removeEventListener("resize", onResize);
-          teardown?.();
-        };
-      });
+      // Phones scroll these chapters normally. iPhone browsers shook when a held
+      // stage was redrawn on every scroll step, so nothing here follows scroll.
+      mm.add("(max-width: 780px) and (prefers-reduced-motion: no-preference)", () => revealPhoneJourney(root));
 
       return () => mm.revert();
     }, root);

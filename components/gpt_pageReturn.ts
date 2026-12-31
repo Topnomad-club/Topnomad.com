@@ -69,7 +69,7 @@ export function homeLayoutReady(reduced: boolean, returnY = Infinity) {
   if (reduced) return true;
   const journey = document.querySelector<HTMLElement>(".gpt-jt-root");
   const process = document.querySelector<HTMLElement>(".gpt-process");
-  return (!journey || journey.dataset.motion === "on" || (window.innerWidth <= 780 && window.innerHeight < 600)) &&
+  return (!journey || journey.dataset.motion === "on" || window.innerWidth <= 780) &&
     (!process || window.innerWidth <= 900 || process.dataset.motionReady === "true") &&
     (!document.getElementById("where-next") || document.documentElement.dataset.chapterHolds === "ready");
 }

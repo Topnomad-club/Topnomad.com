@@ -1707,45 +1707,7 @@ button.gpt-nav-expanded-close span:last-child {
     line-height: 1.5;
   }
 
-  .gpt-hr-mobile-rail {
-    position: sticky;
-    z-index: 20;
-    top: 0;
-    display: flex;
-    overflow-x: auto;
-    gap: 1.65rem;
-    padding: 1.1rem 1.25rem 1rem;
-    border-top: 1px solid rgb(246 243 237 / 12%);
-    border-bottom: 1px solid rgb(246 243 237 / 12%);
-    background: rgb(11 11 11 / 92%);
-    backdrop-filter: blur(14px);
-    scrollbar-width: none;
-  }
-
-  .gpt-hr-mobile-rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  .gpt-hr:not([data-mobile-story="on"]) .gpt-hr-mobile-rail { display: none; }
-  .gpt-hr:not([data-mobile-story="on"]) .gpt-hr-mobile-entry { min-height: 0; padding-block: 24px 32px; }
-
-  .gpt-hr-mobile-rail-item {
-    flex: 0 0 auto;
-    color: rgb(246 243 237 / 68%);
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    transition: color 260ms ease;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-    text-align: left;
-  }
-
-  .gpt-hr-mobile-rail-item[data-active] {
-    color: var(--gpt-gold);
-  }
+  .gpt-hr .gpt-hr-mobile-entry { min-height: 0; padding-block: 24px 32px; }
 
   .gpt-hr-mobile-list {
     padding: 0 1rem;
@@ -1762,7 +1724,7 @@ button.gpt-nav-expanded-close span:last-child {
 
   .gpt-hr-mobile-media {
     width: 100%;
-    height: min(calc(var(--gpt-mobile-vh, 1svh) * 62), 37rem);
+    height: min(calc(var(--gpt-mobile-vh, 1svh) * 48), 30rem);
     border-radius: 2px;
   }
 
@@ -1809,33 +1771,6 @@ button.gpt-nav-expanded-close span:last-child {
     line-height: 1.05;
   }
 
-  /* One story screen plus 2.1 screens of reading distance. */
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-track { height: calc(max(var(--gpt-mobile-vh, 1svh) * 100, 620px) * 3.1); }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-story {
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    height: calc(var(--gpt-mobile-vh, 1svh) * 100);
-    min-height: 620px;
-    padding-bottom: max(20px, env(safe-area-inset-bottom));
-    background: var(--gpt-ink);
-    overflow: hidden;
-  }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-header { padding: 28px 20px 20px; flex: none; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-header h2 { font-size: clamp(37px, 10.5vw, 45px); line-height: .98; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-header .gpt-hr-eyebrow { margin-bottom: 12px; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-header .gpt-hr-support { margin-top: 14px; font-size: 16px; line-height: 1.5; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-rail { position: relative; top: auto; flex: none; padding: 0 20px; gap: 24px; min-height: 48px; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-rail-item { min-height: 48px; border-bottom: 2px solid transparent; font-size: 14px; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-rail-item[data-active] { border-bottom-color: var(--gpt-gold); }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-list { position: relative; display: grid; flex: 1; min-height: 0; padding: 16px 20px 0; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-entry { grid-area: 1 / 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; height: 100%; padding: 0; border: 0; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 180ms ease-out, transform 240ms var(--gpt-ease-out); }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-entry[data-active] { opacity: 1; visibility: visible; transform: none; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-media { width: 100%; height: 100%; min-height: 0; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-entry-copy { padding-top: 16px; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-entry-copy h3 { font-size: 28px; line-height: 1.05; }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-entry-copy > p:last-child { margin-top: 10px; font-size: 16px; line-height: 1.5; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1852,10 +1787,6 @@ button.gpt-nav-expanded-close span:last-child {
     display: block;
     max-width: 52rem;
     margin: 0 auto;
-  }
-
-  .gpt-hr-mobile-rail {
-    position: static;
   }
 
   .gpt-hr-strips {
@@ -2514,7 +2445,6 @@ button.gpt-nav-expanded-close span:last-child {
   }
 
   .gpt-jt-root[data-motion="on"] .gpt-jt-track { height: calc(var(--gpt-mobile-vh, 1svh) * 640); }
-  .gpt-mobile-tours-anchor { position: absolute; top: calc(var(--gpt-mobile-vh, 1svh) * 275); left: 0; }
 
   .gpt-jt-stage {
     position: static;
@@ -2769,7 +2699,6 @@ button.gpt-nav-expanded-close span:last-child {
     width: min(72vw, 320px);
   }
 
-  .gpt-jt-root[data-mobile-story="on"] .gpt-tours-transition-black { z-index: 55; }
 
   .gpt-band-photo-desktop {
     display: none;
@@ -2816,7 +2745,6 @@ button.gpt-nav-expanded-close span:last-child {
   }
 
   .gpt-jt-root:not([data-motion="on"]) + .gpt-hr { margin-top: 0; }
-  .gpt-jt-root[data-mobile-story="on"] + .gpt-hr { margin-top: calc(var(--gpt-mobile-vh, 1svh) * -72); }
 
   .gpt-tours-actions {
     align-items: flex-start;
@@ -2915,8 +2843,9 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-jt-root:not([data-motion="on"]) .gpt-band-media { height: 240px; }
   .gpt-jt-root:not([data-motion="on"]) .gpt-acts-promise { position: relative; inset: auto; width: auto; margin: 32px 20px 0; }
   .gpt-jt-root:not([data-motion="on"]) .gpt-tours-copy { position: relative; inset: auto; width: auto; margin: 0 20px 32px; }
-  .gpt-jt-root:not([data-motion="on"]) .gpt-tours-stage { position: relative; inset: auto; height: auto; display: grid; gap: 24px; padding: 0 20px; }
-  .gpt-jt-root:not([data-motion="on"]) .gpt-tour-card { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1; margin: 0; transform: none; }
+  .gpt-jt-root:not([data-motion="on"]) .gpt-tours-stage { position: relative; inset: auto; height: auto; display: flex; flex-direction: row; align-items: stretch; max-width: none; gap: 14px; padding: 0 20px 28px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding-inline: 20px; scrollbar-width: none; touch-action: auto; }
+  .gpt-jt-root:not([data-motion="on"]) .gpt-tours-stage::-webkit-scrollbar { display: none; }
+  .gpt-jt-root:not([data-motion="on"]) .gpt-tour-card { position: relative; inset: auto; flex: 0 0 min(76vw, 320px); height: auto; aspect-ratio: 4 / 5; margin: 0; scroll-snap-align: start; box-shadow: none; will-change: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3164,7 +3093,6 @@ button.gpt-nav-expanded-close span:last-child {
   .gpt-jt-root[data-motion="on"] .gpt-acts-promise { top: calc(var(--gpt-header-h) + .5rem); }
   .gpt-jt-root[data-motion="on"] .gpt-acts-bands { top: max(25%, calc(var(--gpt-header-h) + 5.75rem)); bottom: 3%; height: auto; }
   .gpt-jt-root[data-motion="on"] .gpt-tours-copy { top: calc(var(--gpt-header-h) + .75rem); }
-  .gpt-hr[data-mobile-story="on"] .gpt-hr-mobile-header { padding-top: calc(var(--gpt-header-h) + .75rem); }
 }
 
 /* Stable original poster while the film buffers; no blank or flashing frame. */
