@@ -188,7 +188,8 @@ export default function HumanReasonsSection() {
       match.add("(max-width: 780px) and (prefers-reduced-motion: no-preference)", () => {
         if (window.innerHeight < 620) return;
         const story = root.querySelector<HTMLElement>(".gpt-hr-mobile-story");
-        if (!story) return;
+        const track = root.querySelector<HTMLElement>(".gpt-hr-mobile-track");
+        if (!story || !track) return;
         root.dataset.mobileStory = "on";
         setMobileEnhanced(true);
         const title = story.querySelector<HTMLElement>(".gpt-hr-mobile-heading-i");
@@ -196,20 +197,30 @@ export default function HumanReasonsSection() {
           yPercent: 0, duration: .65, ease: "power3.out",
           scrollTrigger: { trigger: root, start: "top 85%", once: true },
         }) : undefined;
-        const trigger = ScrollTrigger.create({
-          id: "gpt-mobile-human-reasons",
-          trigger: story, start: "top top",
-          end: () => `+=${story.offsetHeight * 2.1}`,
-          pin: true, pinSpacing: true, anticipatePin: 1,
-          onUpdate: self => setMobileActiveIndex(Math.min(HUMAN_REASONS.length - 1, Math.floor(self.progress * HUMAN_REASONS.length))),
-          onRefresh: self => setMobileActiveIndex(Math.min(HUMAN_REASONS.length - 1, Math.floor(self.progress * HUMAN_REASONS.length))),
-        });
+        // CSS sticky holds the story. A scripted pin swaps to position: fixed
+        // after iPhone scrolling has already moved the page, which shakes.
+        const distance = () => Math.max(1, track.offsetHeight - story.offsetHeight);
+        let frame = 0;
+        const update = () => {
+          frame = 0;
+          const progress = gsap.utils.clamp(0, 1, -track.getBoundingClientRect().top / distance());
+          setMobileActiveIndex(Math.min(HUMAN_REASONS.length - 1, Math.floor(progress * HUMAN_REASONS.length)));
+        };
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+        window.addEventListener("gpt:scroll-restored", schedule);
+        update();
         selectMobile.current = (index, keyboard) => {
-          window.scrollTo({ top: trigger.start + (index + .08) / HUMAN_REASONS.length * (trigger.end - trigger.start), behavior: keyboard ? "instant" : "smooth" });
+          window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + (index + .08) / HUMAN_REASONS.length * distance(), behavior: keyboard ? "instant" : "smooth" });
         };
         ScrollTrigger.refresh();
         return () => {
-          trigger.kill(); entrance?.scrollTrigger?.kill(); entrance?.kill();
+          cancelAnimationFrame(frame);
+          window.removeEventListener("scroll", schedule);
+          window.removeEventListener("resize", schedule);
+          window.removeEventListener("gpt:scroll-restored", schedule);
+          entrance?.scrollTrigger?.kill(); entrance?.kill();
           delete root.dataset.mobileStory;
           setMobileEnhanced(false); selectMobile.current = () => {};
         };
@@ -283,6 +294,7 @@ export default function HumanReasonsSection() {
       </div>
 
       <div className="gpt-hr-mobile">
+        <div className="gpt-hr-mobile-track">
         <div className="gpt-hr-mobile-story">
         <header className="gpt-hr-mobile-header">
           <p className="gpt-hr-eyebrow">Journeys built around people</p>
@@ -328,6 +340,7 @@ export default function HumanReasonsSection() {
               </div>
             </article>
           ))}
+        </div>
         </div>
         </div>
         <div className="gpt-hr-bridge gpt-hr-bridge-mobile">

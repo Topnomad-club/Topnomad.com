@@ -147,27 +147,43 @@ export function buildMobileJourneyStory(root: HTMLElement) {
     timeline.to(frame, { autoAlpha: 0, duration: 0.008 }, 0.495);
     timeline.set(acts, { autoAlpha: 0 }, 0.51);
     timeline.to(toursCopy, { autoAlpha: 0, y: -15, duration: 0.04 }, 0.59);
-    timeline.to(state, { arc: 1, duration: 0.22, ease: "none", onUpdate: positionCards }, 0.58);
-    timeline.to({}, { duration: 0.2 }, 0.8);
+    // The People section starts covering this stage at about 0.867.
+    timeline.to(state, { arc: 1, duration: 0.28, ease: "none", onUpdate: positionCards }, 0.58);
+    timeline.to({}, { duration: 0.14 }, 0.86);
     // The sticky stage releases at track height minus stage height. Use that
     // same distance even when the browser toolbar changes the live viewport.
     let frameRequest = 0;
     let lastProgress = -1;
-    const render = () => {
-      frameRequest = 0;
+    let lastFrame = 0;
+    const readProgress = () => {
       const distance = track.offsetHeight - stage.offsetHeight;
-      const progress = gsap.utils.clamp(0, 1, -track.getBoundingClientRect().top / Math.max(1, distance));
+      return gsap.utils.clamp(0, 1, -track.getBoundingClientRect().top / Math.max(1, distance));
+    };
+    const show = (progress: number) => {
       if (progress === lastProgress) return;
       lastProgress = progress;
       timeline.totalProgress(progress);
     };
+    // iPhones deliver scroll positions in uneven steps during a flick. Ease
+    // across them so the bands and cards glide instead of jumping.
+    const render = (now: number) => {
+      const elapsed = lastFrame ? Math.min(now - lastFrame, 48) : 16;
+      lastFrame = now;
+      const target = readProgress();
+      const gap = target - lastProgress;
+      const settled = Math.abs(gap) < 0.0004;
+      show(settled ? target : lastProgress + gap * (1 - Math.exp(-elapsed / 90)));
+      frameRequest = settled ? 0 : window.requestAnimationFrame(render);
+      if (settled) lastFrame = 0;
+    };
     const scheduleRender = () => {
       if (!frameRequest) frameRequest = window.requestAnimationFrame(render);
     };
-    render();
+    show(readProgress());
     window.addEventListener("scroll", scheduleRender, { passive: true });
     window.addEventListener("resize", scheduleRender);
-    const restore = () => { window.cancelAnimationFrame(frameRequest); render(); };
+    // A restored position is shown at once, never replayed.
+    const restore = () => { window.cancelAnimationFrame(frameRequest); frameRequest = 0; lastFrame = 0; show(readProgress()); };
     window.addEventListener("gpt:scroll-restored", restore);
     stopRendering = () => {
       window.cancelAnimationFrame(frameRequest);
