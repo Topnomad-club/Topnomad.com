@@ -74,9 +74,16 @@ export function sanitizePosthogEvent<T extends { event: string; properties: Reco
       properties[key] = url.origin + (key.includes("referrer") ? "" : safePath(url.pathname));
     } catch { /* Invalid URLs never reach ingestion. */ }
   }
-  if (typeof event.properties.$pathname === "string") properties.$pathname = safePath(event.properties.$pathname);
+  for (const key of ["$pathname", "$prev_pageview_pathname", "$session_entry_pathname"]) {
+    if (typeof event.properties[key] === "string") properties[key] = safePath(event.properties[key]);
+  }
+  // Web analytics groups by these. Domains only, and never more than the URLs above already say.
+  for (const key of ["$host", "$session_entry_host", "$referring_domain", "$session_entry_referring_domain"]) {
+    const value = event.properties[key];
+    if (typeof value === "string" && (value === "$direct" || /^[a-z0-9.-]{1,120}(:\d{1,5})?$/i.test(value))) properties[key] = value;
+  }
   for (const [key, value] of Object.entries(event.properties)) {
-    if (/^\$web_vitals_(FCP|LCP|CLS|INP|TTFB)_value$/.test(key) && typeof value === "number" && Number.isFinite(value)) properties[key] = value;
+    if (/^\$(web_vitals_(FCP|LCP|CLS|INP|TTFB)_value|prev_pageview_(duration|(last|max)_(scroll|content)(_percentage)?))$/.test(key) && typeof value === "number" && Number.isFinite(value)) properties[key] = value;
   }
   properties.$process_person_profile = false;
   return { ...event, properties };

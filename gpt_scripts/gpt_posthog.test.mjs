@@ -210,3 +210,15 @@ test('validation rejects are visible without being counted as completed requests
   assert.deepEqual(run.server[0].properties.field_ids, ['consent']);
   assert.equal(run.sends.length, 0);
 });
+
+test('web analytics keeps domains and scroll depth but never paths, queries or free text in them', () => {
+  const { sanitizePosthogEvent } = runtime().load('components/gpt_analytics/gpt_posthogSchema.ts');
+  const { properties } = sanitizePosthogEvent({ event: '$pageleave', properties: {
+    $host: 'www.topnomads.com', $referring_domain: 'www.google.com', $session_entry_referring_domain: '$direct', $session_entry_host: 'x.test/?q=secret',
+    $prev_pageview_pathname: '/private/secret', $prev_pageview_duration: 12.5, $prev_pageview_max_scroll_percentage: 0.8, $prev_pageview_last_scroll: 'secret', $title: 'secret',
+  } });
+  assert.equal(properties.$host, 'www.topnomads.com'); assert.equal(properties.$referring_domain, 'www.google.com');
+  assert.equal(properties.$session_entry_referring_domain, '$direct'); assert.equal(properties.$prev_pageview_pathname, '/other');
+  assert.equal(properties.$prev_pageview_duration, 12.5); assert.equal(properties.$prev_pageview_max_scroll_percentage, 0.8);
+  assert.doesNotMatch(JSON.stringify(properties), /secret/);
+});
