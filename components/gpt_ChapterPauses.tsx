@@ -24,8 +24,8 @@ export default function ChapterPauses() {
       if (disposed) return;
       const journey = document.querySelector<HTMLElement>(".gpt-jt-root");
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const phone = window.matchMedia("(max-width: 780px)").matches;
-      if (!reduced && !phone && journey && journey.dataset.motion !== "on") { frame = requestAnimationFrame(start); return; }
+      const shortPhone = window.matchMedia("(max-width: 780px) and (max-height: 599px)").matches;
+      if (!reduced && !shortPhone && journey && journey.dataset.motion !== "on") { frame = requestAnimationFrame(start); return; }
       context = gsap.context(() => {
         const media = gsap.matchMedia();
         media.add({ mobile: "(max-width: 760px)", desktop: "(min-width: 761px)", compactTrust: "(max-width: 780px)", reduced: "(prefers-reduced-motion: reduce)" }, match => {

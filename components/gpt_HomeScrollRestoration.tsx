@@ -48,7 +48,7 @@ export default function HomeScrollRestoration() {
         const journey = document.querySelector<HTMLElement>(".gpt-jt-root");
         const process = document.querySelector<HTMLElement>(".gpt-process");
         const ready = document.fonts.status === "loaded" && (reduced || (
-          (!journey || journey.dataset.motion === "on" || window.innerWidth <= 780) &&
+          (!journey || journey.dataset.motion === "on" || (window.innerWidth <= 780 && window.innerHeight < 600)) &&
           (window.innerWidth <= 900 || process?.dataset.motionReady === "true") &&
           document.documentElement.dataset.chapterHolds === "ready"
         ));
