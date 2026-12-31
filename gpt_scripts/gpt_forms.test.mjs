@@ -305,11 +305,13 @@ test('newsletter contacts are created once, updated on repeat and fall back to t
   assert.equal(fresh.sent[3].name, 'Newsletter');
   assert.equal(fresh.afterWork.length, 1);
   await fresh.afterWork[0](); // No mocked reply left: a failed alert must stay contained.
-  const alerted = runtime({ env, responses: [reply({ id: 'c1', unsubscribed: true }), reply({ id: 'c1' }), reply({ data: [{ id: 's1', name: 'Newsletter' }] }), reply({ id: 's1' }), reply({ id: 'mail' })] });
+  const alerted = runtime({ env, responses: [reply({ id: 'c1', unsubscribed: true }), reply({ id: 'c1' }), reply({ data: [{ id: 's1', name: 'Newsletter' }] }), reply({ id: 's1' }), reply({ id: 'mail' }), reply({ id: 'welcome' })] });
   assert.equal((await alerted.load('components/gpt_subscribe.ts').subscribe({ email: contact.email })).ok, true);
   await alerted.afterWork[0]();
   assert.deepEqual(alerted.sent[4].to, ['topnomadsclub@gmail.com', 'info@topnomads.club']);
   assert.match(alerted.sent[4].text, /traveller@example\.test signed up/);
+  assert.deepEqual(alerted.sent[5].to, [contact.email]);
+  assert.match(alerted.sent[5].subject, /on the Top Nomads list/);
   const already = runtime({ env, responses: [reply({ id: 'c1', unsubscribed: false }), reply({ id: 'c1' }), reply({ data: [{ id: 's1', name: 'Newsletter' }] }), reply({ id: 's1' })] });
   assert.equal((await already.load('components/gpt_subscribe.ts').subscribe({ email: contact.email })).ok, true);
   assert.equal(already.afterWork.length, 0);
@@ -343,12 +345,19 @@ test('enquiry emails join the same list without subscribing anyone or delaying t
     for (const work of run.afterWork) await work();
     return run;
   };
-  const fresh = await send([reply({ id: 'mail' }), reply({}, 404), reply({ id: 'c1' }, 201), reply({ data: [{ id: 's2', name: 'Enquiries' }] }), reply({ id: 's2' })]);
+  const fresh = await send([reply({ id: 'mail' }), reply({}, 404), reply({ id: 'c1' }, 201), reply({ data: [{ id: 's2', name: 'Enquiries' }] }), reply({ id: 's2' }), reply({ id: 'receipt' })]);
+  assert.deepEqual(fresh.sent[5].to, [contact.email]);
+  assert.match(fresh.sent[5].subject, /TN-11EE1111/);
+  assert.doesNotMatch(JSON.stringify(fresh.sent[5]), /Test Traveller|Japan/);
   const { url, method, ...created } = fresh.sent[2];
   assert.deepEqual(created, { email: contact.email, first_name: 'Test', last_name: 'Traveller', unsubscribed: true });
   const subscriber = await send([reply({ id: 'mail' }), reply({ id: 'c1', unsubscribed: false }), reply({ data: [{ id: 's2', name: 'Enquiries' }] }), reply({ id: 's2' })]);
   assert.ok(!calls(subscriber).some(call => call.startsWith('PATCH') || call === 'POST /contacts'));
-  await send([reply({ id: 'mail' }), new Error('offline')]);
+  await send([reply({ id: 'mail' }), new Error('offline'), new Error('offline')]);
+  const refused = runtime({ env, responses: [reply({}, 401)] });
+  const config = refused.load('components/gpt_plan/gpt_planConfig.ts');
+  await refused.load('components/gpt_plan/gpt_submitPlan.ts').submitPlan({ path: 'trip', answers: answersFor(config, 'trip'), contact, context: {}, company: '', submissionId: '11ee1111-2222-4333-8444-555555555555' });
+  assert.equal(refused.afterWork.length, 1, 'a refused enquiry must not tell the visitor it was received');
 });
 
 test('every campaign selection round-trips into the correct country and full versus single handoff', () => {

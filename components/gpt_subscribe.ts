@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { captureFormServer } from "./gpt_analytics/gpt_posthogServer";
+import { sendAcknowledgement } from "./gpt_acknowledge";
 import { saveContact } from "./gpt_contacts";
 import { teamRecipients } from "./gpt_teamInbox";
 
@@ -65,12 +66,15 @@ export async function subscribe(input: unknown): Promise<SubscribeResult> {
 
   const saved = await saveContact("newsletter", email);
   if (saved) {
-    // The signup is already safe, so the team alert follows the response.
-    // Someone who was already subscribed does not alert the team again.
+    // The signup is already safe, so both emails follow the response.
+    // Someone who was already subscribed does not trigger them again.
     if (saved === "new") try {
-      after(() => alertTeam(`${email} signed up for travel news and future departures.\n\nThey are in the Newsletter group in Resend.`)
-        .catch(error => console.error(`Newsletter team alert failed: ${reason(error)}`)));
-    } catch { console.error("Newsletter team alert was not scheduled."); }
+      after(async () => {
+        await alertTeam(`${email} signed up for travel news and future departures.\n\nThey are in the Newsletter group in Resend.`)
+          .catch(error => console.error(`Newsletter team alert failed: ${reason(error)}`));
+        await sendAcknowledgement(email, { kind: "newsletter" });
+      });
+    } catch { console.error("Newsletter emails were not scheduled."); }
     delivery(true, "audience");
     return { ok: true, message: "You are on the list. We will be in touch." };
   }

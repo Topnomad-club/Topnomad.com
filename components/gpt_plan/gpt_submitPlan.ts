@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { APPLY_COUNTRIES } from "@/data/gpt_enquiryOptions";
 import { captureFormServer } from "@/components/gpt_analytics/gpt_posthogServer";
+import { sendAcknowledgement } from "@/components/gpt_acknowledge";
 import { saveContact } from "@/components/gpt_contacts";
 import { teamRecipients } from "@/components/gpt_teamInbox";
 import { BOOKABLE_CAMPAIGNS, campaignAnswers, fieldsFor, isBudgetExempt, isPath, requestText, textAnswer, validateContact, validateFields, type Answers, type Errors, type PlanRequest, type PublicContext } from "./gpt_planConfig";
@@ -130,6 +131,9 @@ export async function submitPlan(input: unknown): Promise<Result> {
       if (typeof result?.id === "string" && /^[a-zA-Z0-9-]{1,80}$/.test(result.id)) {
         console.info("Enquiry email accepted by provider", { reference, providerId: result.id });
         deliveryResult("accepted");
+        try {
+          after(() => sendAcknowledgement(textAnswer(contact, "email"), { kind: "enquiry", reference, submissionId }));
+        } catch { console.error("Enquiry acknowledgement was not scheduled", { reference }); }
         return { status: "accepted", reference, qualified, whatsappUrl };
       }
       console.error("Enquiry email provider acknowledgment was invalid", { reference });
