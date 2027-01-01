@@ -19,7 +19,7 @@ import PlanButton from "./gpt_PlanButton";
 import PlanFields from "./gpt_PlanFields";
 import PlanContact from "./gpt_PlanContact";
 import { submitPlan } from "./gpt_submitPlan";
-import { CANTON_EXTEND, PATHS, TOUR_CITIES, TOUR_ELSEWHERE, campaignAnswers, fieldsFor, isBudgetExempt, isPath, pathLabel, requestText, resolveContext, reviewGroups, textAnswer, validateContact, validateFields, type Answers, type Errors, type Field, type PathId, type PlanRequest, type PublicContext } from "./gpt_planConfig";
+import { CANTON_EXTEND, PATHS, TOUR_CITIES, TOUR_ELSEWHERE, campaignAnswers, destinationLabel, fieldsFor, isBudgetExempt, isPath, pathLabel, requestText, resolveContext, reviewGroups, textAnswer, validateContact, validateFields, type Answers, type Errors, type Field, type PathId, type PlanRequest, type PublicContext } from "./gpt_planConfig";
 import styles from "./gpt_PlanFlow.module.css";
 import { readPlanReturn } from "../gpt_trips/gpt_tripsReturn";
 
@@ -395,7 +395,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
                 {errors.path && <p id="gpt_plan_path_error" className={styles.errorText}>{errors.path}</p>}
               </fieldset> : stage < 2 && path ? <>
                 {path === "campaign" && <>
-                  <p className={styles.fieldHint}><strong>{textAnswer(answers, "campaign") || "Choose your campaign below"}</strong>{Array.isArray(answers.destination) && <>: {answers.destination.join(", ")}</>}{fixedCampaign && <>. {textAnswer(answers, "timing")}</>}. Availability is confirmed by the team. No place is reserved at this stage.</p>
+                  <p className={styles.fieldHint}><strong>{textAnswer(answers, "campaign") || "Choose your campaign below"}</strong>{Array.isArray(answers.destination) && <>: {destinationLabel(path, answers, context)}</>}{fixedCampaign && <>. {textAnswer(answers, "timing")}</>}. Availability is confirmed by the team. No place is reserved at this stage.</p>
                   {fixedCampaign && stage === 0 && <PlanButton className={styles.textButton} type="button" onClick={() => setEditingCampaign(value => !value)}>{editingCampaign ? "Keep this trip" : "Change trip"}</PlanButton>}
                 </>}
                 <PlanFields fields={fieldsFor(path, stage, answers).filter(field => !fixedCampaign || editingCampaign || !["campaign", "timing"].includes(field.id))} answers={answers} errors={errors} change={change} blur={blur} />
@@ -430,7 +430,7 @@ export default function PlanFlow({ context, deliveryAvailable }: { context: Publ
       {!receipt && <aside className={styles.summary} aria-label="Your request so far">
         <div className={styles.summaryIdentity}><h2>Your trip, so far</h2><p>{path ? pathLabel(path) : "The beginning of your next journey."}</p>{stage > 0 && <PlanButton className={styles.summaryEdit} type="button" onClick={() => edit(0)} disabled={busy || sending}>Edit trip <Arrow /></PlanButton>}</div>
         <dl>
-          {[{ label: "Destination", value: (Array.isArray(answers.destination) ? answers.destination.join(", ") : textAnswer(answers, "destination")) || textAnswer(answers, "campaign") || textAnswer(answers, "tour") }, { label: "Timing", value: textAnswer(answers, "timing") || (textAnswer(answers, "campaign") === resolved.campaign?.title ? resolved.campaign.date : "") }, { label: "Travellers", value: textAnswer(answers, "travellers") }].map(({ label, value }) => <div key={label}><dt>{label}</dt><dd data-known={Boolean(value) || undefined}>{value || "To be decided"}</dd></div>)}
+          {[{ label: "Destination", value: destinationLabel(path, answers, context) || textAnswer(answers, "campaign") || textAnswer(answers, "tour") }, { label: "Timing", value: textAnswer(answers, "timing") || (textAnswer(answers, "campaign") === resolved.campaign?.title ? resolved.campaign.date : "") }, { label: "Travellers", value: textAnswer(answers, "travellers") }].map(({ label, value }) => <div key={label}><dt>{label}</dt><dd data-known={Boolean(value) || undefined}>{value || "To be decided"}</dd></div>)}
         </dl>
       </aside>}
       <p className={styles.privacy}>Your draft stays in this tab while you explore. Refreshing or closing the tab clears it. Please do not share sensitive documents here.</p>

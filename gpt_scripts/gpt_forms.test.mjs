@@ -379,6 +379,24 @@ test('every campaign selection round-trips into the correct country and full ver
   }
 });
 
+test('every campaign button opens its own trip and names the places it sells', () => {
+  const run = runtime();
+  const config = run.load('components/gpt_plan/gpt_planConfig.ts');
+  const sales = run.load('components/gpt_campaign_sales/gpt_salesCampaigns.ts');
+  const renamed = { zanzibar: 'Zanzibar', 'cancun-cabo': 'Cancún, Cabo San Lucas', 'valentines-dubai-qatar': 'Dubai, Qatar', 'wyd-seoul-2027': 'Seoul', 'seoul-qatar-retreat': 'Seoul, Qatar' };
+  for (const campaign of sales.campaigns.filter(item => item.kind !== 'visa')) {
+    const context = Object.fromEntries(new URL(sales.applyUrl(sales.campaignInterest(campaign), campaign), 'https://example.test').searchParams);
+    assert.equal(config.resolveContext(context).campaign.title, campaign.title);
+    const answers = config.campaignAnswers('campaign', answersFor(config, 'campaign', { campaign: campaign.title }), context);
+    const expected = renamed[campaign.slug] ?? campaign.countries.join(', ');
+    assert.equal(config.destinationLabel('campaign', answers, context), expected);
+    assert.match(config.requestText({ path: 'campaign', answers, contact, context }), new RegExp(`^Destination: ${expected}$`, 'm'));
+    for (const card of campaign.journey.filter(item => item.kind === 'destination'))
+      assert.equal(config.destinationLabel('campaign', { ...answers, campaignSelection: card.id }, context), card.title);
+  }
+  assert.equal(config.destinationLabel('trip', { destination: ['Tanzania', 'Kenya'] }), 'Tanzania, Kenya');
+});
+
 test('qualification and per-process rate limits apply even when email is unavailable', async () => {
   const run = runtime();
   const config = run.load('components/gpt_plan/gpt_planConfig.ts');
@@ -483,7 +501,10 @@ test('campaign flows preserve countries through Continue, Back/Edit, Review and 
         flow.next(); assertCountries('Continue after Edit');
         flow.next(); flow.next(); // Contact -> Review.
         const review = text(flow.render());
-        for (const country of expected) assert.ok(review.includes(country), `${country} is missing from Review`);
+        const single = campaign.journey.find(card => card.kind === 'destination' && card.id === selection);
+        const places = single ? [single.title] : campaign.journey.filter(card => card.kind === 'destination').map(card => card.title);
+        assert.ok(review.includes(`Destination ${places.join(', ')}`), `${campaign.slug}/${selection}: ${places} is missing from Review`);
+        for (const country of expected) if (!places.includes(country)) assert.ok(!review.includes(country), `${campaign.slug}: Review shows ${country} instead of ${places}`);
         flow.next();
         await new Promise(resolve => setImmediate(resolve));
         const payload = submitted.at(-1);
